@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this theoretical framework, Lean 4 formalization, or experimental suite, please cite it as below."
+title: "Why Does Deep Learning Generalize? Coherent Fitting"
+authors:
+  - family-names: "Hamaguchi"
+    given-names: "Takuo"
+    email: "takuo-hamaguchi@proof-mining.ai"
+    affiliation: "Independent Researcher"
+year: 2026
+url: "https://grad13.github.io/coherent-fitting/"
+repository-code: "https://github.com/grad13/coherent-fitting"
+license:
+  - MIT
+  - CC-BY-4.0
