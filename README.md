@@ -4,7 +4,7 @@
 
 **Author**: **Takuo Hamaguchi** (*Independent Researcher*, 2026 · [`takuo-hamaguchi@proof-mining.ai`](mailto:takuo-hamaguchi@proof-mining.ai) · [proof-mining.ai](https://proof-mining.ai/))
 
-- **Paper PDF (51 pp., JMLR preprint format)**: [`paper/main.pdf`](paper/main.pdf)
+- **Paper PDF (54 pp., JMLR preprint format)**: [`paper/main.pdf`](paper/main.pdf)
 - **Interactive Companion Website**: [https://grad13.github.io/coherent-fitting/](https://grad13.github.io/coherent-fitting/) (served directly from [`docs/`](docs/))
 - **Standalone Lean 4 Formalization (Mathlib `v4.35.0`, `0 sorry`)**: [`lean/`](lean/) (Interactive browser explorer: [`docs/lean.html`](docs/lean.html))
 - **Self-Contained Google Colab Notebooks (zero external clone required)**: [`experiments/colab/`](experiments/colab/)
@@ -56,7 +56,7 @@ Every notebook in [`experiments/colab/`](experiments/colab/) embeds the complete
 
 ## 3. Repository Structure
 
-- [`paper/main.pdf`](paper/main.pdf) — Complete compiled manuscript (51 pages, JMLR preprint format).
+- [`paper/main.pdf`](paper/main.pdf) — Complete compiled manuscript (54 pages, JMLR preprint format).
 - [`lean/`](lean/) — Standalone Lean 4 / Mathlib `v4.35.0` formalization (`Paper.lean`, `Paper/Ch1.lean`–`Paper/Ch6.lean`, `Paper/Ch5Bridge5A`–`5C.lean`, `Paper/Shared.lean`).
 - [`experiments/`](experiments/) — Self-contained Colab `.ipynb` notebooks (`colab/`), standalone Python scripts (`scripts/`), and audited JSON summaries (`results/`).
 - [`docs/`](docs/) — Static interactive companion website ready for GitHub Pages (`/docs` on `main`), including interactive SVG plots, Lean 4 proof explorer (`docs/lean.html`), PDF, and Colab notebooks.
@@ -79,7 +79,7 @@ Written with the assistance of AI agents, whom I gratefully acknowledge; the ide
   title  = {Why Does Deep Learning Generalize? Coherent Fitting},
   author = {Hamaguchi, Takuo},
   year   = {2026},
-  note   = {Manuscript (51 pp.), standalone Lean 4 / Mathlib v4.35.0 formalization (0 sorry), and Colab reproduction suite}
+  note   = {Manuscript (54 pp.), standalone Lean 4 / Mathlib v4.35.0 formalization (0 sorry), and Colab reproduction suite}
 }
 ```
 

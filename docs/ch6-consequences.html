@@ -288,6 +288,24 @@ To test the Cancellation-Tension staleness prediction directly without changing 
 </div>
 <p class="table-footnotes">Source: aggregated live from <code>exp141/results/result.json</code> (540 runs; max function discrepancy at $t=0$ is $O(10^{-6})$ in <code>float32</code>).</p>
 
+<h3 id="swarm-staleness">Irregular Tangent-Bundle Swarms: In-Hull Co-Interpolation vs. Out-of-Hull Extrapolation</h3>
+
+<p>
+In distributed cluster training with $K \ge 2$ asynchronous replicas, each worker holds a parameter-gradient pair $(\theta^{(r)}, g^{(r)})$ at irregular timestamps, spanning the tangent-bundle swarm $\mathcal{S} = \{(\theta^{(r)}, g^{(r)})\}_{r=1}^K$. Separating parameter operations inside the affine span $V_{\mathrm{span}} = \mathrm{span}\{\theta^{(r)} - \bar{\theta}\}_{r=1}^K$ (<em>in-hull interpolation</em>) from gradient updates exiting $V_{\mathrm{span}}$ along $V_{\mathrm{span}}^\perp$ (<em>out-of-hull extrapolation</em>) resolves the tension between centralized averaging and independent local updates via replica Cancellation Tension $\tau_K(\alpha) = \sum_{r=1}^K \alpha_r^2 \in [1/K, 1]$ (Paper Section 3.2, Theorems 3.3–3.4).
+</p>
+
+<div class="theorem-box">
+  <div class="theorem-box-head"><span>Theorem 6.5 (Paper Theorem 3.3) · Irregular Swarm Co-Interpolation and Diversity–Flattening Conservation</span> <a class="lean-proof-badge" href="lean.html#thm-co_interpolation_quadratic_hessian_trace">Lean 4 Proof →</a></div>
+  <p><strong>(1) Exact 1st-order staleness cancellation &amp; curvature flattening:</strong> Co-interpolating $(\theta_\alpha, g_\alpha) = \sum_{r=1}^K \alpha_r (\theta^{(r)}, \nabla L(\theta^{(r)}))$ with matched simplex weights $\alpha \in \Delta_{K-1}$ cancels first-order Hessian staleness $\sum_{r=1}^K \alpha_r H(\theta_\alpha)(\theta^{(r)} - \theta_\alpha) = 0$ identically for arbitrary irregular replica positions, while the quadratic remainder equals $\frac{1}{2}\nabla_\theta \mathrm{tr}(H(\theta)\Sigma_{\mathrm{fixed}})|_{\theta=\theta_\alpha, \Sigma_{\mathrm{fixed}}=\Sigma_\alpha} + O(R^3)$ on $\mathrm{ran}(\Sigma_\alpha) \subseteq V_{\mathrm{span}}$ with zero extra gradient evaluations.</p>
+  <p><strong>(2) Universal $\bar{\tau}$-conservation law:</strong> Under any exchangeable random interpolation $\alpha \in \Delta_{K-1}$ with $\bar{\tau} = \mathbb{E}[\tau_K(\alpha)]$, expected diversity retention $\rho_{\mathrm{div}}(\bar{\tau}) = (K\bar{\tau} - 1)/(K - 1)$ and expected curvature flattening $\rho_{\mathrm{flat}}(\bar{\tau}) = K(1 - \bar{\tau})/(K - 1)$ satisfy $\rho_{\mathrm{div}}(\bar{\tau}) + \rho_{\mathrm{flat}}(\bar{\tau}) = 1$ (with pairwise uniform $\mathcal{U}[0,1]$ giving $\bar{\tau} = 2/3$, $\rho_{\mathrm{div}} = (2K-3)/(3(K-1))$, and $\rho_{\mathrm{flat}} = K/(3(K-1))$ for all $K \ge 2$).</p>
+</div>
+
+<div class="theorem-box">
+  <div class="theorem-box-head"><span>Theorem 6.6 (Paper Theorem 3.4) · Frontier Lag Protection and Out-of-Hull Memorization Contraction</span> <a class="lean-proof-badge" href="lean.html#thm-frontier_lag_protection_no_backward_drag">Lean 4 Proof →</a></div>
+  <p><strong>(1) Orthogonal split &amp; frontier lag protection:</strong> Every update decomposes orthogonally across $V_{\mathrm{span}} \oplus V_{\mathrm{span}}^\perp$, and the frontier basepoint $\theta_\alpha^{\mathrm{front}} = \theta_\alpha + \max(0, \langle \theta^{(i)} - \theta_\alpha, \hat{v}_{\mathrm{coh}}\rangle)\hat{v}_{\mathrm{coh}}$ prevents lagging peers from dragging worker $i$ backward along $\hat{v}_{\mathrm{coh}}$ while preserving lateral first-order staleness cancellation on $\hat{v}_{\mathrm{coh}}^\perp$.</p>
+  <p><strong>(2) Out-of-hull memorization contraction:</strong> On $V_{\mathrm{span}}^\perp$, decomposing $P_{\mathrm{out}} g^{(r)} = g_{\mathrm{out}}^{\mathrm{coh}} + \xi_{\mathrm{out}}^{(r)}$ with shared coherent component $g_{\mathrm{out}}^{\mathrm{coh}}$ and pairwise-orthogonal private memorization residuals $\xi_{\mathrm{out}}^{(r)}$ preserves $100\%$ of $g_{\mathrm{out}}^{\mathrm{coh}}$ while contracting memorization energy by $\|\sum_r \alpha_r \xi_{\mathrm{out}}^{(r)}\|_2^2 \le \tau_K(\alpha) \max_r \|\xi_{\mathrm{out}}^{(r)}\|_2^2$.</p>
+</div>
+
 <h2 id="slt-rlct">4. Consequence III: Connection to Singular Learning Theory</h2>
 
 <p>
@@ -336,7 +354,7 @@ Three conclusions stand out from this audit. First, <code>exp133</code> achieved
       </div>
 
       <footer class="site-footer">
-        <div>Why Does Deep Learning Generalize? Coherent Fitting — Takuo Hamaguchi (2026) · <a href="mailto:takuo-hamaguchi@proof-mining.ai">takuo-hamaguchi@proof-mining.ai</a> · <a href="https://proof-mining.ai/">proof-mining.ai</a> · <a href="paper.pdf">Paper PDF</a> · <a href="lean.html">Lean 4 Proofs (0 sorry)</a> · <a href="experiments.html#colab">Colab Notebooks</a> · Generated (2026-12-07 14:34 UTC)</div>
+        <div>Why Does Deep Learning Generalize? Coherent Fitting — Takuo Hamaguchi (2026) · <a href="mailto:takuo-hamaguchi@proof-mining.ai">takuo-hamaguchi@proof-mining.ai</a> · <a href="https://proof-mining.ai/">proof-mining.ai</a> · <a href="paper.pdf">Paper PDF</a> · <a href="lean.html">Lean 4 Proofs (0 sorry)</a> · <a href="experiments.html#colab">Colab Notebooks</a> · Generated (2026-12-07 15:56 UTC)</div>
         <div style="margin-top:6px;font-size:12.5px;opacity:0.86;">Written with the assistance of AI agents, whom I gratefully acknowledge; the ideas within spilled from my own thought.</div>
       </footer>
     </div>
