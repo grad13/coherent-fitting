@@ -1,8 +1,8 @@
 # Cancellation Tension, Discrete Holonomy, and Coherent Fitting under Finite-Step SGD
 
-[![Lean 4 Proofs Verified (0 sorry)](https://github.com/grad13/coherent-fitting/actions/workflows/lean_ci.yml/badge.svg)](https://github.com/grad13/coherent-fitting/actions/workflows/lean_ci.yml)
+[![Lean 4 Proofs Verified (0 sorry)](https://github.com/grad13/coherent-fitting/actions/workflows/lean_ci.yml/badge.svg)](https://github.com/grad13/coherent-fitting/actions/workflows/lean_ci.yml) [![Companion Site & Colab Suite Verified](https://github.com/grad13/coherent-fitting/actions/workflows/companion_ci.yml/badge.svg)](https://github.com/grad13/coherent-fitting/actions/workflows/companion_ci.yml)
 
-**Author**: **Takuo Hamaguchi** (*Independent Researcher*, 2026)
+**Author**: **Takuo Hamaguchi** (*Independent Researcher*, 2026 · [`takuo-hamaguchi@proof-mining.ai`](mailto:takuo-hamaguchi@proof-mining.ai) · [proof-mining.ai](https://proof-mining.ai/))
 
 - **Paper PDF (39 pp.)**: [`paper/main.pdf`](paper/main.pdf)
 - **Interactive Companion Website**: [https://grad13.github.io/coherent-fitting/](https://grad13.github.io/coherent-fitting/) (served directly from [`docs/`](docs/))
@@ -60,8 +60,15 @@ Every notebook in [`experiments/colab/`](experiments/colab/) embeds the complete
 - [`lean/`](lean/) — Standalone Lean 4 / Mathlib `v4.35.0` formalization (`Paper.lean`, `Paper/Ch1.lean`–`Paper/Ch6.lean`, `Paper/Ch5Bridge5A`–`5C.lean`, `Paper/Shared.lean`).
 - [`experiments/`](experiments/) — Self-contained Colab `.ipynb` notebooks (`colab/`), standalone Python scripts (`scripts/`), and audited JSON summaries (`results/`).
 - [`docs/`](docs/) — Static interactive companion website ready for GitHub Pages (`/docs` on `main`), including interactive SVG plots, Lean 4 proof explorer (`docs/lean.html`), PDF, and Colab notebooks.
-- [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) — Automated GitHub Actions CI verifying `0 sorry` and building `Paper` against Mathlib `v4.35.0`.
+- [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) — Automated GitHub Actions CI verifying `0 sorry`, building `Paper` against Mathlib `v4.35.0`, and running a kernel `Lean.collectAxioms` audit.
+- [`.github/workflows/companion_ci.yml`](.github/workflows/companion_ci.yml) — Automated CI verifying internal HTML links across `docs/` and bytecode compilation of all Colab notebooks and Python scripts.
 - [`LICENSE`](LICENSE) — Dual MIT License (code, Lean 4 proofs, scripts, notebooks) and CC-BY-4.0 (manuscript PDF, prose, and figures).
+
+---
+
+## Acknowledgments
+
+This paper and companion archive—spanning manuscript preparation, Lean 4 formalization, and experimental software—were developed with heavy assistance from AI agents, to whom I am deeply grateful. At the same time, every core scientific idea in this work originated from, and spilled out of, my own thought.
 
 ---
 

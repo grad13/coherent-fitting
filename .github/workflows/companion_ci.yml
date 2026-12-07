@@ -1,0 +1,75 @@
+name: Companion Site & Colab Suite Verified
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-companion:
+    name: Audit Companion HTML Links, Colab Notebooks, and Experiment Scripts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify companion site links & anchors (docs/)
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          docs = Path("docs")
+          html_files = sorted(docs.glob("*.html"))
+          assert len(html_files) >= 9, f"Expected >= 9 HTML pages in docs/, found {len(html_files)}"
+          broken = []
+          checked = 0
+          for html in html_files:
+              txt = html.read_text(encoding="utf-8")
+              for m in re.finditer(r'(?:href|src)="([^"#?]+)(?:#([^"]*))?"', txt):
+                  target, anchor = m.group(1), m.group(2)
+                  if target.startswith(("http://", "https://", "mailto:", "data:", "javascript:")):
+                      continue
+                  checked += 1
+                  tp = (docs / target).resolve() if target else html.resolve()
+                  if not tp.exists():
+                      broken.append((html.name, target))
+                  elif anchor and tp.suffix == ".html":
+                      ttxt = tp.read_text(encoding="utf-8")
+                      if f'id="{anchor}"' not in ttxt and f"id='{anchor}'" not in ttxt:
+                          broken.append((html.name, f"{target}#{anchor}"))
+          assert not broken, f"Broken links in docs/: {broken[:10]}"
+          print(f"Companion site link audit PASS: {checked} links/anchors across {len(html_files)} pages, 0 broken.")
+          PY
+
+      - name: Compile standalone scripts & Colab notebooks (experiments/)
+        run: |
+          python3 - <<'PY'
+          import json
+          import py_compile
+          from pathlib import Path
+
+          scripts = sorted(Path("experiments/scripts").glob("*.py"))
+          assert scripts, "No Python scripts found in experiments/scripts/"
+          for sp in scripts:
+              py_compile.compile(str(sp), doraise=True)
+
+          nbs = sorted(Path("experiments/colab").glob("*.ipynb"))
+          assert len(nbs) >= 14, f"Expected >= 14 Colab notebooks, found {len(nbs)}"
+          code_cells = 0
+          for nb in nbs:
+              data = json.loads(nb.read_text(encoding="utf-8"))
+              cells = data.get("cells", [])
+              assert cells, f"Empty notebook: {nb}"
+              for idx, cell in enumerate(cells):
+                  if cell.get("cell_type") == "code":
+                      src = "".join(cell.get("source", []))
+                      filtered = "\n".join(
+                          ln for ln in src.splitlines()
+                          if not ln.lstrip().startswith(("!", "%"))
+                      )
+                      compile(filtered, f"{nb.name}#cell{idx}", "exec")
+                      code_cells += 1
+          print(f"Colab & script audit PASS: {len(scripts)} scripts and {len(nbs)} notebooks ({code_cells} code cells) compiled cleanly.")
+          PY

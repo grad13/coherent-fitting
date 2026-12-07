@@ -8,7 +8,7 @@ on:
 
 jobs:
   verify-lean:
-    name: Build Standalone Lean 4 Package (Mathlib v4.35.0)
+    name: Build & Axiom-Audit Standalone Lean 4 Package (Mathlib v4.35.0)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -32,7 +32,53 @@ jobs:
       - name: Build Paper with lean-action
         uses: leanprover/lean-action@v1
         with:
-          lean-pkg-dir: lean
-          use-mathlib-cache: true
-          auto-config: false
-          build-args: "--fail-fast Paper"
+          lake-package-directory: lean
+
+      - name: Kernel Axiom Audit (Lean.collectAxioms)
+        working-directory: lean
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          python3 - <<'PY'
+          import os
+          import subprocess
+          import tempfile
+
+          STANDARD = {"propext", "Classical.choice", "Quot.sound"}
+          PROG = "\n".join([
+              "import Paper",
+              "open Lean Elab Command",
+              "",
+              "#eval show CommandElabM Unit from do",
+              "  let env <- getEnv",
+              "  let root : Name := `Paper",
+              "  for (n, _) in env.constants.toList do",
+              "    if root.isPrefixOf n && !n.isInternal then",
+              "      let axs <- liftCoreM (Lean.collectAxioms n)",
+              '      IO.println s!"AXIOMS\\t{n}\\t{",".intercalate (axs.toList.map toString)}"',
+              "",
+          ])
+          with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False) as f:
+              f.write(PROG)
+              fname = f.name
+          try:
+              res = subprocess.run(["lake", "env", "lean", fname], capture_output=True, text=True)
+          finally:
+              os.unlink(fname)
+          if res.returncode != 0:
+              print(res.stdout)
+              print(res.stderr)
+              raise SystemExit(res.returncode)
+          checked = 0
+          bad = {}
+          for line in res.stdout.splitlines():
+              if not line.startswith("AXIOMS\t"):
+                  continue
+              _, name, axioms = line.split("\t", 2)
+              checked += 1
+              extra = [a for a in axioms.split(",") if a and a not in STANDARD]
+              if extra:
+                  bad[name] = extra
+          assert checked > 0, "No declarations under `Paper` were audited!"
+          assert not bad, f"Non-standard axioms detected: {bad}"
+          print(f"Kernel axiom audit PASS: {checked} `Paper.*` declarations depend only on {sorted(STANDARD)}.")
+          PY
