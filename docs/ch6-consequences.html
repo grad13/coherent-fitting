@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chapter 6. Diptyching Two Geometries and Related Theories | Cancellation Tension &amp; Discrete Holonomy</title>
+  <title>Chapter 6. Gradient Staleness Application &amp; Theoretical Connections | Cancellation Tension, Discrete Holonomy &amp; Coherent Fitting</title>
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -13,7 +13,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand-lockup" href="index.html">
-        <span>Diptych Information Geometry</span>
+        <span>Cancellation Tension &amp; Coherent Fitting</span>
       </a>
       <nav class="public-nav" aria-label="Monograph metadata">
         <a href="index.html" class="is-current">Overview</a><a href="lean.html">Lean 4 Proofs</a><a href="experiments.html">Experiments &amp; Colab</a><a href="paper.pdf">Paper PDF</a><a href="index.html#cite">Cite</a>
@@ -22,48 +22,48 @@
   </header>
 
   <div class="monograph-layout">
-    <aside class="site-sidebar" aria-label="Monograph navigation"><div class="sidebar-group"><div class="sidebar-label">On This Page</div><ul class="sidebar-toc"><li><a href="#amari-comparison">1. Relation to Amari's IG</a></li><li><a href="#dip">2. Deep Image Prior (DIP)</a></li><li><a href="#async-sgd">3. Async-SGD & Staleness Geometry</a></li><li><a href="#slt-rlct">4. Singular Learning Theory</a></li><li><a href="#empirical-synthesis">5. Stage-3 Empirical Audit</a></li><li><a href="#references">References & Primary Sources</a></li></ul></div><details class="sidebar-group" open><summary class="sidebar-label" style="cursor:pointer;user-select:none;">Companion Pages</summary><ul class="sidebar-chapters" style="margin-top:8px;"><li><a href="index.html">Overview</a></li><li><a href="ch1-multistage.html">Ch.1 · Redundancy Geometry</a></li><li><a href="ch2-cross-hessian-eos.html">Ch.2 · Cross-Hessian &amp; EoS</a></li><li><a href="ch3-discrete-holonomy.html">Ch.3 · Discrete Holonomy</a></li><li><a href="ch4-data-geometry.html">Ch.4 · Information Geometry of Data</a></li><li><a href="ch5-coherent-fitting.html">Ch.5 · Kronecker Valleys &amp; Coherent Fitting</a></li><li><a href="ch6-consequences.html" class="is-current">Ch.6 · Consequences &amp; Scope Boundaries</a></li><li><a href="lean.html">Lean 4 Proof Explorer</a></li><li><a href="experiments.html">Experiments &amp; Colab</a></li></ul></details></aside>
+    <aside class="site-sidebar" aria-label="Monograph navigation"><div class="sidebar-group"><div class="sidebar-label">On This Page</div><ul class="sidebar-toc"><li><a href="#amari-comparison">1. Relation to Amari's IG</a></li><li><a href="#dip">2. Deep Image Prior (DIP)</a></li><li><a href="#async-sgd">3. Async-SGD & Staleness Geometry</a></li><li><a href="#slt-rlct">4. Singular Learning Theory</a></li><li><a href="#empirical-synthesis">5. Stage-3 Empirical Audit</a></li><li><a href="#references">References & Primary Sources</a></li></ul></div><details class="sidebar-group" open><summary class="sidebar-label" style="cursor:pointer;user-select:none;">Companion Pages</summary><ul class="sidebar-chapters" style="margin-top:8px;"><li><a href="index.html">Overview</a></li><li><a href="ch1-multistage.html">Ch.1 · Kronecker Structure &amp; Cancellation Tension</a></li><li><a href="ch2-cross-hessian-eos.html">Ch.2 · The Cross-Hessian &amp; Subspace Lock-On</a></li><li><a href="ch3-discrete-holonomy.html">Ch.3 · Discrete Holonomy &amp; Helmholtz–Hodge Curl</a></li><li><a href="ch4-data-geometry.html">Ch.4 · Data-Space Laplacian &amp; Kron Hierarchy</a></li><li><a href="ch5-coherent-fitting.html">Ch.5 · Coherent Fitting Process (Two Laws of τₖ)</a></li><li><a href="ch6-consequences.html" class="is-current">Ch.6 · Gradient Staleness Application &amp; Theoretical Connections</a></li><li><a href="lean.html">Lean 4 Proof Explorer</a></li><li><a href="experiments.html">Experiments &amp; Colab</a></li></ul></details></aside>
     <div class="monograph-content">
       <section class="editorial-hero">
         <div class="editorial-hero-grid">
           <div class="editorial-hero-copy">
-            <h1>Chapter 6. Diptyching Two Geometries and Related Theories</h1>
+            <h1>Chapter 6. Gradient Staleness Application &amp; Theoretical Connections</h1>
 
             <div class="article-resources"><a href="#amari-comparison">1. Relation to Amari's IG</a> · <a href="#dip">2. Deep Image Prior (DIP)</a> · <a href="#async-sgd">3. Async-SGD &amp; Staleness Geometry</a> · <a href="#slt-rlct">4. Singular Learning Theory</a> · <a href="#empirical-synthesis">5. Stage-3 Empirical Audit</a> · <a href="#references">References</a></div>
           </div>
 
 <div class="hero-evidence-pair">
   <aside style="width:84%;max-width:860px;margin:0 auto 22px;border:1px solid #d4d4d8;border-radius:10px;background:#ffffff;padding:22px 28px;box-shadow:0 1px 3px rgba(0,0,0,0.04);font-family:var(--serif);">
-    <div style="display:inline-block;font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:-0.01em;color:#000000;border-bottom:1.5px solid #000000;padding-bottom:3px;margin-bottom:12px;">Diptych Information Geometry</div>
-    <p style="margin:0;font-family:var(--serif);font-size:15.5px;line-height:1.72;color:#1a1d21;">Chapters 1–5 brought together <em>Redundancy Geometry</em> on parameter space $\Theta$ and a small set of <em>learnability conditions on data</em> (the weighted Laplacian $\mathcal{L}_U$ and Kron reduction on $\mathcal{X}$), hinged by the Cross-Hessian $M$ and finite-step discrete holonomy. We call this coupled framework <em>Diptych Information Geometry</em>—named as a diptych precisely because its two panels remain replaceable: swap the assumptions on data (or the redundancy structure of the model), and a different coupled world of dynamics and generalization emerges across the same hinge.</p>
-    <p style="margin:10px 0 0;font-family:var(--serif);font-size:15.5px;line-height:1.72;color:#1a1d21;">In this closing chapter, we position it against Amari's Information Geometry, derive three unified consequences—Deep Image Prior, asynchronous SGD staleness, and Singular Learning Theory—and audit the completed Stage-3 empirical benchmarks.</p>
+    <div style="display:inline-block;font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:-0.01em;color:#000000;border-bottom:1.5px solid #000000;padding-bottom:3px;margin-bottom:12px;">Gradient Staleness Application &amp; Theoretical Connections</div>
+    <p style="margin:0;font-family:var(--serif);font-size:15.5px;line-height:1.72;color:#1a1d21;">Chapters 1–5 coupled <em>Kronecker Structure and Cancellation Tension $\tau_k(a)$</em> on parameter space $\Theta$ with the <em>weighted data Laplacian $\mathcal{L}_U$ and Kron hierarchy</em> on $\mathcal{X}$ across the Cross-Hessian $M$ and Helmholtz–Hodge discrete holonomy curl. As a direct practical application (Section 6 of the paper), the exact same $\tau_k$-holonomy algebra governs <strong>gradient staleness in asynchronous distributed SGD</strong>—predicting both the exact $2\tau_2(a)$ delayed-gradient drift law and the collapse of maximum tolerable staleness $d_{\max}(a)$ across 540 runs in <code>exp141</code>.</p>
+    <p style="margin:10px 0 0;font-family:var(--serif);font-size:15.5px;line-height:1.72;color:#1a1d21;">We also position this dual-space framework relative to Amari's Information Geometry, Deep Image Prior ($n=1$ fixed-grid coherent fitting), and Watanabe's Singular Learning Theory (RLCT valley ordering).</p>
   </aside>
 
   <section class="article-highlight proof-hook" id="hero-results">
-    <p class="proof-hook-lead">Unified Consequences and Open Frontiers of Chapter 6</p>
+    <p class="proof-hook-lead">Primary Application &amp; Theoretical Connections of Chapter 6</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Domain</th><th>Main Theorem / Prediction</th><th>Status</th></tr></thead>
+        <thead><tr><th>Domain</th><th>Main Theorem / Prediction</th><th>Verification</th></tr></thead>
         <tbody>
           <tr>
-            <td><span class="proof-cell-main">Relation to Amari's IG</span><span class="proof-cell-sub">Amari → Diptych IG</span></td>
-            <td><span class="proof-cell-main">Crosses 3 structural boundaries</span><span class="proof-cell-sub">Data structure, singular valleys, finite-step SGD</span></td>
+            <td><span class="proof-cell-main">Async-SGD Staleness Law</span><span class="proof-cell-sub">Paper Section 6</span></td>
+            <td><span class="proof-cell-main">Same-function drift $= 2\tau_2(a) \in [1, 26]$ &amp; edible-band filter</span><span class="proof-cell-sub">Rel. err $1.97e-06$; $d_{\max}(a)$ collapses at high $\tau_2$</span></td>
+            <td><span class="proof-cell-main"><a href="lean.html#thm-theorem_6_2_multistage_async_sgd_transport">Lean <code>Ch6</code></a></span><span class="proof-cell-sub"><code>exp141</code> (540 runs) · <code>exp125</code></span></td>
+          </tr>
+          <tr>
+            <td><span class="proof-cell-main">Relation to Amari's IG</span><span class="proof-cell-sub">3 Structural Boundaries</span></td>
+            <td><span class="proof-cell-main">Data Laplacian $\mathcal{L}_U$, singular strata $F_\pi$, finite-step curl</span><span class="proof-cell-sub">Extends regular $g_{\theta\theta} \succ 0$ &amp; continuous flow</span></td>
             <td><span class="proof-cell-main">5-Axis Table</span><span class="proof-cell-sub">Positioned</span></td>
           </tr>
           <tr>
             <td><span class="proof-cell-main">Deep Image Prior</span><span class="proof-cell-sub">$n=1$ Fixed-Grid U-Curve</span></td>
             <td><span class="proof-cell-main">$T_{\mathrm{struct}} \ll T_{\mathrm{noise}}$ on $L_{\mathrm{grid}}$</span><span class="proof-cell-sub">Collapses on MLPs &amp; expanders</span></td>
-            <td><span class="proof-cell-main">Formalized</span><span class="proof-cell-sub">0 sorry</span></td>
-          </tr>
-          <tr>
-            <td><span class="proof-cell-main">Async-SGD Geometry</span><span class="proof-cell-sub">Transport &amp; Filtering</span></td>
-            <td><span class="proof-cell-main">$\|P_{M_0}(\Delta)\|^2 \le \|P_{M_1}(\Delta)\|^2 \le \|\Delta\|^2$</span><span class="proof-cell-sub">Isometric / non-isometric &amp; edible filter</span></td>
-            <td><span class="proof-cell-main">Formalized</span><span class="proof-cell-sub">exp125 / exp133</span></td>
+            <td><span class="proof-cell-main"><a href="lean.html#thm-theorem_6_1_dip_fixed_grid_u_curve">Theorem 6.1</a></span><span class="proof-cell-sub">0 sorry</span></td>
           </tr>
           <tr>
             <td><span class="proof-cell-main">Singular Learning Theory</span><span class="proof-cell-sub">Bayesian ($n$) ↔ SGD ($t$)</span></td>
-            <td><span class="proof-cell-main">Nested valley order agrees across $n$ and $t$</span><span class="proof-cell-sub">Fisher nullspace dim $\ge m - 1$</span></td>
-            <td><span class="proof-cell-main">Formalized</span><span class="proof-cell-sub">Theorem 6.4</span></td>
+            <td><span class="proof-cell-main">Nested Kronecker RLCT order agrees across $n$ and $t$</span><span class="proof-cell-sub">Fisher nullspace dim $\ge m - 1$</span></td>
+            <td><span class="proof-cell-main"><a href="lean.html#thm-theorem_6_4_kronecker_rlct_and_valley_ordering">Theorem 6.4</a></span><span class="proof-cell-sub">0 sorry</span></td>
           </tr>
         </tbody>
       </table>
@@ -119,7 +119,7 @@ Second, neural parameter space is not a regular manifold: hidden-unit permutatio
   <line x1="244" y1="108" x2="340" y2="108" stroke="#059669" stroke-width="1.8" marker-end="url(#am-arr)"/>
   <text x="292" y="100" text-anchor="middle" font-family="'STIX Two Text', Georgia, serif" font-size="10" font-weight="700" fill="#059669">Boundary 2 (Ch. 1)</text>
   <rect x="348" y="88" width="314" height="40" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.35"/>
-  <text x="505" y="112" text-anchor="middle" font-family="'STIX Two Text', Georgia, serif" font-size="11" fill="#000000">Redundancy Geometry: Kronecker valleys <tspan font-style="italic">F</tspan><tspan dy="2" font-size="8" font-style="italic">&#960;</tspan><tspan dy="-2"> = Fix(</tspan><tspan font-style="italic">S</tspan><tspan dy="2" font-size="8" font-style="italic">&#960;</tspan><tspan dy="-2">)</tspan></text>
+  <text x="505" y="112" text-anchor="middle" font-family="'STIX Two Text', Georgia, serif" font-size="10.8" fill="#000000">Kronecker strata <tspan font-style="italic">F</tspan><tspan dy="2" font-size="8" font-style="italic">&#960;</tspan><tspan dy="-2"> = Fix(</tspan><tspan font-style="italic">S</tspan><tspan dy="2" font-size="8" font-style="italic">&#960;</tspan><tspan dy="-2">) &amp; tension &#964;</tspan><tspan dy="2" font-size="8" font-style="italic">k</tspan></text>
 
   <!-- Row 3 -->
   <rect x="18" y="140" width="220" height="40" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
@@ -146,7 +146,7 @@ Second, neural parameter space is not a regular manifold: hidden-unit permutatio
       <tr>
         <td><strong>Parameter Space $\Theta$</strong></td>
         <td>Smooth regular statistical manifold ($g_{\theta\theta} \succ 0$)</td>
-        <td><strong>Redundancy Geometry (Ch. 1)</strong>: multistage / mixed-stage Kronecker valleys $F_\pi = \mathrm{Fix}(S_\pi)$, Cancellation Tension $\tau_k(a)$</td>
+        <td><strong>Kronecker Structure &amp; Cancellation Tension (Ch. 1)</strong>: multistage / mixed-stage Kronecker valleys $F_\pi = \mathrm{Fix}(S_\pi)$, Cancellation Tension $\tau_k(a)$</td>
       </tr>
       <tr>
         <td><strong>Data Space $\mathcal{X}$</strong></td>
@@ -259,8 +259,34 @@ Off the multistage submanifold (Cases 3 and 4), the next theorem governs which s
 </figure>
 
 <p>
-This mechanism connects directly to the Edge of Stability (Cohen et al., 2021)<sup class="citation">[<a href="#ref-12">12</a>]</sup>: as step size $\eta$ or delay $\tau$ increases past $\eta_{\mathrm{crit}}(\tau)$, high-stage transverse bands spoil first while the coarse coherent band $U_0$ retains a substantially wider stability region. Staleness and large step sizes therefore act as a stage-selective bandpass filter rather than isotropic noise.
+This mechanism connects directly to the Edge of Stability (Cohen et al., 2021)<sup class="citation">[<a href="#ref-12">12</a>]</sup>: as step size $\eta$ or delay $d$ increases past $\eta_{\mathrm{crit}}(d)$, high-stage transverse bands spoil first while the coarse coherent band $U_0$ retains a substantially wider stability region. Staleness and large step sizes therefore act as a stage-selective bandpass filter rather than isotropic noise.
 </p>
+
+<h3>Empirical Confirmation on 540 Same-Function Async-SGD Runs (<code>exp141</code>)</h3>
+
+<p>
+To test the Cancellation-Tension staleness prediction directly without changing the initial represented function, <code>exp141</code> embeds identical warm-started narrow networks (CIFAR-10 and FashionMNIST across MLP-ReLU, MLP-$\tanh$, and CNN-ReLU) along the two-way Cancellation-Copy line $a \in \{0.5, 1.0, 1.5, 2.0, 3.0\}$ ($\tau_2(a) \in \{0.5, 1.0, 2.5, 5.0, 13.0\}$) and runs ring-buffer delayed Async-SGD across delays $d \in \{0, 1, 2, 4, 8, 16\}$ (540 runs total; <a href="experiments.html#fig-e1">see Figure E.1 Right</a>). Both exact negative controls pass identically on disk (<code>d=0</code> async-vs-sync squared trajectory error $= 0.0$; identical-batch commutator <code>B1=B2</code> $= 0.0$). Across every architecture and activation, the incoming delayed-gradient squared drift ratio relative to the symmetric Kronecker point $a = 0.5$ matches the exact theoretical factor $2\tau_2(a) \in [1, 26]$ to maximum relative error <code>1.97e-06</code>, while maximum tolerable delay $d_{\max}(a)$ drops monotonically as $\tau_2(a)$ increases:
+</p>
+
+<p class="table-caption">Table 6.1B · exp141 (540 Runs): Same-Function Async-SGD Incoming Drift Ratio vs. Exact $2\tau_2(a)$ Law and Maximum Stable Delay $d_{\max}(a)$</p>
+<div class="table-wrap wide-breakout">
+  <table>
+    <thead>
+      <tr>
+        <th class="num">Allocation $a$</th>
+        <th class="num">Tension $\tau_2(a)$</th>
+        <th class="num">Predicted $2\tau_2(a)$</th>
+        <th class="num">Measured Drift Ratio</th>
+        <th class="num">FashionMNIST Mean $d_{\max}(a)$</th>
+        <th class="num">CIFAR-10 Mean $d_{\max}(a)$</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="num"><code>0.5</code></td><td class="num">0.50</td><td class="num">1.00</td><td class="num"><strong>1.0000</strong></td><td class="num">7.6</td><td class="num">8.9</td></tr><tr><td class="num"><code>1.0</code></td><td class="num">1.00</td><td class="num">2.00</td><td class="num"><strong>2.0000</strong></td><td class="num">6.2</td><td class="num">8.0</td></tr><tr><td class="num"><code>1.5</code></td><td class="num">2.50</td><td class="num">5.00</td><td class="num"><strong>5.0000</strong></td><td class="num">4.9</td><td class="num">8.0</td></tr><tr><td class="num"><code>2.0</code></td><td class="num">5.00</td><td class="num">10.00</td><td class="num"><strong>10.0000</strong></td><td class="num">4.4</td><td class="num">6.7</td></tr><tr><td class="num"><code>3.0</code></td><td class="num">13.00</td><td class="num">26.00</td><td class="num"><strong>26.0000</strong></td><td class="num">2.9</td><td class="num">6.2</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="table-footnotes">Source: aggregated live from <code>exp141/results/result.json</code> (540 runs; max function discrepancy at $t=0$ is $O(10^{-6})$ in <code>float32</code>).</p>
 
 <h2 id="slt-rlct">4. Consequence III: Connection to Singular Learning Theory</h2>
 
@@ -305,12 +331,12 @@ Three conclusions stand out from this audit. First, <code>exp133</code> achieved
 </p>
 
           <h2 id="references">References &amp; Primary Sources</h2><ol class="references-list"><li id="ref-1"><span class="ref-authors">Kenji Fukumizu, Shun-ichi Amari</span> (2000). <span class="ref-title">Local Minima and Plateaus in Hierarchical Structures of Multilayer Perceptrons</span>. Neural Networks 13(3), 317–327. <a href="https://www.ism.ac.jp/~fukumizu/localmin3.pdf" target="_blank" rel="noopener">fukumizu-amari-2000 ↗</a></li><li id="ref-2"><span class="ref-authors">James Martens, Roger Grosse</span> (2015). <span class="ref-title">Optimizing Neural Networks with Kronecker-factored Approximate Curvature</span>. <a href="https://arxiv.org/abs/1503.05671" target="_blank" rel="noopener">arXiv:1503.05671 ↗</a></li><li id="ref-3"><span class="ref-authors">Ryo Karakida, Shotaro Akaho, Shun-ichi Amari</span> (2019). <span class="ref-title">Universal Statistics of Fisher Information in Deep Neural Networks: Mean Field Approach</span>. AISTATS 2019 (arXiv:1806.01316). <a href="https://arxiv.org/abs/1806.01316" target="_blank" rel="noopener">arXiv:1806.01316 ↗</a></li><li id="ref-4"><span class="ref-authors">Frederik Kunstner, Lukas Balles, Philipp Hennig</span> (2019). <span class="ref-title">Limitations of the Empirical Fisher Approximation for Natural Gradient Descent</span>. NeurIPS 2019 (arXiv:1905.12558). <a href="https://arxiv.org/abs/1905.12558" target="_blank" rel="noopener">arXiv:1905.12558 ↗</a></li><li id="ref-5"><span class="ref-authors">Sumio Watanabe</span> (2013). <span class="ref-title">A Widely Applicable Bayesian Information Criterion</span>. JMLR 14, 867–897; preprint 2012. <a href="https://jmlr.org/papers/v14/watanabe13a.html" target="_blank" rel="noopener">arXiv:1208.6338 ↗</a></li><li id="ref-6"><span class="ref-authors">Dmitry Ulyanov, Andrea Vedaldi, Victor Lempitsky</span> (2018). <span class="ref-title">Deep Image Prior</span>. CVPR 2018; extended IJCV 2020. <a href="https://arxiv.org/abs/1711.10925" target="_blank" rel="noopener">arXiv:1711.10925 ↗</a></li><li id="ref-7"><span class="ref-authors">Prithvijit Chakrabarty, Subhransu Maji</span> (2019). <span class="ref-title">The Spectral Bias of the Deep Image Prior</span>. arXiv preprint 2019, also circulated at the NeurIPS Bayesian Deep Learning workshop. <a href="https://arxiv.org/abs/1912.08905" target="_blank" rel="noopener">arXiv:1912.08905 ↗</a></li><li id="ref-8"><span class="ref-authors">Feng Niu, Benjamin Recht, Christopher Re, Stephen J. Wright</span> (2011). <span class="ref-title">Hogwild!: A Lock-Free Approach to Parallelizing Stochastic Gradient Descent</span>. NeurIPS 2011. <a href="https://arxiv.org/abs/1106.5730" target="_blank" rel="noopener">arXiv:1106.5730 ↗</a></li><li id="ref-9"><span class="ref-authors">Ioannis Mitliagkas, Ce Zhang, Stefan Hadjis, Christopher Ré</span> (2016). <span class="ref-title">Asynchrony begets Momentum, with an Application to Deep Learning</span>. Allerton 2016. <a href="https://arxiv.org/abs/1605.09774" target="_blank" rel="noopener">arXiv:1605.09774 ↗</a></li><li id="ref-10"><span class="ref-authors">Konstantin Mishchenko, Francis Bach, Mathieu Even, Blake Woodworth</span> (2022). <span class="ref-title">Asynchronous SGD Beats Minibatch SGD Under Arbitrary Delays</span>. NeurIPS 2022. <a href="https://arxiv.org/abs/2206.07638" target="_blank" rel="noopener">arXiv:2206.07638 ↗</a></li><li id="ref-11"><span class="ref-authors">Anastasia Koloskova, Sebastian U. Stich, Martin Jaggi</span> (2022). <span class="ref-title">Sharper Convergence Guarantees for Asynchronous SGD for Distributed and Federated Learning</span>. NeurIPS 2022. <a href="https://arxiv.org/abs/2206.08307" target="_blank" rel="noopener">arXiv:2206.08307 ↗</a></li><li id="ref-12"><span class="ref-authors">Jeremy M. Cohen, Simran Kaur, Yuanzhi Li et al.</span> (2021). <span class="ref-title">Gradient Descent on Neural Networks Typically Occurs at the Edge of Stability</span>. ICLR 2021; arXiv:2103.00065. <a href="https://arxiv.org/abs/2103.00065" target="_blank" rel="noopener">arXiv:2103.00065 ↗</a></li><li id="ref-13"><code>research/theory/dual-space-discrete-information-geometry-overview.md</code> — Classical Amari IG vs. Diptych Information Geometry overview and Four Open Frontiers.</li><li id="ref-14"><code>research/theory/multistage-async-sgd-and-staleness.md</code> — Theorems 1–23 on Multistage Copy Chains, CompatibleEmbeddings, Async-SGD, SGD Commutators, and Edible Staleness.</li><li id="ref-15">Lean 4 Formalisation Anchors (0 sorry, standard axioms): <code>CoherentFittingSpLMCMemorisationBarrierBoundary</code> (CF5), <code>UnitPermutationQuotientHolonomyLMCBoundary</code> (D56), <code>DeepImagePriorLaplacianCoherentFittingBoundary</code> (CF6), <code>research/lean/Statements/Ours/MultistageStaleness/AsyncTransport.lean</code>, <code>OrthogonalStaleness.lean</code>, <code>SgdCommutator.lean</code>, <code>CompatibleAsync.lean</code>, <code>MultistageCompatible.lean</code>, and <code>EdibleStaleness.lean</code>.</li><li id="ref-16"><code>research/experiments/exp115-adversarial-core-retreat-lmc-iso-dof-and-swa/result.json</code>, <code>exp125-.../result.json</code>, and <code>exp133-.../result.json</code> — Stage-3 empirical audit records.</li></ol>
-          <nav class="chapter-pager" aria-label="Chapter navigation"><a class="pager-link" href="ch5-coherent-fitting.html"><span class="pager-dir">← Previous</span><span class="pager-title">Ch.5 · Kronecker Valleys &amp; Coherent Fitting</span></a><a class="pager-link is-next" href="lean.html"><span class="pager-dir">Next →</span><span class="pager-title">Lean 4 Proof Explorer</span></a></nav>
+          <nav class="chapter-pager" aria-label="Chapter navigation"><a class="pager-link" href="ch5-coherent-fitting.html"><span class="pager-dir">← Previous</span><span class="pager-title">Ch.5 · Coherent Fitting Process (Two Laws of τₖ)</span></a><a class="pager-link is-next" href="lean.html"><span class="pager-dir">Next →</span><span class="pager-title">Lean 4 Proof Explorer</span></a></nav>
         </main>
       </div>
 
       <footer class="site-footer">
-        Cancellation Tension, Discrete Holonomy, and Coherent Fitting under Finite-Step SGD — Takuo Hamaguchi (2026) · <a href="paper.pdf">Paper PDF</a> · <a href="lean.html">Lean 4 Proofs (0 sorry)</a> · <a href="experiments.html#colab">Colab Notebooks</a> · Generated (2026-12-07 09:40 UTC)
+        Cancellation Tension, Discrete Holonomy, and Coherent Fitting under Finite-Step SGD — Takuo Hamaguchi (2026) · <a href="paper.pdf">Paper PDF</a> · <a href="lean.html">Lean 4 Proofs (0 sorry)</a> · <a href="experiments.html#colab">Colab Notebooks</a> · Generated (2026-12-07 09:59 UTC)
       </footer>
     </div>
   </div>

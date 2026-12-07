@@ -1,0 +1,38 @@
+name: Lean 4 Proofs Verified (0 sorry)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-lean:
+    name: Build Standalone Lean 4 Package (Mathlib v4.35.0)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Audit zero sorry / admit tokens
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          bad = []
+          for p in [Path("lean/Paper.lean")] + sorted(Path("lean/Paper").glob("*.lean")):
+              txt = re.sub(r"/-.*?-/", "", p.read_text(encoding="utf-8"), flags=re.S)
+              txt = re.sub(r"--.*", "", txt)
+              if re.search(r"\b(sorry|admit)\b", txt):
+                  bad.append(str(p))
+          assert not bad, f"Found sorry/admit in: {bad}"
+          print("Verified 0 sorry / 0 admit across all Lean 4 files.")
+          PY
+
+      - name: Build Paper with lean-action
+        uses: leanprover/lean-action@v1
+        with:
+          lean-pkg-dir: lean
+          use-mathlib-cache: true
+          auto-config: false
+          build-args: "--fail-fast Paper"

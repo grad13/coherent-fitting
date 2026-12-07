@@ -1,5 +1,7 @@
 # Cancellation Tension, Discrete Holonomy, and Coherent Fitting under Finite-Step SGD
 
+[![Lean 4 Proofs Verified (0 sorry)](https://github.com/grad13/coherent-fitting/actions/workflows/lean_ci.yml/badge.svg)](https://github.com/grad13/coherent-fitting/actions/workflows/lean_ci.yml)
+
 **Author**: **Takuo Hamaguchi** (*Independent Researcher*, 2026)
 
 - **Paper PDF (39 pp.)**: [`paper/main.pdf`](paper/main.pdf)
@@ -58,6 +60,8 @@ Every notebook in [`experiments/colab/`](experiments/colab/) embeds the complete
 - [`lean/`](lean/) — Standalone Lean 4 / Mathlib `v4.35.0` formalization (`Paper.lean`, `Paper/Ch1.lean`–`Paper/Ch6.lean`, `Paper/Ch5Bridge5A`–`5C.lean`, `Paper/Shared.lean`).
 - [`experiments/`](experiments/) — Self-contained Colab `.ipynb` notebooks (`colab/`), standalone Python scripts (`scripts/`), and audited JSON summaries (`results/`).
 - [`docs/`](docs/) — Static interactive companion website ready for GitHub Pages (`/docs` on `main`), including interactive SVG plots, Lean 4 proof explorer (`docs/lean.html`), PDF, and Colab notebooks.
+- [`.github/workflows/lean_ci.yml`](.github/workflows/lean_ci.yml) — Automated GitHub Actions CI verifying `0 sorry` and building `Paper` against Mathlib `v4.35.0`.
+- [`LICENSE`](LICENSE) — Dual MIT License (code, Lean 4 proofs, scripts, notebooks) and CC-BY-4.0 (manuscript PDF, prose, and figures).
 
 ---
 
@@ -71,3 +75,9 @@ Every notebook in [`experiments/colab/`](experiments/colab/) embeds the complete
   note   = {Manuscript (39 pp.), standalone Lean 4 / Mathlib v4.35.0 formalization (0 sorry), and Colab reproduction suite}
 }
 ```
+
+## License
+
+Dual-licensed under [`LICENSE`](LICENSE):
+- **MIT License** for all Lean 4 formalizations (`lean/`), Python experiment scripts (`experiments/`), and Colab notebooks.
+- **CC-BY-4.0** for the paper manuscript (`paper/main.pdf`), figures, and companion website text (`docs/`).
