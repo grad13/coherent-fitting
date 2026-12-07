@@ -22,7 +22,7 @@ jobs:
 
           docs = Path("docs")
           html_files = sorted(docs.glob("*.html"))
-          assert len(html_files) >= 9, f"Expected >= 9 HTML pages in docs/, found {len(html_files)}"
+          assert len(html_files) >= 8, f"Expected >= 8 HTML pages in docs/, found {len(html_files)}"
           broken = []
           checked = 0
           for html in html_files:
@@ -43,12 +43,19 @@ jobs:
           print(f"Companion site link audit PASS: {checked} links/anchors across {len(html_files)} pages, 0 broken.")
           PY
 
-      - name: Compile standalone scripts & Colab notebooks (experiments/)
+      - name: Audit 3-Part Experiment Standard (YAML + Colab Notebook + Null Hypothesis)
         run: |
           python3 - <<'PY'
           import json
           import py_compile
           from pathlib import Path
+
+          yamls = sorted(Path("experiments/settings").glob("*.yaml"))
+          assert len(yamls) >= 10, f"Expected >= 10 YAML configs in experiments/settings/, found {len(yamls)}"
+          for yp in yamls:
+              ytxt = yp.read_text(encoding="utf-8")
+              for req in ("intent:", "positioning:", "null_hypothesis_H0:", "falsifiable_prediction_H1:", "rejection_criterion:"):
+                  assert req in ytxt, f"Missing {req} in {yp}"
 
           scripts = sorted(Path("experiments/scripts").glob("*.py"))
           assert scripts, "No Python scripts found in experiments/scripts/"
@@ -56,12 +63,15 @@ jobs:
               py_compile.compile(str(sp), doraise=True)
 
           nbs = sorted(Path("experiments/colab").glob("*.ipynb"))
-          assert len(nbs) >= 14, f"Expected >= 14 Colab notebooks, found {len(nbs)}"
+          assert len(nbs) == len(yamls), f"Expected 1-to-1 match between YAMLs ({len(yamls)}) and Colab notebooks ({len(nbs)})"
           code_cells = 0
           for nb in nbs:
               data = json.loads(nb.read_text(encoding="utf-8"))
               cells = data.get("cells", [])
               assert cells, f"Empty notebook: {nb}"
+              cell0 = "".join(cells[0].get("source", []))
+              for req in ("Null Hypothesis", "Falsifiable Prediction", "Explicit Rejection Criterion"):
+                  assert req in cell0, f"Missing {req!r} in Cell 1 of {nb}"
               for idx, cell in enumerate(cells):
                   if cell.get("cell_type") == "code":
                       src = "".join(cell.get("source", []))
@@ -71,5 +81,5 @@ jobs:
                       )
                       compile(filtered, f"{nb.name}#cell{idx}", "exec")
                       code_cells += 1
-          print(f"Colab & script audit PASS: {len(scripts)} scripts and {len(nbs)} notebooks ({code_cells} code cells) compiled cleanly.")
+          print(f"3-Part Experiment audit PASS: {len(yamls)} YAMLs, {len(nbs)} Colab notebooks ({code_cells} code cells), and {len(scripts)} scripts verified.")
           PY

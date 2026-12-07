@@ -1,0 +1,91 @@
+# 05-exp142-fixed-laplacian-label-coarsening.yaml
+# Paper 00 (`series/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+setting_id: 05-exp142-fixed-laplacian-label-coarsening
+exp_id: exp142
+slug: fixed-laplacian-label-coarsening
+paper_id: 00-coherent
+paper_section: '2.3 Data: Weighted Laplacian and Multiscale Hierarchy'
+group: A_user_usable_core
+run_status: done
+audit_verdict: CLEAN
+intent:
+  positioning: Holds the unlabelled image set U and its pixel-L2 k-NN graph Laplacian
+    L_U strictly fixed (wd=0, mom=0, PlainCNN & PlainMLP ReLU/tanh) while varying
+    only the label partition Y between semantic hierarchy coarsening and cardinality-matched
+    random class bundling.
+  null_hypothesis_H0: Held-out generalization accuracy at class cardinality C depends
+    only on class count C and network capacity, independent of the normalized Dirichlet
+    energy E_U(Y) = tr(Y^T L_U Y) / tr(Y^T D_U Y) of the label partition on L_U.
+  falsifiable_prediction_H1: At every coarse/fine scale (C in {100, 20, 2} on CIFAR-100;
+    C in {10, 2} on CIFAR-10), natural semantic valley bundling yields strictly lower
+    normalized Dirichlet energy E_U(Y) than matched-C random class bundling (~1.0)
+    and achieves strictly higher held-out test accuracy at matched C.
+  rejection_criterion: Falsified if natural bundling fails to lower E_U(Y) below matched-C
+    random bundling at any scale, if held-out test accuracy under natural bundling
+    does not exceed matched-C random bundling, or if S0 > 1e-10.
+audit_defects:
+- severity: minor_metadata
+  detail: result.json lacks top-level `controls` array (`UNAUDITED` badge in verify.py),
+    though exact controls are logged inside metrics_exp142.jsonl.
+script: research/experiments/exp142-diptych-ux-laplacian-hierarchy-label-coarsening/exp142_ux_laplacian_hierarchy_label_coarsening.py
+scale:
+  runs: 108
+  metric_rows: 864
+  curve_rows: 8748
+  seeds:
+  - 0
+  - 1
+  - 2
+  epochs: 80
+models:
+- name: CNN_relu (PlainCNN)
+  layers: 3x Conv2d + ReLU + AdaptiveAvgPool2d + Linear (width=48)
+  activation: ReLU
+  normalization: none
+  residual_skip: false
+- name: MLP_relu (PlainMLP)
+  layers: 2-hidden-layer Linear + ReLU (width=256)
+  activation: ReLU
+  normalization: none
+  residual_skip: false
+- name: MLP_tanh (PlainMLP)
+  layers: 2-hidden-layer Linear + Tanh (width=256)
+  activation: tanh
+  normalization: none
+  residual_skip: false
+data:
+  datasets:
+  - CIFAR10
+  - CIFAR100
+  n_fixed_images: 1000
+  preprocessing: 2*x - 1 (zero global stats)
+  laplacian: symmetric pixel-L2 kNN graph Laplacian L_U (k_nn=10)
+  branches:
+    origin_solitary: C=1000 (y_i = i)
+    natural_bundling: 'CIFAR100: C in {100, 20, 2}; CIFAR10: C in {10, 2}'
+    random_bundling: matched-C balanced random partitions
+optimization:
+  loss: cross_entropy
+  optimizer: SGD
+  lr: 0.05
+  lr_schedule: constant
+  batch_size: 64
+  momentum: 0.0
+  weight_decay: 0.0
+controls:
+  equal_batch_commutator_S0: 0.0 (exact)
+  solitary_C1000_dirichlet: 1.0000 (exact)
+  matched_C_random_partition: true
+baseline_check:
+  uses_2x_minus_1_no_global_stats: true
+  uses_resnet: false
+  uses_batchnorm: false
+  uses_any_norm_layer: false
+  uses_residual_skip: false
+  pure_zero_weight_decay: true
+persistence_and_resume:
+  drive_backup_root: MyDrive/10-chamber-results/<exp_id>/
+  env_var: DRIVE_RESULTS_DIR
+  colab_notebook_integration: Colab runner pre-hydrates existing results/ and resume/*.pt
+    from Google Drive before execution, skips completed runs/epochs idempotently,
+    and syncs back to Google Drive every 60s and on completion.

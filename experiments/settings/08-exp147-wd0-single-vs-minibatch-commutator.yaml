@@ -1,0 +1,97 @@
+# 08-exp147-wd0-single-vs-minibatch-commutator.yaml
+# Paper 00 (`series/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+setting_id: '08-exp147-wd0-single-vs-minibatch-commutator'
+exp_id: exp147
+slug: wd0-single-vs-minibatch-commutator
+paper_id: 00-coherent
+paper_section: '2.2 Bridge: Discrete Holonomy (|B|=1 vs |B|=64 zero-WD 5-seed commutator)'
+group: B_added_pure_zero_confound
+run_status: running (80 runs on fire01, launched 03:27 JST)
+audit_verdict: CLEAN
+intent:
+  positioning: Tests the mini-batch discrete holonomy variance-cancellation law at
+    strictly zero weight decay (wd=0, mom=0, 5 seeds, PlainCNN & PlainFNN with ReLU
+    & tanh across 4 datasets), contrasting single-example updates |B|=1 against mini-batch
+    updates |B|=64.
+  null_hypothesis_H0: After normalizing by step size eta^2, mini-batch averaging (|B|=64)
+    does not suppress parameter-space commutator magnitude ||C(theta; B_1, B_2)||
+    relative to single-example updates (|B|=1), or fails to separate structured intra/inter-class
+    pairs from random-label pairs.
+  falsifiable_prediction_H1: "(1) Identical pairs satisfy S0 = 0 identically; (2)
+    mini-batch |B|=64 suppresses normalized commutator magnitude by ~O(1/|B|) (at
+    least an order of magnitude) relative to |B|=1 across both ReLU and tanh CNN/FNN;
+    and (3) structured class pairs separate systematically from random-label controls."
+  rejection_criterion: Falsified if S0 > 1e-10 or if |B|=64 fails to reduce normalized
+    commutator magnitude by at least 5x relative to |B|=1 on any architecture/activation
+    arm.
+audit_defects: []
+script: research/experiments/exp147-diptych-wd0-pure-cnn-fnn-single-vs-minibatch-commutator/exp147_wd0_pure_cnn_fnn_single_vs_minibatch_commutator.py
+scale:
+  planned_runs: 80
+  seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  epochs: 60
+models:
+- name: CNN_relu / CNN_tanh (PlainCNN)
+  layers: 3-conv strided CNN + GAP + Linear (width=48)
+  activation:
+  - ReLU
+  - tanh
+  normalization: none (runtime asserted)
+  residual_skip: false
+- name: FNN_relu / FNN_tanh (PlainFNN)
+  layers: 2-hidden-layer Linear + Act + Linear (width=256)
+  activation:
+  - ReLU
+  - tanh
+  normalization: none (runtime asserted)
+  residual_skip: false
+data:
+  datasets:
+  - CIFAR10
+  - CIFAR100
+  - FashionMNIST
+  - MNIST
+  n_train: full split (50000 / 60000)
+  n_test: full split (10000)
+  preprocessing: 2*x - 1 (zero global stats)
+  probe_batch_sizes:
+  - 1
+  - 64
+  probe_regimes:
+  - equal
+  - intra
+  - inter
+  - rand
+  n_probe_pairs: 24
+optimization:
+  loss: cross_entropy
+  optimizer: SGD
+  lr_by_arch:
+    CNN_relu: 0.03
+    CNN_tanh: 0.03
+    FNN_tanh: 0.03
+    FNN_relu: 0.10 (0.03 on FashionMNIST)
+  lr_schedule: constant
+  batch_size: 128
+  momentum: 0.0
+  weight_decay: 0.0
+controls:
+  equal_pair_commutator_S0: 0.0 (exact, auto-audited in result.json)
+baseline_check:
+  uses_2x_minus_1_no_global_stats: true
+  uses_resnet: false
+  uses_batchnorm: false
+  uses_any_norm_layer: false
+  uses_residual_skip: false
+  pure_zero_weight_decay: true
+persistence_and_resume:
+  drive_backup_root: MyDrive/10-chamber-results/<exp_id>/
+  env_var: DRIVE_RESULTS_DIR
+  colab_notebook_integration: Colab runner pre-hydrates existing results/ and resume/*.pt
+    from Google Drive before execution, skips completed runs/epochs idempotently,
+    and syncs back to Google Drive every 60s and on completion.
