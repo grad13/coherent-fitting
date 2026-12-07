@@ -4,7 +4,7 @@
 
 **Author**: **Takuo Hamaguchi** (*Independent Researcher*, 2026 · [`takuo-hamaguchi@proof-mining.ai`](mailto:takuo-hamaguchi@proof-mining.ai) · [proof-mining.ai](https://proof-mining.ai/))
 
-- **Paper PDF (53 pp., JMLR preprint format)**: [`paper/main.pdf`](paper/main.pdf)
+- **Paper PDF (51 pp., JMLR preprint format)**: [`paper/main.pdf`](paper/main.pdf)
 - **Interactive Companion Website**: [https://grad13.github.io/coherent-fitting/](https://grad13.github.io/coherent-fitting/) (served directly from [`docs/`](docs/))
 - **Standalone Lean 4 Formalization (Mathlib `v4.35.0`, `0 sorry`)**: [`lean/`](lean/) (Interactive browser explorer: [`docs/lean.html`](docs/lean.html))
 - **Self-Contained Google Colab Notebooks (zero external clone required)**: [`experiments/colab/`](experiments/colab/)
@@ -13,7 +13,7 @@
 
 ## Abstract
 
-A central open question in deep learning is how over-parameterized neural networks memorize $100%$ random labels yet generalize on structured data without explicit regularization. We address this question in a minimal realistic setting: finite-step mini-batch cross-entropy SGD, without weight decay, infinite-width limits, or continuous-time approximations. Our explanation combines two orthogonal structures: across space ($\Theta \leftrightarrow \mathcal{X}$), an *architecture--data bridge* — formed by the Cross-Hessian $M = D_x g_\theta$ (measuring effective capacity via $\mathrm{stableRank}(M)$) and the non-conservative *curl* of two-batch SGD commutators — couples the label-free weighted data Laplacian $\mathcal{L}_U$ to parameter updates; along training time $t$, *Cancellation Tension* $\tau$, a scalar measuring redundant-unit cancellation on function-preserving fibers, acts as a *coarse-to-fine ratchet* driving the *coherent fitting process* through two coupled laws. First, small $\tau$ confines trajectories near symmetric Kronecker strata, gating effective capacity independently of network width; second, Edge-of-Stability curvature and finite-step curl initially pinch $\tau$ near its minimum, while cross-entropy margin saturation on fitted coarse valleys attenuates both curvature and curl to release $\tau$ notch by notch without degrading prior stages — whereas random labels cancel within-valley alignment, leaving only high-rank memorization. As a direct application, the same $\tau$-holonomy geometry predicts maximum tolerable gradient staleness and stage-selective filtering in asynchronous SGD. All main theorems are machine-checked in Lean 4 using only standard axioms.
+Why do over-parameterized neural networks trained by plain finite-step mini-batch cross-entropy SGD memorize $100%$ random labels yet generalize on structured data without explicit regularization? We answer this without weight decay, infinite-width limits, or continuous-time approximations through two orthogonal structures. Across space ($\Theta \leftrightarrow \mathcal{X}$), an *architecture--data bridge* — the Cross-Hessian $M = D_x g_\theta$ and the non-conservative curl of two-batch SGD commutators — couples the label-free weighted data Laplacian $\mathcal{L}_U$ to parameter updates. Along training time, *Cancellation Tension* $\tau$ on function-preserving fibers acts as a *coarse-to-fine ratchet*: small $\tau$ gates effective capacity ($\mathrm{stableRank}(M)$) independently of width, while Edge-of-Stability curvature and finite-step curl initially pinch $\tau$ and release it stage by stage as cross-entropy margins saturate on fitted valleys (whereas random labels cancel valley alignment, leaving high-rank memorization). The same geometry predicts delay tolerance and band filtering in asynchronous SGD. All main theorems are machine-checked in Lean 4.
 
 ---
 
@@ -56,7 +56,7 @@ Every notebook in [`experiments/colab/`](experiments/colab/) embeds the complete
 
 ## 3. Repository Structure
 
-- [`paper/main.pdf`](paper/main.pdf) — Complete compiled manuscript (53 pages, JMLR preprint format).
+- [`paper/main.pdf`](paper/main.pdf) — Complete compiled manuscript (51 pages, JMLR preprint format).
 - [`lean/`](lean/) — Standalone Lean 4 / Mathlib `v4.35.0` formalization (`Paper.lean`, `Paper/Ch1.lean`–`Paper/Ch6.lean`, `Paper/Ch5Bridge5A`–`5C.lean`, `Paper/Shared.lean`).
 - [`experiments/`](experiments/) — Self-contained Colab `.ipynb` notebooks (`colab/`), standalone Python scripts (`scripts/`), and audited JSON summaries (`results/`).
 - [`docs/`](docs/) — Static interactive companion website ready for GitHub Pages (`/docs` on `main`), including interactive SVG plots, Lean 4 proof explorer (`docs/lean.html`), PDF, and Colab notebooks.
@@ -79,7 +79,7 @@ Written with the assistance of AI agents, whom I gratefully acknowledge; the ide
   title  = {Why Does Deep Learning Generalize? Coherent Fitting},
   author = {Hamaguchi, Takuo},
   year   = {2026},
-  note   = {Manuscript (53 pp.), standalone Lean 4 / Mathlib v4.35.0 formalization (0 sorry), and Colab reproduction suite}
+  note   = {Manuscript (51 pp.), standalone Lean 4 / Mathlib v4.35.0 formalization (0 sorry), and Colab reproduction suite}
 }
 ```
 
