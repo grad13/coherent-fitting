@@ -68,7 +68,7 @@ Every notebook in [`experiments/colab/`](experiments/colab/) embeds the complete
 
 ## Acknowledgments
 
-This paper and companion archive—spanning manuscript preparation, Lean 4 formalization, and experimental software—were developed with heavy assistance from AI agents, to whom I am deeply grateful. At the same time, every core scientific idea in this work originated from, and spilled out of, my own thought.
+Written with the assistance of AI agents, whom I gratefully acknowledge; the ideas within spilled from my own thought.
 
 ---
 
