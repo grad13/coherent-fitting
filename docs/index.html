@@ -22,7 +22,7 @@
   </header>
 
   <div class="monograph-layout">
-    <aside class="site-sidebar" aria-label="Monograph navigation"><div class="sidebar-group"><div class="sidebar-label">On This Page</div><ul class="sidebar-toc"><li><a href="#toc">1. Chapter Overview and Dependency Structure</a></li><li><a href="#historical">2. Extensions Beyond Classical Information Geometry</a></li><li><a href="#conclusion">3. Core Contributions &amp; Honest Boundaries</a></li><li><a href="#cite">4. Author &amp; Citation</a></li><li><a href="#references">References & Primary Sources</a></li></ul></div><details class="sidebar-group" open><summary class="sidebar-label" style="cursor:pointer;user-select:none;">Companion Pages</summary><ul class="sidebar-chapters" style="margin-top:8px;"><li><a href="index.html" class="is-current">Overview</a></li><li><a href="ch1-multistage.html">Ch.1 · Kronecker Structure &amp; Cancellation Tension</a></li><li><a href="ch2-cross-hessian-eos.html">Ch.2 · The Cross-Hessian &amp; Subspace Lock-On</a></li><li><a href="ch3-discrete-holonomy.html">Ch.3 · Discrete Holonomy &amp; Helmholtz–Hodge Curl</a></li><li><a href="ch4-data-geometry.html">Ch.4 · Data-Space Laplacian &amp; Kron Hierarchy</a></li><li><a href="ch5-coherent-fitting.html">Ch.5 · Coherent Fitting Process (Two Laws of τₖ)</a></li><li><a href="ch6-consequences.html">Ch.6 · Gradient Staleness Application &amp; Theoretical Connections</a></li><li><a href="lean.html">Lean 4 Proof Explorer</a></li><li><a href="experiments.html">Experiments &amp; Colab</a></li></ul></details></aside>
+    <aside class="site-sidebar" aria-label="Monograph navigation"><div class="sidebar-group"><div class="sidebar-label">On This Page</div><ul class="sidebar-toc"><li><a href="#toc">1. Chapter Overview and Dependency Structure</a></li><li><a href="#historical">2. Extensions Beyond Classical Information Geometry</a></li><li><a href="#conclusion">3. Core Contributions &amp; Honest Boundaries</a></li><li><a href="#cite">4. Author &amp; Citation</a></li><li><a href="#references">References & Primary Sources</a></li></ul></div><details class="sidebar-group" open><summary class="sidebar-label" style="cursor:pointer;user-select:none;">Companion Pages</summary><ul class="sidebar-chapters" style="margin-top:8px;"><li><a href="index.html" class="is-current">Overview</a></li><li><a href="ch1-multistage.html">Ch.1 · Kronecker Structure &amp; Cancellation Tension</a></li><li><a href="ch2-cross-hessian-eos.html">Ch.2 · The Cross-Hessian &amp; Subspace Lock-On</a></li><li><a href="ch3-discrete-holonomy.html">Ch.3 · Discrete Holonomy &amp; Helmholtz–Hodge Curl</a></li><li><a href="ch4-data-geometry.html">Ch.4 · Data-Space Laplacian &amp; Kron Hierarchy</a></li><li><a href="ch5-coherent-fitting.html">Ch.5 · Coherent Fitting Process (The τₖ Ratchet)</a></li><li><a href="ch6-consequences.html">Ch.6 · Gradient Staleness Application &amp; Theoretical Connections</a></li><li><a href="lean.html">Lean 4 Proof Explorer</a></li><li><a href="experiments.html">Experiments &amp; Colab</a></li></ul></details></aside>
     <div class="monograph-content">
       <section class="editorial-hero">
         <div class="editorial-hero-grid">
@@ -34,7 +34,7 @@
 
 
 <div class="resource-callout">
-  <div class="resource-callout-title">Two Coupled Laws of Cancellation Tension $\tau$ &amp; Asynchronous SGD Staleness</div>
+  <div class="resource-callout-title">Architecture–Data Bridge &amp; the Cancellation-Tension Ratchet</div>
   <p>Under plain finite-step mini-batch Cross-Entropy SGD, coherent fitting reduces to two coupled laws governed by <strong>Cancellation Tension $\tau_k(a)$</strong> along function-preserving fibers: <strong>(Law I)</strong> near-minimal $\tau_k \approx 1/k$ confines trajectories near symmetric Kronecker strata $F_{\pi_s}$ and caps effective capacity ($\mathrm{stableRank}(M)$) independently of network width; and <strong>(Law II)</strong> Edge-of-Stability curvature ($O(\eta^{-1})$) and non-conservative discrete holonomy curl ($O(\eta^{-4/3})$) initially pinch $\tau_k$ near $1/k$, then release $\tau_k$ stage by stage as Cross-Entropy margins saturate on hierarchical data valleys—while predicting delayed-gradient drift ($2\tau_k(a)$) and maximum tolerable staleness $d_{\max}(a)$ in asynchronous SGD.</p>
   <div class="resource-action-bar">
     <a class="action-btn is-primary" href="paper.pdf">Read Paper PDF (47 pp.)</a>
@@ -62,10 +62,10 @@
   <path d="M 436 141 L 520 141" fill="none" stroke="#000000" stroke-width="1.35" marker-end="url(#dag-arr)"/>
   <!-- Ch.3 -> Ch.5 (along exact row midline y=188) -->
   <path d="M 662 168 L 662 180 Q 662 188 654 188 L 544 188 Q 536 188 536 196 L 536 204" fill="none" stroke="#000000" stroke-width="1.35" marker-end="url(#dag-arr)"/>
-  <!-- Ch.1 -> Ch.5 (left Diptych spine) -->
-  <path d="M 160 47 L 116 47 Q 104 47 104 59 L 104 223 Q 104 235 116 235 L 338 235" fill="none" stroke="#000000" stroke-width="1.35" marker-end="url(#dag-arr)"/>
-  <!-- Ch.4 -> Ch.5 (right Diptych spine, exact mirror) -->
-  <path d="M 800 47 L 844 47 Q 856 47 856 59 L 856 223 Q 856 235 844 235 L 622 235" fill="none" stroke="#000000" stroke-width="1.35" marker-end="url(#dag-arr)"/>
+  <!-- Ch.1 -> Ch.5 (left Architecture spine) -->
+  <path d="M 160 47 L 116 47 Q 104 47 104 59 L 104 223 Q 104 235 116 235 L 338 235" fill="none" stroke="#1e90ff" stroke-width="1.45" marker-end="url(#dag-arr)"/>
+  <!-- Ch.4 -> Ch.5 (right Data spine, exact mirror) -->
+  <path d="M 800 47 L 844 47 Q 856 47 856 59 L 856 223 Q 856 235 844 235 L 622 235" fill="none" stroke="#059669" stroke-width="1.45" marker-end="url(#dag-arr)"/>
   <!-- Ch.5 -> Ch.6 -->
   <path d="M 480 262 L 480 292" fill="none" stroke="#000000" stroke-width="1.35" marker-end="url(#dag-arr)"/>
 
@@ -98,8 +98,8 @@
   <!-- Row 3: Synthesis (Ch.5) -->
   <a href="ch5-coherent-fitting.html">
     <rect x="342" y="208" width="276" height="54" rx="2.5" fill="#FFFFFF" stroke="#e41a1c" stroke-width="1.8"/>
-    <text x="480" y="228" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.04em" fill="#e41a1c">CHAPTER 5 · TWO-LAW SYNTHESIS</text>
-    <text x="480" y="248" text-anchor="middle" font-family="sans-serif" font-size="12.8" font-weight="700" fill="#000000">Coherent Fitting Process (Two Laws of τₖ)</text>
+    <text x="480" y="228" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.04em" fill="#e41a1c">CHAPTER 5 · COHERENT FITTING</text>
+    <text x="480" y="248" text-anchor="middle" font-family="sans-serif" font-size="12.6" font-weight="700" fill="#000000">Cancellation-Tension Ratchet (Gate &amp; Release)</text>
   </a>
 
   <!-- Row 4: Consequences & Boundaries (Ch.6) -->
@@ -229,7 +229,7 @@
       </div>
 
       <footer class="site-footer">
-        <div>Why Does Deep Learning Generalize? Coherent Fitting — Takuo Hamaguchi (2026) · <a href="mailto:takuo-hamaguchi@proof-mining.ai">takuo-hamaguchi@proof-mining.ai</a> · <a href="https://proof-mining.ai/">proof-mining.ai</a> · <a href="paper.pdf">Paper PDF</a> · <a href="lean.html">Lean 4 Proofs (0 sorry)</a> · <a href="experiments.html#colab">Colab Notebooks</a> · Generated (2026-12-07 12:39 UTC)</div>
+        <div>Why Does Deep Learning Generalize? Coherent Fitting — Takuo Hamaguchi (2026) · <a href="mailto:takuo-hamaguchi@proof-mining.ai">takuo-hamaguchi@proof-mining.ai</a> · <a href="https://proof-mining.ai/">proof-mining.ai</a> · <a href="paper.pdf">Paper PDF</a> · <a href="lean.html">Lean 4 Proofs (0 sorry)</a> · <a href="experiments.html#colab">Colab Notebooks</a> · Generated (2026-12-07 13:03 UTC)</div>
         <div style="margin-top:6px;font-size:12.5px;opacity:0.86;">Written with the assistance of AI agents, whom I gratefully acknowledge; the ideas within spilled from my own thought.</div>
       </footer>
     </div>
