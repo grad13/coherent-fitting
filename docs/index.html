@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cancellation Tension, Discrete Holonomy, and Coherent Fitting under Finite-Step SGD | Cancellation Tension &amp; Discrete Holonomy</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-lockup" href="index.html">
+        <span>Diptych Information Geometry</span>
+      </a>
+      <nav class="public-nav" aria-label="Monograph metadata">
+        <a href="index.html" class="is-current">Overview</a><a href="lean.html">Lean 4 Proofs</a><a href="experiments.html">Experiments &amp; Colab</a><a href="paper.pdf">Paper PDF</a><a href="index.html#cite">Cite</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="monograph-layout">
+    <aside class="site-sidebar" aria-label="Monograph navigation"><div class="sidebar-group"><div class="sidebar-label">On This Page</div><ul class="sidebar-toc"><li><a href="#toc">1. Chapter Overview and Dependency Structure</a></li><li><a href="#historical">2. Extensions Beyond Classical Information Geometry</a></li><li><a href="#conclusion">3. Core Contributions &amp; Honest Boundaries</a></li><li><a href="#cite">4. Author &amp; Citation</a></li><li><a href="#references">References & Primary Sources</a></li></ul></div><details class="sidebar-group" open><summary class="sidebar-label" style="cursor:pointer;user-select:none;">Companion Pages</summary><ul class="sidebar-chapters" style="margin-top:8px;"><li><a href="index.html" class="is-current">Overview</a></li><li><a href="ch1-multistage.html">Ch.1 · Redundancy Geometry</a></li><li><a href="ch2-cross-hessian-eos.html">Ch.2 · Cross-Hessian &amp; EoS</a></li><li><a href="ch3-discrete-holonomy.html">Ch.3 · Discrete Holonomy</a></li><li><a href="ch4-data-geometry.html">Ch.4 · Information Geometry of Data</a></li><li><a href="ch5-coherent-fitting.html">Ch.5 · Kronecker Valleys &amp; Coherent Fitting</a></li><li><a href="ch6-consequences.html">Ch.6 · Consequences &amp; Scope Boundaries</a></li><li><a href="lean.html">Lean 4 Proof Explorer</a></li><li><a href="experiments.html">Experiments &amp; Colab</a></li></ul></details></aside>
+    <div class="monograph-content">
+      <section class="editorial-hero">
+        <div class="editorial-hero-grid">
+          <div class="editorial-hero-copy">
+            <h1>Cancellation Tension, Discrete Holonomy, and Coherent Fitting under Finite-Step SGD</h1>
+            <div class="article-subtitle-wrap"><span class="article-subtitle">Takuo Hamaguchi (Independent Researcher, 2026) — Interactive Companion Monograph, Standalone Lean 4 Formalization (0 sorry), and Self-Contained Google Colab Suite.</span></div>
+            <div class="article-resources"><a href="paper.pdf">Paper PDF (39 pp.)</a> · <a href="lean.html">Lean 4 Proof Explorer</a> · <a href="experiments.html#colab">Colab Notebooks</a> · <a href="ch1-multistage.html">Start with Chapter 1 →</a> · <a href="#cite">Cite</a></div>
+          </div>
+
+
+<div class="resource-callout">
+  <div class="resource-callout-title">Two Coupled Laws of Cancellation Tension $\tau$ &amp; Asynchronous SGD Staleness</div>
+  <p>Under plain finite-step mini-batch Cross-Entropy SGD, coherent fitting reduces to two coupled laws governed by <strong>Cancellation Tension $\tau_k(a)$</strong> along function-preserving fibers: <strong>(Law I)</strong> near-minimal $\tau_k \approx 1/k$ confines trajectories near symmetric Kronecker strata $F_{\pi_s}$ and caps effective capacity ($\mathrm{stableRank}(M)$) independently of network width; and <strong>(Law II)</strong> Edge-of-Stability curvature ($O(\eta^{-1})$) and non-conservative discrete holonomy curl ($O(\eta^{-4/3})$) initially pinch $\tau_k$ near $1/k$, then release $\tau_k$ stage by stage as Cross-Entropy margins saturate on hierarchical data valleys—while predicting delayed-gradient drift ($2\tau_k(a)$) and maximum tolerable staleness $d_{\max}(a)$ in asynchronous SGD.</p>
+  <div class="resource-action-bar">
+    <a class="action-btn is-primary" href="paper.pdf">Read Paper PDF (39 pp.)</a>
+    <a class="action-btn is-green" href="lean.html">Browse Lean 4 Proofs (0 sorry)</a>
+    <a class="action-btn is-blue" href="experiments.html#colab">Reproduce on Google Colab</a>
+  </div>
+</div>
+
+<figure class="stage-diagram wide-breakout" id="leitfaden" style="margin-top: 4px; margin-bottom: 0;">
+  <div class="stage-diagram-label"><span class="fig-tag">LEITFADEN</span>Section &amp; Chapter Dependency DAG — click any node to open the corresponding chapter</div>
+  <svg viewBox="0 0 960 368" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chapter dependency DAG (Leitfaden)">
+  <defs>
+    <marker id="dag-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 L 2.2 5 z" fill="#000000"/>
+    </marker>
+  </defs>
+  <rect width="960" height="368" fill="#FFFFFF"/>
+
+  <!-- Direct prerequisite edges (unified rounded-orthogonal routing, zero crossings) -->
+  <!-- Ch.1 -> Ch.2 -->
+  <path d="M 298 74 L 298 110" fill="none" stroke="#000000" stroke-width="1.35" marker-end="url(#dag-arr)"/>
+  <!-- Ch.4 -> Ch.2 (along exact row midline y=94) -->
+  <path d="M 600 74 L 600 86 Q 600 94 592 94 L 368 94 Q 360 94 360 102 L 360 110" fill="none" stroke="#000000" stroke-width="1.35" marker-end="url(#dag-arr)"/>
+  <!-- Ch.2 -> Ch.3 -->
+  <path d="M 436 141 L 520 141" fill="none" stroke="#000000" stroke-width="1.35" marker-end="url(#dag-arr)"/>
+  <!-- Ch.3 -> Ch.5 (along exact row midline y=188) -->
+  <path d="M 662 168 L 662 180 Q 662 188 654 188 L 544 188 Q 536 188 536 196 L 536 204" fill="none" stroke="#000000" stroke-width="1.35" marker-end="url(#dag-arr)"/>
+  <!-- Ch.1 -> Ch.5 (left Diptych spine) -->
+  <path d="M 160 47 L 116 47 Q 104 47 104 59 L 104 223 Q 104 235 116 235 L 338 235" fill="none" stroke="#000000" stroke-width="1.35" marker-end="url(#dag-arr)"/>
+  <!-- Ch.4 -> Ch.5 (right Diptych spine, exact mirror) -->
+  <path d="M 800 47 L 844 47 Q 856 47 856 59 L 856 223 Q 856 235 844 235 L 622 235" fill="none" stroke="#000000" stroke-width="1.35" marker-end="url(#dag-arr)"/>
+  <!-- Ch.5 -> Ch.6 -->
+  <path d="M 480 262 L 480 292" fill="none" stroke="#000000" stroke-width="1.35" marker-end="url(#dag-arr)"/>
+
+  <!-- Row 1: Model space (Ch.1) & Data space (Ch.4) -->
+  <a href="ch1-multistage.html">
+    <rect x="160" y="20" width="276" height="54" rx="2.5" fill="#FFFFFF" stroke="#1e90ff" stroke-width="1.5"/>
+    <text x="298" y="40" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.04em" fill="#1e90ff">SECTION 1 · PARAMETER SPACE</text>
+    <text x="298" y="60" text-anchor="middle" font-family="sans-serif" font-size="13.8" font-weight="700" fill="#000000">Kronecker Strata &amp; Cancellation Tension</text>
+  </a>
+
+  <a href="ch4-data-geometry.html">
+    <rect x="524" y="20" width="276" height="54" rx="2.5" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+    <text x="662" y="40" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.04em" fill="#059669">SECTION 4 · DATA SPACE</text>
+    <text x="662" y="60" text-anchor="middle" font-family="sans-serif" font-size="13.8" font-weight="700" fill="#000000">Data-Space Laplacian &amp; Kron Hierarchy</text>
+  </a>
+
+  <!-- Row 2: Coupling operators (Ch.2 & Ch.3) -->
+  <a href="ch2-cross-hessian-eos.html">
+    <rect x="160" y="114" width="276" height="54" rx="2.5" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+    <text x="298" y="134" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.04em" fill="#000000">SECTION 2 · COUPLING</text>
+    <text x="298" y="154" text-anchor="middle" font-family="sans-serif" font-size="13.8" font-weight="700" fill="#000000">The Cross-Hessian &amp; EoS</text>
+  </a>
+
+  <a href="ch3-discrete-holonomy.html">
+    <rect x="524" y="114" width="276" height="54" rx="2.5" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+    <text x="662" y="134" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.04em" fill="#000000">SECTION 3 · DYNAMICS</text>
+    <text x="662" y="154" text-anchor="middle" font-family="sans-serif" font-size="13.8" font-weight="700" fill="#000000">Discrete Holonomy &amp; Curl</text>
+  </a>
+
+  <!-- Row 3: Synthesis (Ch.5) -->
+  <a href="ch5-coherent-fitting.html">
+    <rect x="342" y="208" width="276" height="54" rx="2.5" fill="#FFFFFF" stroke="#e41a1c" stroke-width="1.8"/>
+    <text x="480" y="228" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.04em" fill="#e41a1c">SECTION 5 · TWO-LAW SYNTHESIS</text>
+    <text x="480" y="248" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="700" fill="#000000">Coherent Fitting Process</text>
+  </a>
+
+  <!-- Row 4: Consequences & Boundaries (Ch.6) -->
+  <a href="ch6-consequences.html">
+    <rect x="342" y="296" width="276" height="54" rx="2.5" fill="#FFFFFF" stroke="#000000" stroke-width="1.35"/>
+    <text x="480" y="316" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.04em" fill="#000000">SECTION 6 &amp; EXTENSIONS</text>
+    <text x="480" y="336" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="700" fill="#000000">Async-SGD Staleness &amp; Scope Boundaries</text>
+  </a>
+</svg>
+  <figcaption>Parameter-space Kronecker strata &amp; Cancellation Tension $\tau_k$ (Chapter 1) and label-free data-space Laplacian geometry $\mathcal{L}_U$ (Chapter 4) can be read independently; they couple through the Cross-Hessian $M$ (Chapter 2) and discrete holonomy (Chapter 3) to establish the two-law Coherent Fitting Process (Chapter 5) and Async-SGD staleness / scope boundaries (Chapter 6).</figcaption>
+</figure>
+
+        </div>
+      </section>
+
+      <div class="page-shell">
+        <main class="article-main">
+
+<h2 id="toc">1. Chapter Overview and Dependency Structure</h2>
+<p>This companion monograph and verification archive presents the full theoretical, machine-checked (<a href="lean.html">Lean 4, 0 <code>sorry</code></a>), and empirical (<a href="experiments.html#colab">one-click Google Colab</a>) development of <em>Cancellation Tension, Discrete Holonomy, and Coherent Fitting under Finite-Step SGD</em>. Finite-step Cross-Entropy SGD is analyzed through the coupling of <strong>parameter-space Kronecker strata and Cancellation Tension $\tau_k(a)$ (Chapter 1)</strong> with <strong>label-free data-space Laplacian geometry $\mathcal{L}_U$ (Chapter 4)</strong> via the <strong>Cross-Hessian $M = D_x g_\theta$ (Chapter 2)</strong> and <strong>discrete holonomy curl (Chapter 3)</strong>, closing into the <strong>two-law Coherent Fitting Process (Chapter 5)</strong> and <strong>Asynchronous SGD staleness / scope boundaries (Chapter 6)</strong>.</p>
+
+<div class="table-wrap wide-breakout">
+  <table>
+    <thead><tr><th>Ch.</th><th>Title</th><th>Prerequisites</th><th>Core Theorems, Lean 4 Modules &amp; Empirical Suites</th><th>Status</th></tr></thead>
+    <tbody><tr><td style="white-space:nowrap"><strong><a href="ch1-multistage.html">Ch.1</a></strong></td><td><strong><a href="ch1-multistage.html">Redundancy Geometry &amp; Cancellation Tension</a></strong></td><td style="white-space:nowrap">None</td><td>Stage vs. layer distinction, invariant transport on $F_\pi$, Parseval bands, $\mathbb{Q}_{>0}$ scale group, EoS compactification of $\tau_k(a)$, and deriving $K$-expansion (<a href="lean.html#thm-theorem_1_5_eos_compactification_and_generic_bounds">Lean <code>Ch1</code></a>; <a href="experiments.html#fig-e1"><code>exp139</code></a> [192 runs], <a href="experiments.html#registry"><code>exp140</code></a> [108 runs], <a href="experiments.html#fig-e2"><code>exp134</code></a>)</td><td style="white-space:nowrap">Done (Done (1,248 rows); exp139/140 Done)</td></tr><tr><td style="white-space:nowrap"><strong><a href="ch2-cross-hessian-eos.html">Ch.2</a></strong></td><td><strong><a href="ch2-cross-hessian-eos.html">The Cross-Hessian &amp; Edge of Stability</a></strong></td><td style="white-space:nowrap">Ch.1, Ch.4</td><td>Generalized Moore–Penrose Schur complement on singular valleys, Gauss–Newton $J_x$ coupling growth (<a href="lean.html#thm-theorem_2_1_generalized_schur_complement_singular_valley">Lean <code>Ch2</code></a>; <a href="experiments.html#fig-e4"><code>exp132b</code></a> EoS glide, <a href="experiments.html#fig-e3"><code>exp137</code></a> principal-direction lock-on)</td><td style="white-space:nowrap">Done (962 snapshots)</td></tr><tr><td style="white-space:nowrap"><strong><a href="ch3-discrete-holonomy.html">Ch.3</a></strong></td><td><strong><a href="ch3-discrete-holonomy.html">Discrete Holonomy of Finite-Step SGD</a></strong></td><td style="white-space:nowrap">Ch.1, Ch.2</td><td>Exact two-step commutator–staleness identity, Helmholtz–Hodge decomposition (<code>SymZero</code> $\perp$ <code>Curl</code>), 3-way trichotomy (<a href="lean.html#thm-theorem_3_2_helmholtz_hodge_and_magnus_drift">Lean <code>Ch3</code></a>; <code>exp132a</code>, <a href="experiments.html#registry"><code>exp136</code></a>)</td><td style="white-space:nowrap">Done (6/6 shards, 87,690 rows)</td></tr><tr><td style="white-space:nowrap"><strong><a href="ch4-data-geometry.html">Ch.4</a></strong></td><td><strong><a href="ch4-data-geometry.html">Data-Space Geometry &amp; Kron Hierarchy</a></strong></td><td style="white-space:nowrap">None</td><td>Weighted data Laplacian $\mathcal{L}_U$, Poincaré–Cross-Hessian inequality, multiscale Kron reduction &amp; harmonic-lift split (<a href="lean.html#thm-theorem_4_1_poincare_cross_hessian">Lean <code>Ch4</code></a>; <a href="experiments.html#fig-e2"><code>exp142</code></a> [108 runs, fixed-$L_U$ label coarsening])</td><td style="white-space:nowrap">Done (108 runs)</td></tr><tr><td style="white-space:nowrap"><strong><a href="ch5-coherent-fitting.html">Ch.5</a></strong></td><td><strong><a href="ch5-coherent-fitting.html">Kronecker Valleys &amp; Coherent Fitting</a></strong></td><td style="white-space:nowrap">Ch.1, Ch.3, Ch.4</td><td>Law I ($\tau_k$ capacity gating &amp; tubular closure) + Law II ($O(\eta^{-4/3})$ holonomy pinch &amp; CE margin-saturation stage splitting) + five sharp converses (<a href="lean.html#thm-theorem_5_3_formal_coherent_fitting_main_theorem">Lean <code>Ch5</code> + <code>Bridge5A–5C</code></a>; <a href="experiments.html#fig-e3"><code>exp131</code></a>, <code>exp139</code>, <code>exp143</code>/<code>exp144</code>)</td><td style="white-space:nowrap">Proved (0 sorry) + Done / Running</td></tr><tr><td style="white-space:nowrap"><strong><a href="ch6-consequences.html">Ch.6</a></strong></td><td><strong><a href="ch6-consequences.html">Async-SGD Staleness &amp; Scope Boundaries</a></strong></td><td style="white-space:nowrap">Ch.1, Ch.3, Ch.5</td><td>Arbitrary-delay Async-SGD transport, $2\tau_k(a)$ drift law &amp; $d_{\max}(a)$ drop, edible-band filtering, DIP U-curve, $S_p$-LMC &amp; RLCT (<a href="lean.html#thm-theorem_6_2_multistage_async_sgd_transport">Lean <code>Ch6</code></a>; <a href="experiments.html#fig-e1"><code>exp141</code></a> [540 runs], <code>exp125</code>, <code>exp115</code>, <code>exp133</code>)</td><td style="white-space:nowrap">Done (540 runs)</td></tr></tbody>
+  </table>
+</div>
+
+<h3>Reading &amp; Verification Routes</h3>
+<ul>
+  <li><strong>Paper + Lean 4 formalization route</strong>: Read the <a href="paper.pdf">39-page Paper PDF</a> alongside the <a href="lean.html">Interactive Lean 4 Proof Explorer</a>, which maps every theorem, proposition, lemma, and corollary in Sections 1–6 and Appendix A directly to standalone Mathlib <code>v4.35.0</code> proofs.</li>
+  <li><strong>Axiomatic dual-space route (<code>Ch.1 &amp; Ch.4 → Ch.2 → Ch.3 → Ch.5 → Ch.6</code>)</strong>: Read parameter-space symmetry &amp; Cancellation Tension $\tau_k(a)$ (<a href="ch1-multistage.html">Ch.1</a>) and data-space Laplacian Kron hierarchy $\mathcal{L}_U$ (<a href="ch4-data-geometry.html">Ch.4</a>) first, then trace how the singular Schur complement (<a href="ch2-cross-hessian-eos.html">Ch.2</a>) and non-conservative holonomy curl (<a href="ch3-discrete-holonomy.html">Ch.3</a>) couple them into Laws I–II (<a href="ch5-coherent-fitting.html">Ch.5</a>).</li>
+  <li><strong>Empirical &amp; Colab reproduction route</strong>: Open <a href="experiments.html#colab">Experiments &amp; Colab</a> to inspect the disk-backed plots for <code>exp139</code> ($\tau_2(a)$ slope-1 scaling &amp; contraction), <code>exp141</code> (540-run Async-SGD $2\tau_2(a)$ drift &amp; $d_{\max}(a)$ drop), <code>exp142</code> (fixed-$L_U$ multiscale Dirichlet energy), <code>exp136</code> (14,670-row 6-shard holonomy suite), and <code>exp137</code> (962-snapshot $H_\theta$–$M$ alignment), or run any self-contained notebook directly on Google Colab.</li>
+</ul>
+
+<h2 id="historical">2. Extensions Beyond Classical Information Geometry</h2>
+<p>Amari's classical Information Geometry<sup class="citation">[<a href="#ref-1">1</a>]</sup> formulates statistical models as smooth regular manifolds $\mathcal{S} = \{p(x;\theta)\}$ equipped with a positive-definite Fisher information metric $g_{\theta\theta}(\theta) \succ 0$ and dual $\alpha$-connections ($\nabla^{(e)}, \nabla^{(m)}$), unifying exponential families, alternating projections in EM, and natural gradient descent<sup class="citation">[<a href="#ref-2">2</a>,<a href="#ref-3">3</a>]</sup>.</p>
+<p>When applied to overparameterized deep neural networks trained with ordinary finite-step Cross-Entropy SGD (<code>Real.tanh</code> / <code>ReLU</code>), classical regularity assumptions break down along <strong>three structural boundaries</strong>:</p>
+<ol>
+  <li><strong>Boundary 1 — Unstructured data space $\mathcal{X}$</strong>: Classical Information Geometry endows parameter space $\Theta$ with a Riemannian metric while treating the input space $\mathcal{X}$ as an unstructured sample space. Yet empirical phenomena such as low-frequency preference (Spectral Bias / Frequency Principle)<sup class="citation">[<a href="#ref-4">4</a>,<a href="#ref-5">5</a>]</sup> and its sharp contrast with random-label memorization<sup class="citation">[<a href="#ref-6">6</a>]</sup> cannot be derived without geometry intrinsic to $\mathcal{X}$. Chapter 4 introduces the <strong>weighted data Laplacian $\mathcal{L}_U$ and multiscale Kron reduction (Schur complement) $L_U^{\mathrm{eff}}$</strong> on $p(x) \propto e^{-U(x)}$, providing the intra-valley spectral gap verified in <code>exp142</code>.</li>
+  <li><strong>Boundary 2 — Permutation singularities, Cancellation Tension $\tau_k$, and degenerate Fisher metrics</strong>: Neural network parameter spaces are not regular manifolds. Hidden-unit permutation symmetry $S_p$ and function-preserving affine expansions stratify $\Theta$ into <strong>Kronecker symmetry valleys $F_\pi = \mathrm{Fix}(S_\pi)$</strong> with degenerate Fisher kernels ($\det g_{\theta\theta} = 0$)<sup class="citation">[<a href="#ref-1">1</a>,<a href="#ref-7">7</a>,<a href="#ref-8">8</a>]</sup>. Along function-preserving Cancellation-Copy fibers, <strong>Cancellation Tension $\tau_k(a) = \sum_j a_j^2 \ge 1/k$</strong> compactifies the non-compact rescaling symmetry of Dinh et al.<sup class="citation">[<a href="#ref-9">9</a>]</sup> under finite-step stability, while the Moore–Penrose generalized Schur complement $G_x - M^\top G_\theta^+ M \succeq 0$ (Chapters 1, 2, 5; <code>exp139</code>, <code>exp140</code>) replaces $g_{\theta\theta}^{-1}$.</li>
+  <li><strong>Boundary 3 — Finite-step non-conservative dynamics beyond gradient flow</strong>: Classical theory and NTK limits<sup class="citation">[<a href="#ref-10">10</a>]</sup> assume continuous-time gradient flow ($\eta \to 0$). In finite-step SGD ($\eta &gt; 0$), training enters the Edge of Stability ($\lambda_{\max}(H_\theta) \approx 2/\eta$)<sup class="citation">[<a href="#ref-11">11</a>,<a href="#ref-12">12</a>]</sup>, and exchanging the order of two mini-batches produces an irreducibly <strong>non-conservative discrete holonomy curl $\frac{\eta}{2}[H_{B_2}, H_{B_1}]$</strong> (<code>fsHHd</code>) whose $\eta^4 \tau_k^3$ scaling pinches $\tau_k$ at $O(\eta^{-4/3})$ early in training (Chapters 3, 5). Coupled with Cross-Entropy margin saturation, this accounts for coherent gradient alignment<sup class="citation">[<a href="#ref-13">13</a>]</sup>, delayed memorization<sup class="citation">[<a href="#ref-14">14</a>]</sup>, linear mode connectivity ($S_p$-LMC)<sup class="citation">[<a href="#ref-15">15</a>,<a href="#ref-16">16</a>]</sup>, Deep Image Prior<sup class="citation">[<a href="#ref-17">17</a>]</sup>, and stale-gradient tolerance in asynchronous SGD<sup class="citation">[<a href="#ref-18">18</a>]</sup>.</li>
+</ol>
+
+<div class="table-caption wide-breakout">Table 0.1 — Five-axis comparison between classical Information Geometry (Amari) and this work</div>
+<div class="table-wrap wide-breakout">
+  <table>
+    <thead><tr><th>Structural Axis</th><th>Classical Information Geometry (Amari)</th><th>This Work (Cancellation Tension &amp; Dual-Space Holonomy)</th><th>Chapters &amp; Lean</th></tr></thead>
+    <tbody>
+      <tr>
+        <td style="white-space:nowrap"><strong>Parameter Space $\Theta$</strong></td>
+        <td>Smooth regular manifold ($g_{\theta\theta} \succ 0$)</td>
+        <td>Stratified Kronecker valleys $F_\pi = \mathrm{Fix}(S_\pi)$, function-preserving fibers compactified by Cancellation Tension $\tau_k(a) \ge 1/k$</td>
+        <td style="white-space:nowrap"><a href="ch1-multistage.html">Ch.1</a>, <a href="lean.html#mod-paper-ch1"><code>Paper.Ch1</code></a></td>
+      </tr>
+      <tr>
+        <td style="white-space:nowrap"><strong>Data Space $\mathcal{X}$</strong></td>
+        <td>Unstructured sample space</td>
+        <td>Weighted data Laplacian $\mathcal{L}_U$ on $U(x) = -\log p(x)$, multiscale Kron reduction $L_U^{\mathrm{eff}}$ &amp; harmonic extension</td>
+        <td style="white-space:nowrap"><a href="ch4-data-geometry.html">Ch.4</a>, <a href="lean.html#mod-paper-ch4"><code>Paper.Ch4</code></a></td>
+      </tr>
+      <tr>
+        <td style="white-space:nowrap"><strong>Inter-Space Coupling</strong></td>
+        <td>Score function $\nabla_\theta \log p(x;\theta)$ only</td>
+        <td>Cross-Hessian $M = D_x g_\theta$, width-independent capacity $\mathrm{stableRank}(M)$, singular Schur complement $G_x - M^\top G_\theta^+ M \succeq 0$</td>
+        <td style="white-space:nowrap"><a href="ch2-cross-hessian-eos.html">Ch.2</a>, <a href="lean.html#mod-paper-ch2"><code>Paper.Ch2</code></a></td>
+      </tr>
+      <tr>
+        <td style="white-space:nowrap"><strong>Dynamics</strong></td>
+        <td>Continuous gradient flow, conservative EM projections</td>
+        <td>Finite-step CE-SGD ($\eta &gt; 0$): <code>fsHHd</code> (<code>SymZero</code> $\perp$ <code>Curl</code>), $O(\eta^{-4/3})$ $\tau_k$-pinch, CE margin-notch stage splitting</td>
+        <td style="white-space:nowrap"><a href="ch3-discrete-holonomy.html">Ch.3</a>, <a href="ch5-coherent-fitting.html">Ch.5</a>, <a href="lean.html#mod-paper-ch5"><code>Paper.Ch5</code></a></td>
+      </tr>
+      <tr>
+        <td style="white-space:nowrap"><strong>Applications &amp; Scope</strong></td>
+        <td>Exponential families, EM, Cramér–Rao bound</td>
+        <td>Coherent Fitting → Memorization laws &amp; 5 sharp converses, Async-SGD $2\tau_k(a)$ staleness law, DIP U-curve, $S_p$-LMC</td>
+        <td style="white-space:nowrap"><a href="ch5-coherent-fitting.html">Ch.5</a>, <a href="ch6-consequences.html">Ch.6</a>, <a href="lean.html#mod-paper-ch6"><code>Paper.Ch6</code></a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="conclusion">3. Core Contributions &amp; Honest Boundaries</h2>
+
+<h3>3.1 Theoretical &amp; Machine-Checked Contributions</h3>
+<ul>
+  <li><strong>Two Coupled Laws of Cancellation Tension $\tau_k(a)$ (Sections 1 &amp; 5; <code>Paper.Ch1</code>, <code>Paper.Ch5</code>, <code>Bridge5A–5C</code>)</strong>: Proves capacity gating ($\mathrm{stableRank}(M)$ capped near $F_{\pi_s}$ independently of width) and dynamic $\tau_k$ pinch-and-release ($O(\eta^{-1})$ EoS and $O(\eta^{-4/3})$ holonomy curl attenuation under CE margin saturation), together with sharp converses for random labels, squared loss, and $\eta \to 0$.</li>
+  <li><strong>Cross-Hessian Hinge &amp; Discrete Holonomy Curl (Sections 2–3; <code>Paper.Ch2</code>, <code>Paper.Ch3</code>)</strong>: Establishes the singular Schur complement, post-EoS $J_x$-driven $\sigma_1(M)$ growth with $v_1(H_\theta)$–$u_1(M)$ lock-on (<code>exp132b</code>, <code>exp137</code>), and the orthogonal Helmholtz–Hodge split of two-batch SGD commutators across FNN, CNN, ResNet18, and ViT (<code>exp136</code>, 6/6 shards, 14,670 rows).</li>
+  <li><strong>Fixed-Laplacian Data Hierarchy &amp; Async-SGD Staleness Law (Sections 4 &amp; 6; <code>Paper.Ch4</code>, <code>Paper.Ch6</code>)</strong>: Connects multiscale normalized Dirichlet energy $\widehat{\mathcal{E}}_U(Y)$ under natural vs. random label bundling (<code>exp142</code>) and proves exact $2\tau_2(a)$ delayed-gradient drift scaling and $d_{\max}(a)$ drop across 540 Async-SGD runs (<code>exp141</code>).</li>
+</ul>
+
+<h3>3.2 Confirmed Empirical Null Results &amp; Scope Boundaries</h3>
+<ul>
+  <li><strong>Confirmed empirical null results</strong>: (i) <code>exp134</code> (1,248 rows) refutes any prime-width penalty—adjacent prime widths $2^n \pm 1$ scale smoothly (mean $|\Delta| = 3.42 \times 10^{-3}$) because $2^n + 1$ contains $2^n$ as a subspace; (ii) <code>exp137</code> finds no low-frequency concentration in the 2D FFT of $w_1(M)$ ($0.092$, matching random baseline); (iii) <code>exp132a</code> yields <code>S2 &gt; S3</code> rather than a monotone distance-to-holonomy ordering.</li>
+  <li><strong>Scope of formal proofs</strong>: All formal theorems are proved for <code>Real.tanh</code> and <code>ReLU</code> activations under finite-step Cross-Entropy SGD in Lean 4 (<code>0 sorry</code>, standard axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>); adaptive preconditioners (AdamW) exhibit smaller parameter-space holonomy than plain SGD and require preconditioned extensions.</li>
+</ul>
+
+<h2 id="cite">4. Author &amp; Citation</h2>
+<p><strong>Author</strong>: <strong>Takuo Hamaguchi</strong> (<em>Independent Researcher</em>, 2026).</p>
+<p>To cite the paper, standalone Lean 4 formalization, and companion empirical suite:</p>
+<pre class="bibtex-block"><code>@article{hamaguchi2026cancellation,
+  title  = {Cancellation Tension, Discrete Holonomy, and Coherent Fitting under Finite-Step SGD},
+  author = {Hamaguchi, Takuo},
+  year   = {2026},
+  note   = {Manuscript (39 pp.), standalone Lean 4 / Mathlib v4.35.0 formalization (0 sorry), and Colab reproduction suite}
+}</code></pre>
+
+          <h2 id="references">References &amp; Primary Sources</h2><ol class="references-list"><li id="ref-1"><span class="ref-authors">Kenji Fukumizu, Shun-ichi Amari</span> (2000). <span class="ref-title">Local Minima and Plateaus in Hierarchical Structures of Multilayer Perceptrons</span>. Neural Networks 13(3), 317–327. <a href="https://www.ism.ac.jp/~fukumizu/localmin3.pdf" target="_blank" rel="noopener">fukumizu-amari-2000 ↗</a></li><li id="ref-2"><span class="ref-authors">James Martens, Roger Grosse</span> (2015). <span class="ref-title">Optimizing Neural Networks with Kronecker-factored Approximate Curvature</span>. <a href="https://arxiv.org/abs/1503.05671" target="_blank" rel="noopener">arXiv:1503.05671 ↗</a></li><li id="ref-3"><span class="ref-authors">Ryo Karakida, Shotaro Akaho, Shun-ichi Amari</span> (2019). <span class="ref-title">Universal Statistics of Fisher Information in Deep Neural Networks: Mean Field Approach</span>. AISTATS 2019 (arXiv:1806.01316). <a href="https://arxiv.org/abs/1806.01316" target="_blank" rel="noopener">arXiv:1806.01316 ↗</a></li><li id="ref-4"><span class="ref-authors">Nasim Rahaman, Aristide Baratin, Devansh Arpit et al.</span> (2019). <span class="ref-title">On the Spectral Bias of Neural Networks</span>. ICML 2019, PMLR 97, 5301–5310. <a href="https://arxiv.org/abs/1806.08734" target="_blank" rel="noopener">arXiv:1806.08734 ↗</a></li><li id="ref-5"><span class="ref-authors">Zhi-Qin John Xu, Yaoyu Zhang, Tao Luo et al.</span> (2020). <span class="ref-title">Frequency Principle: Fourier Analysis Sheds Light on Deep Neural Networks</span>. Communications in Computational Physics. <a href="https://arxiv.org/abs/1901.06523" target="_blank" rel="noopener">arXiv:1901.06523 ↗</a></li><li id="ref-6"><span class="ref-authors">Chiyuan Zhang, Samy Bengio, Moritz Hardt et al.</span> (2017). <span class="ref-title">Understanding deep learning requires rethinking generalization</span>. ICLR 2017. <a href="https://arxiv.org/abs/1611.03530" target="_blank" rel="noopener">arXiv:1611.03530 ↗</a></li><li id="ref-7"><span class="ref-authors">Kenji Fukumizu, Shoichiro Yamaguchi, Yoh-ichi Mototake, Mirai Tanaka</span> (2019). <span class="ref-title">Semi-flat minima and saddle points by embedding neural networks to overparameterization</span>. NeurIPS 2019. <a href="https://arxiv.org/abs/1906.04868" target="_blank" rel="noopener">arXiv:1906.04868 ↗</a></li><li id="ref-8"><span class="ref-authors">Berfin Şimşek, François Ged, Arthur Jacot et al.</span> (2021). <span class="ref-title">Geometry of the Loss Landscape in Overparameterized Neural Networks: Symmetries and Invariances</span>. ICML 2021, PMLR 139. <a href="https://arxiv.org/abs/2105.12221" target="_blank" rel="noopener">arXiv:2105.12221 ↗</a></li><li id="ref-9"><span class="ref-authors">Laurent Dinh, Razvan Pascanu, Samy Bengio, Yoshua Bengio</span> (2017). <span class="ref-title">Sharp Minima Can Generalize For Deep Nets</span>. ICML 2017. <a href="https://arxiv.org/abs/1703.04933" target="_blank" rel="noopener">arXiv:1703.04933 ↗</a></li><li id="ref-10"><span class="ref-authors">Arthur Jacot, Franck Gabriel, Clément Hongler</span> (2018). <span class="ref-title">Neural Tangent Kernel: Convergence and Generalization in Neural Networks</span>. NeurIPS 2018. <a href="https://arxiv.org/abs/1806.07572" target="_blank" rel="noopener">arXiv:1806.07572 ↗</a></li><li id="ref-11"><span class="ref-authors">Jeremy M. Cohen, Simran Kaur, Yuanzhi Li et al.</span> (2021). <span class="ref-title">Gradient Descent on Neural Networks Typically Occurs at the Edge of Stability</span>. ICLR 2021; arXiv:2103.00065. <a href="https://arxiv.org/abs/2103.00065" target="_blank" rel="noopener">arXiv:2103.00065 ↗</a></li><li id="ref-12"><span class="ref-authors">Alex Damian, Eshaan Nichani, Jason D. Lee</span> (2023). <span class="ref-title">Self-Stabilization: The Implicit Bias of Gradient Descent at the Edge of Stability</span>. ICLR 2023; arXiv:2209.15594. <a href="https://arxiv.org/abs/2209.15594" target="_blank" rel="noopener">arXiv:2209.15594 ↗</a></li><li id="ref-13"><span class="ref-authors">Satrajit Chatterjee</span> (2020). <span class="ref-title">Coherent Gradients: An Approach to Understanding Generalization in Gradient Descent-based Optimization</span>. ICLR 2020. <a href="https://arxiv.org/abs/2002.10657" target="_blank" rel="noopener">arXiv:2002.10657 ↗</a></li><li id="ref-14"><span class="ref-authors">Devansh Arpit, Stanisław Jastrzębski, Nicolas Ballas et al.</span> (2017). <span class="ref-title">A Closer Look at Memorization in Deep Networks</span>. ICML 2017, PMLR 70, 233–242. <a href="https://arxiv.org/abs/1706.05394" target="_blank" rel="noopener">arXiv:1706.05394 ↗</a></li><li id="ref-15"><span class="ref-authors">Timur Garipov, Pavel Izmailov, Dmitrii Podoprikhin et al.</span> (2018). <span class="ref-title">Loss Surfaces, Mode Connectivity, and Fast Ensembling of DNNs</span>. NeurIPS 2018. <a href="https://arxiv.org/abs/1802.10026" target="_blank" rel="noopener">arXiv:1802.10026 ↗</a></li><li id="ref-16"><span class="ref-authors">Rahim Entezari, Hanie Sedghi, Olga Saukh, Behnam Neyshabur</span> (2022). <span class="ref-title">The Role of Permutation Invariance in Linear Mode Connectivity of Neural Networks</span>. ICLR 2022; preprint 2021. <a href="https://arxiv.org/abs/2110.06296" target="_blank" rel="noopener">arXiv:2110.06296 ↗</a></li><li id="ref-17"><span class="ref-authors">Dmitry Ulyanov, Andrea Vedaldi, Victor Lempitsky</span> (2018). <span class="ref-title">Deep Image Prior</span>. CVPR 2018; extended IJCV 2020. <a href="https://arxiv.org/abs/1711.10925" target="_blank" rel="noopener">arXiv:1711.10925 ↗</a></li><li id="ref-18"><span class="ref-authors">Konstantin Mishchenko, Francis Bach, Mathieu Even, Blake Woodworth</span> (2022). <span class="ref-title">Asynchronous SGD Beats Minibatch SGD Under Arbitrary Delays</span>. NeurIPS 2022. <a href="https://arxiv.org/abs/2206.07638" target="_blank" rel="noopener">arXiv:2206.07638 ↗</a></li></ol>
+
+        </main>
+      </div>
+
+      <footer class="site-footer">
+        Cancellation Tension, Discrete Holonomy, and Coherent Fitting under Finite-Step SGD — Takuo Hamaguchi (2026) · <a href="paper.pdf">Paper PDF</a> · <a href="lean.html">Lean 4 Proofs (0 sorry)</a> · <a href="experiments.html#colab">Colab Notebooks</a> · Generated (2026-12-07 09:40 UTC)
+      </footer>
+    </div>
+  </div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  if (typeof renderMathInElement === "function") {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "$", right: "$", display: false}
+      ],
+      throwOnError: false
+    });
+  }
+});
+</script>
+
+</body>
+</html>

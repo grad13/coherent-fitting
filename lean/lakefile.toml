@@ -1,0 +1,13 @@
+name = "Paper"
+version = "0.1.0"
+defaultTargets = ["Paper"]
+
+# Standalone Mathlib v4.35.0 build for external / GitHub reproduction:
+#   lake exe cache get && lake --fail-fast build Paper
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "Paper"
