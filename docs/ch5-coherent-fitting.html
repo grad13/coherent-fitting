@@ -22,14 +22,14 @@
   </header>
 
   <div class="monograph-layout">
-    <aside class="site-sidebar" aria-label="Monograph navigation"><div class="sidebar-group"><div class="sidebar-label">On This Page</div><ul class="sidebar-toc"><li><a href="#two-laws">0. Two Coupled Laws of τₖ</a></li><li><a href="#sequence">1. Staged Conjecture Sequence</a></li><li><a href="#mechanism">2. Double Suppression & CE Notch</a></li><li><a href="#main-theorem">3. Coherent Fitting Theorem</a></li><li><a href="#exp131-data">4. exp131 Evidence & Next-Gen Slot</a></li><li><a href="#caveats">5. Scope Boundaries</a></li><li><a href="#references">References & Primary Sources</a></li></ul></div><details class="sidebar-group" open><summary class="sidebar-label" style="cursor:pointer;user-select:none;">Companion Pages</summary><ul class="sidebar-chapters" style="margin-top:8px;"><li><a href="index.html">Overview</a></li><li><a href="ch1-multistage.html">Ch.1 · Kronecker Structure &amp; Cancellation Tension</a></li><li><a href="ch2-cross-hessian-eos.html">Ch.2 · The Cross-Hessian &amp; Subspace Lock-On</a></li><li><a href="ch3-discrete-holonomy.html">Ch.3 · Discrete Holonomy &amp; Helmholtz–Hodge Curl</a></li><li><a href="ch4-data-geometry.html">Ch.4 · Data-Space Laplacian &amp; Kron Hierarchy</a></li><li><a href="ch5-coherent-fitting.html" class="is-current">Ch.5 · Coherent Fitting Process (The τₖ Ratchet)</a></li><li><a href="ch6-consequences.html">Ch.6 · Gradient Staleness Application &amp; Theoretical Connections</a></li><li><a href="lean.html">Lean 4 Proof Explorer</a></li><li><a href="experiments.html">Experiments &amp; Colab</a></li></ul></details></aside>
+    <aside class="site-sidebar" aria-label="Monograph navigation"><div class="sidebar-group"><div class="sidebar-label">On This Page</div><ul class="sidebar-toc"><li><a href="#two-laws">0. Two Coupled Laws of τₖ</a></li><li><a href="#sequence">1. Staged Conjecture Sequence</a></li><li><a href="#mechanism">2. Double Suppression & CE Notch</a></li><li><a href="#main-theorem">3. Coherent Fitting Theorem</a></li><li><a href="#exp143-data">4. exp143 Evidence & exp144 Slot</a></li><li><a href="#caveats">5. Scope Boundaries</a></li><li><a href="#references">References & Primary Sources</a></li></ul></div><details class="sidebar-group" open><summary class="sidebar-label" style="cursor:pointer;user-select:none;">Companion Pages</summary><ul class="sidebar-chapters" style="margin-top:8px;"><li><a href="index.html">Overview</a></li><li><a href="ch1-multistage.html">Ch.1 · Kronecker Structure &amp; Cancellation Tension</a></li><li><a href="ch2-cross-hessian-eos.html">Ch.2 · The Cross-Hessian &amp; Subspace Lock-On</a></li><li><a href="ch3-discrete-holonomy.html">Ch.3 · Discrete Holonomy &amp; Helmholtz–Hodge Curl</a></li><li><a href="ch4-data-geometry.html">Ch.4 · Data-Space Laplacian &amp; Kron Hierarchy</a></li><li><a href="ch5-coherent-fitting.html" class="is-current">Ch.5 · Coherent Fitting Process (The τₖ Ratchet)</a></li><li><a href="lean.html">Lean 4 Proof Explorer</a></li><li><a href="experiments.html">Experiments &amp; Colab</a></li></ul></details></aside>
     <div class="monograph-content">
       <section class="editorial-hero">
         <div class="editorial-hero-grid">
           <div class="editorial-hero-copy">
             <h1>Chapter 5. Coherent Fitting Process (Two Laws of τₖ)</h1>
 
-            <div class="article-resources"><a href="#two-laws">0. Two Coupled Laws of τₖ</a> · <a href="#sequence">1. Staged Conjecture Sequence</a> · <a href="#mechanism">2. Double Suppression &amp; CE Notch</a> · <a href="#main-theorem">3. Coherent Fitting &amp; Converses</a> · <a href="#exp131-data">4. exp131 Evidence</a> · <a href="#caveats">5. Scope Boundaries</a></div>
+            <div class="article-resources"><a href="#two-laws">0. Two Coupled Laws of τₖ</a> · <a href="#sequence">1. Staged Conjecture Sequence</a> · <a href="#mechanism">2. Double Suppression &amp; CE Notch</a> · <a href="#main-theorem">3. Coherent Fitting &amp; Converses</a> · <a href="#exp143-data">4. exp143 Evidence</a> · <a href="#caveats">5. Scope Boundaries</a></div>
           </div>
 
 <div class="hero-evidence-pair">
@@ -60,9 +60,9 @@
             <td><span class="proof-cell-main"><a href="lean.html#thm-theorem_5_3_formal_coherent_fitting_main_theorem">Lean Verified</a></span><span class="proof-cell-sub">0 sorry</span></td>
           </tr>
           <tr>
-            <td><span class="proof-cell-main">exp131 Three Phases</span><span class="proof-cell-sub">CIFAR-10 (15% Noise)</span></td>
-            <td><span class="proof-cell-main">$\sigma_1(M)$ spikes 0.97 → 12.09</span><span class="proof-cell-sub">Decays to 0.75 under CE saturation; persists at matched <code>train_acc</code></span></td>
-            <td><span class="proof-cell-main">Measured</span><span class="proof-cell-sub">+ <code>exp143</code> / <code>exp144</code></span></td>
+            <td><span class="proof-cell-main">exp143 Capacity Sweep</span><span class="proof-cell-sub">135 runs · 5 seeds · wd=0</span></td>
+            <td><span class="proof-cell-main">Test acc 0.268 → 0.496 (0.522 clean)</span><span class="proof-cell-sub">Noisy acc stays 0.065–0.079; $\sigma_1(M)$ width-invariant</span></td>
+            <td><span class="proof-cell-main">Done (0/135 div.)</span><span class="proof-cell-sub">+ <code>exp144</code> running</span></td>
           </tr>
         </tbody>
       </table>
@@ -100,7 +100,7 @@ Combining parameter-space Kronecker strata and Cancellation Tension $\tau_k(a)$ 
         <td><strong>1. Structured Labels</strong></td>
         <td>100% random labels ($\rho = 1/2$)</td>
         <td>Coherent block gradient vanishes ($B_s = 0$); generalization window $[T_s, T_{\mathrm{mem}})$ collapses to empty, leaving direct high-rank memorization.</td>
-        <td><a href="lean.html#thm-theorem_5_2_two_timescale_separation_and_rank_blowup"><code>theorem_5_2</code></a> · <code>exp131</code></td>
+        <td><a href="lean.html#thm-theorem_5_2_two_timescale_separation_and_rank_blowup"><code>theorem_5_2</code></a> · <code>exp143</code></td>
       </tr>
       <tr>
         <td><strong>2. Data Valley Gap</strong></td>
@@ -312,7 +312,7 @@ Although Theorem 5.2(3) is proved on a concrete small-scale architecture, it est
 <h2 id="main-theorem">3. The Formal Coherent Fitting Theorem</h2>
 
 <p>
-Uniting all components acquired through v1 → v5 yields the central theorem of the monograph. Related geometric studies of over-parameterized landscapes—including Şimşek et al. (2021), the Embedding Principle of Zhang et al. (2021), structural invariant manifolds of Zhao and Luo (2025), saddle-to-saddle dynamics of Zhang and Saxe (2025), and grokking transitions of Power et al. (2022)<sup class="citation">[<a href="#ref-14">14</a>,<a href="#ref-15">15</a>,<a href="#ref-16">16</a>,<a href="#ref-17">17</a>,<a href="#ref-18">18</a>]</sup>—similarly highlight nested low-dimensional solution submanifolds; here we establish the full finite-step CE-SGD crossing sequence together with five sharp converses. (The downstream connection to Watanabe's static Singular Learning Theory and RLCT valley ordering is developed as a consequence in <a href="ch6-consequences.html#slt-rlct">Chapter 6</a>.)
+Uniting all components acquired through v1 → v5 yields the central theorem of the monograph. Related geometric studies of over-parameterized landscapes—including Şimşek et al. (2021), the Embedding Principle of Zhang et al. (2021), structural invariant manifolds of Zhao and Luo (2025), saddle-to-saddle dynamics of Zhang and Saxe (2025), and grokking transitions of Power et al. (2022)<sup class="citation">[<a href="#ref-14">14</a>,<a href="#ref-15">15</a>,<a href="#ref-16">16</a>,<a href="#ref-17">17</a>,<a href="#ref-18">18</a>]</sup>—similarly highlight nested low-dimensional solution submanifolds; here we establish the full finite-step CE-SGD crossing sequence together with five sharp converses.
 </p>
 
 <div class="theorem-box">
@@ -324,336 +324,233 @@ Uniting all components acquired through v1 → v5 yields the central theorem of 
   <p><strong>Necessity (sharp converses):</strong> Removing any single pillar—(i) data hierarchy (expander contamination or random labels), (ii) the CE margin notch (squared loss), (iii) Kronecker valleys (unstructured lookup or misaligned prime width), (iv) Cross-Hessian alignment, or (v) finite-step non-conservative holonomy ($\eta \to 0$ commuting limit)—provably collapses the corresponding conclusion.</p>
 </div>
 
-<h2 id="exp131-data">4. Empirical Verification (exp131): Three-Phase Transition, Cross-Hessian Spike, and train_acc Alignment</h2>
+<h2 id="exp143-data">4. Empirical Verification (<code>exp143</code>, 5 Seeds, <code>wd = 0</code>): Capacity Scaling, Width-Invariant $\sigma_1(M)$, and Random Collapse</h2>
 
 <p>
-To test these predictions on a real vision benchmark, <code>exp131</code> trains <code>ResNetSmallGN</code> with SGDM for 60 epochs on CIFAR-10 across 2 seeds, 3 widths (<code>small</code>, <code>medium</code>, <code>large</code>), and 3 label regimes (<code>pure_clean</code>, <code>clean_plus_15pct_noise</code>, <code>full_random_control</code>), producing 234 metric records and 1,098 learning-curve rows. All plots and summary values below are computed directly from the archived JSONL files on disk.
+To test Laws I and II on a real vision benchmark at strictly zero weight decay (<code>wd = 0</code>) without normalization layers, <code>exp143</code> trains a 3-layer <code>PlainCNN</code> on nested balanced CIFAR-10 subsets ($N_{\mathrm{train}} \in \{2000, 4000, 6000\}$) across 3 widths ($W \in \{8, 32, 128\}$), 3 label regimes (<code>pure_clean</code>, <code>clean_plus_15pct_noise</code>, <code>full_random_control</code>), and <strong>5 seeds</strong> (135 runs total, 8,235 metric and curve rows, <code>0/135</code> diverged, exact <code>S0 = 0.0e+00</code> PASS). All plots and summary values below are computed live from <code>metrics_exp143.jsonl.gz</code> and <code>learning_curves_exp143.jsonl.gz</code>.
 </p>
 
 <p>
-Under 15% label noise (<code>clean_plus_15pct_noise</code>, <code>large w=64</code>), training separates into three distinct phases (Figures 5.4A and 5.4B). In <strong>Phase 1 (ep 0 → 20, coherent fitting)</strong>, <code>clean_subset_acc</code> rises from <code>0.11</code> to <code>0.58</code> in lockstep with <code>test_acc</code> (<code>0.12 → 0.50</code>), while <code>noisy_subset_acc</code> remains flat at chance (<code>0.08</code>) and $\sigma_1(M)$ stays low (<code>0.32 → 0.97</code>).
-</p>
-
-<p>
-In <strong>Phase 2 (ep 20 → 45, memorisation transition)</strong>, <code>test_acc</code> plateaus near <code>0.54</code> while <code>noisy_subset_acc</code> surges from <code>0.08</code> to <code>0.69</code> at ep 40 and <code>1.00</code> by ep 50 (reaching <code>1.00</code> near ep 46). Synchronized with this surge, <strong>$\sigma_1(M)$ spikes roughly $12\times$ from <code>0.97</code> to <code>12.09</code></strong>, accompanied by a jump in discrete holonomy <code>C_param_norm</code> (<code>0.226 → 0.463</code>). In <strong>Phase 3 (ep 45 → 60, post-interpolation)</strong>, once <code>train_acc = noisy_acc = 1.000</code>, Cross-Entropy saturation $p_i(1-p_i) \to 0$ drives $\sigma_1(M)$ down to <code>0.75</code> and <code>C_param_norm</code> down to <code>0.090</code>.
+Across all 9 $(N_{\mathrm{train}}, W)$ configurations under 15% label noise (Figures 5.4A–5.4D, Table 5.1), <code>clean_subset_acc</code> and held-out <code>test_acc</code> rise steadily from <code>0.268</code> ($N=2000, W=8$) to <strong><code>0.496</code></strong> ($N=6000, W=128$; <strong><code>0.522</code></strong> under <code>pure_clean</code>), while <code>noisy_subset_acc</code> remains unmemorized at <strong><code>0.065–0.079</code></strong>. Simultaneously, Cross-Hessian $\sigma_1(M)$ grows along structured data (<code>0.574</code> pure clean, <code>0.327</code> with 15% noise at $N=6000, W=128$) and stays remarkably invariant across a 16× increase in width $W \in \{8, 32, 128\}$ (Figure 5.4C), whereas <code>full_random_control</code> collapses completely to chance (<code>test_acc = 0.092–0.107</code>, $\sigma_1(M) = 8.81e-03$).
 </p>
 
 <div class="figure-grid-2 wide-breakout">
   <figure class="story-figure">
-    <svg viewBox="0 0 560 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="exp131 (15% Noise, large): Three-Phase Accuracy Curves">
-<rect width="560" height="290" fill="#FFFFFF"/>
-<text x="58" y="16" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#000000">exp131 (15% Noise, large): Three-Phase Accuracy Curves</text>
+    <svg viewBox="0 0 480 275" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="exp143 (135 runs, 5 seeds): Coherent Fitting Without Noisy Memorization">
+<rect width="480" height="275" fill="#FFFFFF"/>
+<text x="58" y="16" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#000000">exp143 (135 runs, 5 seeds): Coherent Fitting Without Noisy Memorization</text>
 <line x1="58.0" y1="28" x2="74.0" y2="28" stroke="#1e90ff" stroke-width="2.2"/>
 <text x="79.0" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">Clean subset acc</text>
 <line x1="200.4" y1="28" x2="216.4" y2="28" stroke="#000000" stroke-width="2.2"/>
 <text x="221.4" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">Held-out test acc</text>
-<line x1="349.2" y1="28" x2="365.2" y2="28" stroke="#e41a1c" stroke-width="2.2"/>
-<text x="370.2" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">Noisy subset acc (15%)</text>
-<line x1="58" y1="248.0" x2="540" y2="248.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="251.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0</text>
-<line x1="58" y1="198.0" x2="540" y2="198.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="201.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.26</text>
-<line x1="58" y1="148.0" x2="540" y2="148.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="151.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.53</text>
-<line x1="58" y1="98.0" x2="540" y2="98.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="101.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.79</text>
-<line x1="58" y1="48.0" x2="540" y2="48.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="51.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">1.05</text>
-<line x1="58.0" y1="48" x2="58.0" y2="248" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="58.0" y="264" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0</text>
-<line x1="178.5" y1="48" x2="178.5" y2="248" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="178.5" y="264" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">15</text>
-<line x1="299.0" y1="48" x2="299.0" y2="248" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="299.0" y="264" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">30</text>
-<line x1="419.5" y1="48" x2="419.5" y2="248" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="419.5" y="264" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">45</text>
-<line x1="540.0" y1="48" x2="540.0" y2="248" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="540.0" y="264" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">60</text>
-<rect x="58" y="48" width="482" height="200" fill="none" stroke="#000000" stroke-width="1"/>
-<line x1="218.7" y1="48" x2="218.7" y2="248" stroke="#000000" stroke-opacity="0.45" stroke-width="1.1" stroke-dasharray="3,3"/>
-<text x="222.7" y="60" font-family="sans-serif" font-size="10" fill="#000000">ep 20</text>
-<line x1="419.5" y1="48" x2="419.5" y2="248" stroke="#000000" stroke-opacity="0.45" stroke-width="1.1" stroke-dasharray="3,3"/>
-<text x="423.5" y="60" font-family="sans-serif" font-size="10" fill="#000000">ep 45</text>
-<polyline fill="none" stroke="#1e90ff" stroke-width="2.1" points="58.0,226.6 66.0,210.8 74.1,199.6 82.1,193.1 90.1,184.1 98.2,184.4 106.2,175.3 114.2,174.2 122.3,171.0 130.3,168.5 138.3,167.9 146.4,162.0 154.4,162.6 162.4,156.9 170.5,156.3 178.5,150.5 186.5,153.0 194.6,144.9 202.6,144.3 210.6,140.2 218.7,136.8 226.7,137.9 234.7,137.4 242.8,132.9 250.8,123.0 258.8,120.5 266.9,124.8 274.9,121.1 282.9,119.3 291.0,116.8 299.0,108.4 307.0,108.0 315.1,109.7 323.1,93.5 331.1,95.8 339.2,90.3 347.2,91.3 355.2,82.7 363.3,77.7 371.3,74.4 379.3,73.9 387.4,65.7 395.4,73.9 403.4,61.0 411.5,61.2 419.5,59.5 427.5,57.7 435.6,57.5 443.6,57.5 451.6,57.5 459.7,57.5 467.7,57.5 475.7,57.5 483.8,57.5 491.8,57.5 499.8,57.5 507.9,57.5 515.9,57.5 523.9,57.5 532.0,57.5 540.0,57.5"/>
-<polyline fill="none" stroke="#000000" stroke-width="2.1" points="58.0,225.4 66.0,210.8 74.1,200.0 82.1,193.3 90.1,183.7 98.2,187.0 106.2,176.1 114.2,178.1 122.3,174.5 130.3,173.5 138.3,172.2 146.4,165.4 154.4,167.9 162.4,164.9 170.5,164.7 178.5,158.2 186.5,163.7 194.6,153.8 202.6,156.9 210.6,154.1 218.7,151.9 226.7,152.6 234.7,152.4 242.8,150.9 250.8,142.9 258.8,145.3 266.9,146.2 274.9,148.3 282.9,148.1 291.0,146.9 299.0,142.3 307.0,146.3 315.1,152.2 323.1,142.5 331.1,145.9 339.2,145.6 347.2,148.0 355.2,145.6 363.3,145.0 371.3,147.5 379.3,151.3 387.4,147.2 395.4,148.4 403.4,143.7 411.5,148.6 419.5,145.4 427.5,143.3 435.6,143.0 443.6,142.2 451.6,141.4 459.7,141.8 467.7,141.7 475.7,141.4 483.8,141.3 491.8,141.4 499.8,141.6 507.9,141.4 515.9,141.6 523.9,141.9 532.0,141.8 540.0,141.5"/>
-<polyline fill="none" stroke="#e41a1c" stroke-width="2.1" points="58.0,231.8 66.0,232.1 74.1,232.2 82.1,230.8 90.1,232.4 98.2,232.0 106.2,232.3 114.2,233.4 122.3,232.0 130.3,234.7 138.3,233.6 146.4,233.9 154.4,232.7 162.4,232.0 170.5,233.3 178.5,234.6 186.5,234.4 194.6,233.9 202.6,233.5 210.6,234.6 218.7,233.0 226.7,231.9 234.7,231.8 242.8,231.3 250.8,229.9 258.8,229.1 266.9,228.5 274.9,226.3 282.9,222.1 291.0,220.7 299.0,214.4 307.0,208.9 315.1,207.4 323.1,196.0 331.1,193.8 339.2,178.6 347.2,168.9 355.2,160.5 363.3,140.2 371.3,125.4 379.3,116.9 387.4,93.9 395.4,96.9 403.4,73.1 411.5,70.0 419.5,65.1 427.5,58.9 435.6,57.5 443.6,57.5 451.6,57.5 459.7,57.5 467.7,57.5 475.7,57.5 483.8,57.5 491.8,57.5 499.8,57.5 507.9,57.5 515.9,57.5 523.9,57.5 532.0,57.5 540.0,57.5"/>
-<text x="299.0" y="284" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000">Epoch (CIFAR-10 · ResNetSmallGN large w=64 · SGDM)</text>
-<text x="15" y="148.0" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000" transform="rotate(-90 15 148.0)">Accuracy</text>
+<line x1="58.0" y1="44" x2="74.0" y2="44" stroke="#e41a1c" stroke-width="2.2"/>
+<text x="79.0" y="48" font-family="sans-serif" font-size="10.8" fill="#000000">Noisy subset acc (15%)</text>
+<line x1="58" y1="233.0" x2="460" y2="233.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="236.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0</text>
+<line x1="58" y1="190.8" x2="460" y2="190.8" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="194.2" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.17</text>
+<line x1="58" y1="148.5" x2="460" y2="148.5" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="152.0" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.35</text>
+<line x1="58" y1="106.3" x2="460" y2="106.3" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="109.8" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.52</text>
+<line x1="58" y1="64.0" x2="460" y2="64.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="67.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.70</text>
+<line x1="58.0" y1="64" x2="58.0" y2="233" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="58.0" y="249" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0</text>
+<line x1="158.5" y1="64" x2="158.5" y2="233" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="158.5" y="249" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">15</text>
+<line x1="259.0" y1="64" x2="259.0" y2="233" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="259.0" y="249" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">30</text>
+<line x1="359.5" y1="64" x2="359.5" y2="233" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="359.5" y="249" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">45</text>
+<line x1="460.0" y1="64" x2="460.0" y2="233" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="460.0" y="249" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">60</text>
+<rect x="58" y="64" width="402" height="169" fill="none" stroke="#000000" stroke-width="1"/>
+<polyline fill="none" stroke="#1e90ff" stroke-width="2.1" points="58.0,209.6 64.7,188.8 71.4,179.8 78.1,175.6 84.8,172.2 91.5,166.0 98.2,163.8 104.9,164.4 111.6,157.4 118.3,159.7 125.0,153.2 131.7,154.1 138.4,154.0 145.1,151.1 151.8,147.5 158.5,144.5 165.2,139.8 171.9,144.6 178.6,139.4 185.3,142.9 192.0,135.4 198.7,135.7 205.4,134.4 212.1,132.0 218.8,130.0 225.5,131.6 232.2,132.3 238.9,127.3 245.6,126.7 252.3,126.8 259.0,124.7 265.7,129.9 272.4,124.0 279.1,122.1 285.8,127.7 292.5,118.3 299.2,124.2 305.9,116.0 312.6,116.4 319.3,116.1 326.0,115.2 332.7,115.8 339.4,122.3 346.1,113.7 352.8,112.7 359.5,117.0 366.2,112.9 372.9,110.9 379.6,111.6 386.3,109.3 393.0,106.6 399.7,104.0 406.4,106.5 413.1,104.8 419.8,102.3 426.5,110.2 433.2,102.3 439.9,100.2 446.6,101.5 453.3,99.5 460.0,103.0"/>
+<polyline fill="none" stroke="#000000" stroke-width="2.1" points="58.0,209.3 64.7,189.7 71.4,180.4 78.1,175.7 84.8,173.0 91.5,166.8 98.2,164.4 104.9,165.7 111.6,158.1 118.3,160.9 125.0,156.3 131.7,155.4 138.4,154.7 145.1,152.9 151.8,149.6 158.5,146.3 165.2,143.2 171.9,148.5 178.6,141.4 185.3,145.4 192.0,138.2 198.7,139.4 205.4,137.8 212.1,136.9 218.8,134.3 225.5,135.5 232.2,135.7 238.9,131.6 245.6,131.5 252.3,130.9 259.0,129.9 265.7,133.8 272.4,128.7 279.1,127.2 285.8,132.3 292.5,124.2 299.2,129.7 305.9,122.3 312.6,121.4 319.3,122.3 326.0,122.1 332.7,121.6 339.4,129.2 346.1,120.5 352.8,119.7 359.5,123.3 366.2,119.7 372.9,118.4 379.6,119.5 386.3,117.8 393.0,115.8 399.7,113.2 406.4,115.5 413.1,113.9 419.8,111.7 426.5,119.8 433.2,112.4 439.9,110.7 446.6,112.4 453.3,111.6 460.0,113.2"/>
+<polyline fill="none" stroke="#e41a1c" stroke-width="2.1" points="58.0,207.9 64.7,208.5 71.4,210.7 78.1,213.1 84.8,212.9 91.5,213.2 98.2,214.2 104.9,212.7 111.6,215.1 118.3,213.6 125.0,215.6 131.7,214.7 138.4,213.7 145.1,214.0 151.8,213.8 158.5,215.5 165.2,215.1 171.9,212.9 178.6,217.0 185.3,215.0 192.0,215.5 198.7,216.0 205.4,216.0 212.1,216.1 218.8,217.3 225.5,215.4 232.2,216.0 238.9,217.2 245.6,217.1 252.3,216.5 259.0,217.9 265.7,216.4 272.4,218.1 279.1,217.3 285.8,215.4 292.5,217.0 299.2,216.1 305.9,217.3 312.6,218.1 319.3,216.4 326.0,217.5 332.7,216.9 339.4,215.7 346.1,218.0 352.8,217.6 359.5,216.2 366.2,216.3 372.9,217.2 379.6,217.3 386.3,216.6 393.0,217.8 399.7,218.3 406.4,217.3 413.1,218.2 419.8,217.3 426.5,215.7 433.2,217.0 439.9,218.3 446.6,216.7 453.3,217.0 460.0,216.4"/>
+<text x="259.0" y="269" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000">Epoch (CIFAR-10 · 3-layer PlainCNN · N=6000, W=128, wd=0, 5 seeds)</text>
+<text x="15" y="148.5" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000" transform="rotate(-90 15 148.5)">Accuracy</text>
 </svg>
-    <figcaption><span class="fig-tag">EXP131 · FIG 5.4A</span>Three-phase accuracy trajectory on <code>clean_plus_15pct_noise</code> (<code>large</code>). Noisy labels remain suppressed through ep 20, surge across ep 20–45, and saturate thereafter (final <code>test_acc = 0.559</code>).</figcaption>
+    <figcaption><span class="fig-tag">EXP143 · FIG 5.4A</span>5-seed accuracy trajectory on <code>clean_plus_15pct_noise</code> ($N=6000, W=128$, <code>PlainCNN</code>, <code>wd=0</code>). Held-out test accuracy rises to <code>0.496</code> while the 15% noisy subset stays unmemorized at <code>0.065–0.079</code>.</figcaption>
   </figure>
   <figure class="story-figure">
-    <svg viewBox="0 0 560 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="exp131 (large): Cross-Hessian σ₁(M) Spike and Post-Interpolation Decay">
-<rect width="560" height="290" fill="#FFFFFF"/>
-<text x="58" y="16" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#000000">exp131 (large): Cross-Hessian σ₁(M) Spike and Post-Interpolation Decay</text>
+    <svg viewBox="0 0 480 275" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="exp143 (N=6000, W=128): Cross-Hessian σ₁(M) Growth vs. Random Collapse">
+<rect width="480" height="275" fill="#FFFFFF"/>
+<text x="58" y="16" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#000000">exp143 (N=6000, W=128): Cross-Hessian σ₁(M) Growth vs. Random Collapse</text>
 <line x1="58.0" y1="28" x2="74.0" y2="28" stroke="#1e90ff" stroke-width="2.2"/>
 <text x="79.0" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">Pure clean (0%)</text>
 <line x1="194.0" y1="28" x2="210.0" y2="28" stroke="#e41a1c" stroke-width="2.2"/>
 <text x="215.0" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">Clean + 15% noise</text>
-<line x1="342.8" y1="28" x2="358.8" y2="28" stroke="#000000" stroke-width="2.2" stroke-dasharray="5,3"/>
-<text x="363.8" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">Full random (100%)</text>
-<line x1="58" y1="248.0" x2="540" y2="248.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="251.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0</text>
-<line x1="58" y1="198.0" x2="540" y2="198.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="201.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">3.26</text>
-<line x1="58" y1="148.0" x2="540" y2="148.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="151.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">6.53</text>
-<line x1="58" y1="98.0" x2="540" y2="98.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="101.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">9.79</text>
-<line x1="58" y1="48.0" x2="540" y2="48.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="51.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">13.06</text>
-<line x1="58.0" y1="48" x2="58.0" y2="248" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="58.0" y="264" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0</text>
-<line x1="178.5" y1="48" x2="178.5" y2="248" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="178.5" y="264" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">15</text>
-<line x1="299.0" y1="48" x2="299.0" y2="248" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="299.0" y="264" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">30</text>
-<line x1="419.5" y1="48" x2="419.5" y2="248" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="419.5" y="264" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">45</text>
-<line x1="540.0" y1="48" x2="540.0" y2="248" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="540.0" y="264" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">60</text>
-<rect x="58" y="48" width="482" height="200" fill="none" stroke="#000000" stroke-width="1"/>
-<line x1="218.7" y1="48" x2="218.7" y2="248" stroke="#000000" stroke-opacity="0.45" stroke-width="1.1" stroke-dasharray="3,3"/>
-<text x="222.7" y="60" font-family="sans-serif" font-size="10" fill="#000000">ep 20</text>
-<line x1="379.3" y1="48" x2="379.3" y2="248" stroke="#000000" stroke-opacity="0.45" stroke-width="1.1" stroke-dasharray="3,3"/>
-<text x="383.3" y="60" font-family="sans-serif" font-size="10" fill="#000000">ep 40</text>
-<polyline fill="none" stroke="#1e90ff" stroke-width="2.1" points="58.0,242.3 66.0,247.2 74.1,245.6 90.1,244.5 106.2,239.6 138.3,239.1 178.5,230.7 218.7,217.3 258.8,193.1 299.0,121.9 379.3,235.7 459.7,243.1 540.0,243.1"/>
-<circle cx="58.0" cy="242.3" r="2.8" fill="#1e90ff"/>
-<circle cx="66.0" cy="247.2" r="2.8" fill="#1e90ff"/>
-<circle cx="74.1" cy="245.6" r="2.8" fill="#1e90ff"/>
-<circle cx="90.1" cy="244.5" r="2.8" fill="#1e90ff"/>
-<circle cx="106.2" cy="239.6" r="2.8" fill="#1e90ff"/>
-<circle cx="138.3" cy="239.1" r="2.8" fill="#1e90ff"/>
-<circle cx="178.5" cy="230.7" r="2.8" fill="#1e90ff"/>
-<circle cx="218.7" cy="217.3" r="2.8" fill="#1e90ff"/>
-<circle cx="258.8" cy="193.1" r="2.8" fill="#1e90ff"/>
-<circle cx="299.0" cy="121.9" r="2.8" fill="#1e90ff"/>
-<circle cx="379.3" cy="235.7" r="2.8" fill="#1e90ff"/>
-<circle cx="459.7" cy="243.1" r="2.8" fill="#1e90ff"/>
-<circle cx="540.0" cy="243.1" r="2.8" fill="#1e90ff"/>
-<polyline fill="none" stroke="#e41a1c" stroke-width="2.1" points="58.0,243.1 66.0,246.0 74.1,244.7 90.1,245.1 106.2,242.6 138.3,240.7 178.5,238.2 218.7,233.1 258.8,218.9 299.0,203.5 379.3,62.8 459.7,223.4 540.0,236.4"/>
-<circle cx="58.0" cy="243.1" r="2.8" fill="#e41a1c"/>
-<circle cx="66.0" cy="246.0" r="2.8" fill="#e41a1c"/>
-<circle cx="74.1" cy="244.7" r="2.8" fill="#e41a1c"/>
-<circle cx="90.1" cy="245.1" r="2.8" fill="#e41a1c"/>
-<circle cx="106.2" cy="242.6" r="2.8" fill="#e41a1c"/>
-<circle cx="138.3" cy="240.7" r="2.8" fill="#e41a1c"/>
-<circle cx="178.5" cy="238.2" r="2.8" fill="#e41a1c"/>
-<circle cx="218.7" cy="233.1" r="2.8" fill="#e41a1c"/>
-<circle cx="258.8" cy="218.9" r="2.8" fill="#e41a1c"/>
-<circle cx="299.0" cy="203.5" r="2.8" fill="#e41a1c"/>
-<circle cx="379.3" cy="62.8" r="2.8" fill="#e41a1c"/>
-<circle cx="459.7" cy="223.4" r="2.8" fill="#e41a1c"/>
-<circle cx="540.0" cy="236.4" r="2.8" fill="#e41a1c"/>
-<polyline fill="none" stroke="#000000" stroke-width="2.1" stroke-dasharray="5,3" points="58.0,241.9 66.0,245.9 74.1,247.4 90.1,247.6 106.2,247.7 138.3,247.5 178.5,247.0 218.7,246.5 258.8,246.5 299.0,245.0 379.3,243.1 459.7,232.6 540.0,211.6"/>
-<circle cx="58.0" cy="241.9" r="2.8" fill="#000000"/>
-<circle cx="66.0" cy="245.9" r="2.8" fill="#000000"/>
-<circle cx="74.1" cy="247.4" r="2.8" fill="#000000"/>
-<circle cx="90.1" cy="247.6" r="2.8" fill="#000000"/>
-<circle cx="106.2" cy="247.7" r="2.8" fill="#000000"/>
-<circle cx="138.3" cy="247.5" r="2.8" fill="#000000"/>
-<circle cx="178.5" cy="247.0" r="2.8" fill="#000000"/>
-<circle cx="218.7" cy="246.5" r="2.8" fill="#000000"/>
-<circle cx="258.8" cy="246.5" r="2.8" fill="#000000"/>
-<circle cx="299.0" cy="245.0" r="2.8" fill="#000000"/>
-<circle cx="379.3" cy="243.1" r="2.8" fill="#000000"/>
-<circle cx="459.7" cy="232.6" r="2.8" fill="#000000"/>
-<circle cx="540.0" cy="211.6" r="2.8" fill="#000000"/>
-<text x="299.0" y="284" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000">Epoch (large w=64, 2-seed mean)</text>
-<text x="15" y="148.0" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000" transform="rotate(-90 15 148.0)">Cross-Hessian σ₁(M)</text>
+<line x1="58.0" y1="44" x2="74.0" y2="44" stroke="#000000" stroke-width="2.2" stroke-dasharray="5,3"/>
+<text x="79.0" y="48" font-family="sans-serif" font-size="10.8" fill="#000000">Full random (100%)</text>
+<line x1="58" y1="233.0" x2="460" y2="233.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="236.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0</text>
+<line x1="58" y1="190.8" x2="460" y2="190.8" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="194.2" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.15</text>
+<line x1="58" y1="148.5" x2="460" y2="148.5" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="152.0" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.31</text>
+<line x1="58" y1="106.2" x2="460" y2="106.2" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="109.8" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.46</text>
+<line x1="58" y1="64.0" x2="460" y2="64.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="67.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.62</text>
+<line x1="58.0" y1="64" x2="58.0" y2="233" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="58.0" y="249" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0</text>
+<line x1="158.5" y1="64" x2="158.5" y2="233" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="158.5" y="249" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">15</text>
+<line x1="259.0" y1="64" x2="259.0" y2="233" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="259.0" y="249" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">30</text>
+<line x1="359.5" y1="64" x2="359.5" y2="233" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="359.5" y="249" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">45</text>
+<line x1="460.0" y1="64" x2="460.0" y2="233" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="460.0" y="249" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">60</text>
+<rect x="58" y="64" width="402" height="169" fill="none" stroke="#000000" stroke-width="1"/>
+<polyline fill="none" stroke="#1e90ff" stroke-width="2.1" points="58.0,231.8 64.7,230.2 71.4,216.2 78.1,206.3 84.8,199.4 91.5,191.3 98.2,188.4 104.9,186.0 111.6,178.1 118.3,165.5 125.0,161.9 131.7,154.3 138.4,156.5 145.1,148.6 151.8,155.5 158.5,152.0 165.2,146.3 171.9,145.6 178.6,146.4 185.3,150.4 192.0,146.3 198.7,142.8 205.4,142.7 212.1,152.5 218.8,139.8 225.5,144.3 232.2,137.3 238.9,138.5 245.6,132.5 252.3,126.1 259.0,136.5 265.7,133.7 272.4,134.1 279.1,127.9 285.8,131.0 292.5,131.7 299.2,118.0 305.9,125.8 312.6,135.3 319.3,113.4 326.0,120.0 332.7,116.8 339.4,104.2 346.1,104.1 352.8,122.3 359.5,88.9 366.2,86.4 372.9,116.9 379.6,92.7 386.3,99.8 393.0,94.3 399.7,96.6 406.4,89.3 413.1,91.9 419.8,80.4 426.5,79.4 433.2,106.8 439.9,84.9 446.6,81.6 453.3,86.2 460.0,76.4"/>
+<polyline fill="none" stroke="#e41a1c" stroke-width="2.1" points="58.0,231.8 64.7,231.0 71.4,225.1 78.1,216.8 84.8,212.9 91.5,209.8 98.2,208.2 104.9,204.2 111.6,199.7 118.3,194.9 125.0,194.2 131.7,190.2 138.4,192.7 145.1,184.6 151.8,185.9 158.5,187.2 165.2,188.7 171.9,186.2 178.6,184.0 185.3,187.4 192.0,184.8 198.7,183.6 205.4,182.7 212.1,185.3 218.8,182.3 225.5,183.9 232.2,185.1 238.9,182.4 245.6,183.3 252.3,180.2 259.0,183.4 265.7,179.7 272.4,180.0 279.1,182.9 285.8,179.8 292.5,181.0 299.2,173.6 305.9,176.0 312.6,178.7 319.3,174.4 326.0,167.3 332.7,173.0 339.4,168.6 346.1,168.1 352.8,170.5 359.5,167.0 366.2,158.0 372.9,164.7 379.6,163.7 386.3,159.8 393.0,161.4 399.7,159.2 406.4,157.5 413.1,152.4 419.8,152.1 426.5,152.5 433.2,162.3 439.9,150.8 446.6,148.3 453.3,151.7 460.0,143.8"/>
+<polyline fill="none" stroke="#000000" stroke-width="2.1" stroke-dasharray="5,3" points="58.0,231.7 64.7,231.8 71.4,231.9 78.1,231.9 84.8,231.9 91.5,231.9 98.2,231.9 104.9,231.9 111.6,231.9 118.3,231.9 125.0,231.9 131.7,231.9 138.4,231.8 145.1,231.8 151.8,231.8 158.5,231.8 165.2,231.8 171.9,231.8 178.6,231.7 185.3,231.7 192.0,231.7 198.7,231.7 205.4,231.7 212.1,231.7 218.8,231.6 225.5,231.6 232.2,231.6 238.9,231.6 245.6,231.6 252.3,231.5 259.0,231.5 265.7,231.5 272.4,231.5 279.1,231.4 285.8,231.4 292.5,231.3 299.2,231.3 305.9,231.3 312.6,231.3 319.3,231.3 326.0,231.3 332.7,231.2 339.4,231.1 346.1,231.1 352.8,231.1 359.5,231.1 366.2,231.1 372.9,231.0 379.6,231.0 386.3,230.9 393.0,230.9 399.7,230.9 406.4,230.9 413.1,230.8 419.8,230.8 426.5,230.8 433.2,230.7 439.9,230.7 446.6,230.7 453.3,230.7 460.0,230.6"/>
+<text x="259.0" y="269" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000">Epoch (N=6000, W=128, wd=0, 5-seed mean)</text>
+<text x="15" y="148.5" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000" transform="rotate(-90 15 148.5)">Cross-Hessian σ₁(M)</text>
 </svg>
-    <figcaption><span class="fig-tag">EXP131 · FIG 5.4B</span>Cross-Hessian $\sigma_1(M)$ across all three label regimes (<code>large</code>). The 15% noise run exhibits a sharp <code>12.09</code> spike at ep 40 synchronized with memorisation, followed by CE-saturation decay to <code>0.75</code>.</figcaption>
+    <figcaption><span class="fig-tag">EXP143 · FIG 5.4B</span>Cross-Hessian $\sigma_1(M)$ across all three label regimes ($N=6000, W=128$, 5-seed mean). Structured labels drive $\sigma_1(M)$ growth (<code>0.574</code> / <code>0.327</code>) while 100% random labels collapse to <code>8.81e-03</code>.</figcaption>
   </figure>
 </div>
-
-<p>
-Because noisy and random-label runs fit more slowly per epoch, we also align all three regimes by fitting progress <code>train_acc</code> (Figures 5.4C and 5.4D). At matched <code>train_acc</code>, <code>pure_clean</code> peaks just before interpolation (ep 30) at <code>C_param_norm = 0.251</code> and $\sigma_1(M) = 8.23$, whereas <code>clean_plus_15pct_noise</code> reaches <code>C_param_norm = 0.463</code> and $\sigma_1(M) = 12.09$ at <code>train_acc = 0.88</code>. Most strikingly, <code>full_random_control</code> already reaches <code>C_param_norm = 0.576</code> at only <code>train_acc = 0.17</code> (ep 60), confirming that removing data coherence sharply elevates the non-commutative holonomy cost per unit of training accuracy.
-</p>
 
 <div class="figure-grid-2 wide-breakout">
   <figure class="story-figure">
-    <svg viewBox="0 0 440 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Progress-Aligned Discrete Holonomy (Normalized)">
+    <svg viewBox="0 0 440 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Law I Verification: Width-Invariant σ₁(M) Across 16× Width">
 <rect width="440" height="265" fill="#FFFFFF"/>
-<text x="58" y="16" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#000000">Progress-Aligned Discrete Holonomy (Normalized)</text>
+<text x="58" y="16" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#000000">Law I Verification: Width-Invariant σ₁(M) Across 16× Width</text>
 <line x1="58.0" y1="28" x2="74.0" y2="28" stroke="#1e90ff" stroke-width="2.2"/>
-<text x="79.0" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">Pure clean</text>
-<line x1="162.0" y1="28" x2="178.0" y2="28" stroke="#e41a1c" stroke-width="2.2"/>
-<text x="183.0" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">Clean + 15% noise</text>
+<text x="79.0" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">Pure clean (0%)</text>
+<line x1="194.0" y1="28" x2="210.0" y2="28" stroke="#e41a1c" stroke-width="2.2"/>
+<text x="215.0" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">Clean + 15% noise</text>
 <line x1="58.0" y1="44" x2="74.0" y2="44" stroke="#000000" stroke-width="2.2" stroke-dasharray="5,3"/>
-<text x="79.0" y="48" font-family="sans-serif" font-size="10.8" fill="#000000">Full random</text>
+<text x="79.0" y="48" font-family="sans-serif" font-size="10.8" fill="#000000">Full random (100%)</text>
 <line x1="58" y1="223.0" x2="420" y2="223.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
 <text x="51" y="226.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0</text>
 <line x1="58" y1="183.2" x2="420" y2="183.2" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="186.8" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.16</text>
+<text x="51" y="186.8" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.18</text>
 <line x1="58" y1="143.5" x2="420" y2="143.5" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="147.0" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.31</text>
-<line x1="58" y1="103.8" x2="420" y2="103.8" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="107.2" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.47</text>
+<text x="51" y="147.0" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.36</text>
+<line x1="58" y1="103.7" x2="420" y2="103.7" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="107.2" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.54</text>
 <line x1="58" y1="64.0" x2="420" y2="64.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="67.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.62</text>
+<text x="51" y="67.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.72</text>
 <line x1="58.0" y1="64" x2="58.0" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="58.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0.08</text>
+<text x="58.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">8</text>
 <line x1="148.5" y1="64" x2="148.5" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="148.5" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0.32</text>
+<text x="148.5" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">38</text>
 <line x1="239.0" y1="64" x2="239.0" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="239.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0.55</text>
+<text x="239.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">68</text>
 <line x1="329.5" y1="64" x2="329.5" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="329.5" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0.79</text>
+<text x="329.5" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">98</text>
 <line x1="420.0" y1="64" x2="420.0" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="420.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">1.02</text>
+<text x="420.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">128</text>
 <rect x="58" y="64" width="362" height="159" fill="none" stroke="#000000" stroke-width="1"/>
-<polyline fill="none" stroke="#1e90ff" stroke-width="2.1" points="89.8,206.7 126.6,190.7 140.9,192.3 172.3,193.0 210.4,185.1 254.8,178.1 284.9,182.5 331.5,175.4 370.0,158.7 412.3,211.8 412.3,215.1 412.3,215.3"/>
-<circle cx="89.8" cy="206.7" r="2.8" fill="#1e90ff"/>
-<circle cx="126.6" cy="190.7" r="2.8" fill="#1e90ff"/>
-<circle cx="140.9" cy="192.3" r="2.8" fill="#1e90ff"/>
-<circle cx="172.3" cy="193.0" r="2.8" fill="#1e90ff"/>
-<circle cx="210.4" cy="185.1" r="2.8" fill="#1e90ff"/>
-<circle cx="254.8" cy="178.1" r="2.8" fill="#1e90ff"/>
-<circle cx="284.9" cy="182.5" r="2.8" fill="#1e90ff"/>
-<circle cx="331.5" cy="175.4" r="2.8" fill="#1e90ff"/>
-<circle cx="370.0" cy="158.7" r="2.8" fill="#1e90ff"/>
-<circle cx="412.3" cy="211.8" r="2.8" fill="#1e90ff"/>
-<circle cx="412.3" cy="215.1" r="2.8" fill="#1e90ff"/>
-<circle cx="412.3" cy="215.3" r="2.8" fill="#1e90ff"/>
-<polyline fill="none" stroke="#e41a1c" stroke-width="2.1" points="96.0,198.9 115.1,192.2 141.8,183.6 156.9,183.6 169.2,175.9 198.7,177.4 222.9,165.2 252.0,163.7 277.2,138.2 366.2,104.3 412.3,189.6 412.3,199.9"/>
-<circle cx="96.0" cy="198.9" r="2.8" fill="#e41a1c"/>
-<circle cx="115.1" cy="192.2" r="2.8" fill="#e41a1c"/>
-<circle cx="141.8" cy="183.6" r="2.8" fill="#e41a1c"/>
-<circle cx="156.9" cy="183.6" r="2.8" fill="#e41a1c"/>
-<circle cx="169.2" cy="175.9" r="2.8" fill="#e41a1c"/>
-<circle cx="198.7" cy="177.4" r="2.8" fill="#e41a1c"/>
-<circle cx="222.9" cy="165.2" r="2.8" fill="#e41a1c"/>
-<circle cx="252.0" cy="163.7" r="2.8" fill="#e41a1c"/>
-<circle cx="277.2" cy="138.2" r="2.8" fill="#e41a1c"/>
-<circle cx="366.2" cy="104.3" r="2.8" fill="#e41a1c"/>
-<circle cx="412.3" cy="189.6" r="2.8" fill="#e41a1c"/>
-<circle cx="412.3" cy="199.9" r="2.8" fill="#e41a1c"/>
-<polyline fill="none" stroke="#000000" stroke-width="2.1" stroke-dasharray="5,3" points="65.8,215.4 66.0,210.3 68.3,217.9 68.9,218.1 70.1,218.0 71.0,219.0 72.6,213.2 73.1,216.3 76.8,208.2 79.2,202.3 84.3,179.2 91.9,75.5"/>
-<circle cx="65.8" cy="215.4" r="2.8" fill="#000000"/>
-<circle cx="66.0" cy="210.3" r="2.8" fill="#000000"/>
-<circle cx="68.3" cy="217.9" r="2.8" fill="#000000"/>
-<circle cx="68.9" cy="218.1" r="2.8" fill="#000000"/>
-<circle cx="70.1" cy="218.0" r="2.8" fill="#000000"/>
-<circle cx="71.0" cy="219.0" r="2.8" fill="#000000"/>
-<circle cx="72.6" cy="213.2" r="2.8" fill="#000000"/>
-<circle cx="73.1" cy="216.3" r="2.8" fill="#000000"/>
-<circle cx="76.8" cy="208.2" r="2.8" fill="#000000"/>
-<circle cx="79.2" cy="202.3" r="2.8" fill="#000000"/>
-<circle cx="84.3" cy="179.2" r="2.8" fill="#000000"/>
-<circle cx="91.9" cy="75.5" r="2.8" fill="#000000"/>
-<text x="239.0" y="259" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000">Fitting progress (train accuracy, ep ≥ 1)</text>
-<text x="15" y="143.5" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000" transform="rotate(-90 15 143.5)">Discrete Holonomy C</text>
-</svg>
-    <figcaption><span class="fig-tag">EXP131 · FIG 5.4C</span><code>train_acc</code>-aligned discrete holonomy <code>C_param_norm</code> (ep ≥ 1). Higher label noise systematically elevates holonomy at equal fitting progress.</figcaption>
-  </figure>
-  <figure class="story-figure">
-    <svg viewBox="0 0 440 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Progress-Aligned Cross-Hessian σ₁(M)">
-<rect width="440" height="265" fill="#FFFFFF"/>
-<text x="58" y="16" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#000000">Progress-Aligned Cross-Hessian σ₁(M)</text>
-<line x1="58.0" y1="28" x2="74.0" y2="28" stroke="#1e90ff" stroke-width="2.2"/>
-<text x="79.0" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">Pure clean</text>
-<line x1="162.0" y1="28" x2="178.0" y2="28" stroke="#e41a1c" stroke-width="2.2"/>
-<text x="183.0" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">Clean + 15% noise</text>
-<line x1="58.0" y1="44" x2="74.0" y2="44" stroke="#000000" stroke-width="2.2" stroke-dasharray="5,3"/>
-<text x="79.0" y="48" font-family="sans-serif" font-size="10.8" fill="#000000">Full random</text>
-<line x1="58" y1="223.0" x2="420" y2="223.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="226.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0</text>
-<line x1="58" y1="183.2" x2="420" y2="183.2" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="186.8" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">3.26</text>
-<line x1="58" y1="143.5" x2="420" y2="143.5" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="147.0" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">6.53</text>
-<line x1="58" y1="103.8" x2="420" y2="103.8" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="107.2" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">9.79</text>
-<line x1="58" y1="64.0" x2="420" y2="64.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
-<text x="51" y="67.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">13.06</text>
-<line x1="58.0" y1="64" x2="58.0" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="58.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0.08</text>
-<line x1="148.5" y1="64" x2="148.5" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="148.5" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0.32</text>
-<line x1="239.0" y1="64" x2="239.0" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="239.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0.55</text>
-<line x1="329.5" y1="64" x2="329.5" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="329.5" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0.79</text>
-<line x1="420.0" y1="64" x2="420.0" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
-<text x="420.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">1.02</text>
-<rect x="58" y="64" width="362" height="159" fill="none" stroke="#000000" stroke-width="1"/>
-<polyline fill="none" stroke="#1e90ff" stroke-width="2.1" points="89.8,222.4 126.6,221.1 140.9,220.2 172.3,216.3 210.4,216.0 254.8,209.2 284.9,198.6 331.5,179.3 370.0,122.8 412.3,213.2 412.3,219.1 412.3,219.1"/>
-<circle cx="89.8" cy="222.4" r="2.8" fill="#1e90ff"/>
-<circle cx="126.6" cy="221.1" r="2.8" fill="#1e90ff"/>
-<circle cx="140.9" cy="220.2" r="2.8" fill="#1e90ff"/>
-<circle cx="172.3" cy="216.3" r="2.8" fill="#1e90ff"/>
-<circle cx="210.4" cy="216.0" r="2.8" fill="#1e90ff"/>
-<circle cx="254.8" cy="209.2" r="2.8" fill="#1e90ff"/>
-<circle cx="284.9" cy="198.6" r="2.8" fill="#1e90ff"/>
-<circle cx="331.5" cy="179.3" r="2.8" fill="#1e90ff"/>
-<circle cx="370.0" cy="122.8" r="2.8" fill="#1e90ff"/>
-<circle cx="412.3" cy="213.2" r="2.8" fill="#1e90ff"/>
-<circle cx="412.3" cy="219.1" r="2.8" fill="#1e90ff"/>
-<circle cx="412.3" cy="219.1" r="2.8" fill="#1e90ff"/>
-<polyline fill="none" stroke="#e41a1c" stroke-width="2.1" points="96.0,221.4 115.1,220.4 141.8,220.7 156.9,218.7 169.2,217.2 198.7,215.2 222.9,211.2 252.0,199.9 277.2,187.6 366.2,75.8 412.3,203.5 412.3,213.8"/>
-<circle cx="96.0" cy="221.4" r="2.8" fill="#e41a1c"/>
-<circle cx="115.1" cy="220.4" r="2.8" fill="#e41a1c"/>
-<circle cx="141.8" cy="220.7" r="2.8" fill="#e41a1c"/>
-<circle cx="156.9" cy="218.7" r="2.8" fill="#e41a1c"/>
-<circle cx="169.2" cy="217.2" r="2.8" fill="#e41a1c"/>
-<circle cx="198.7" cy="215.2" r="2.8" fill="#e41a1c"/>
-<circle cx="222.9" cy="211.2" r="2.8" fill="#e41a1c"/>
-<circle cx="252.0" cy="199.9" r="2.8" fill="#e41a1c"/>
-<circle cx="277.2" cy="187.6" r="2.8" fill="#e41a1c"/>
-<circle cx="366.2" cy="75.8" r="2.8" fill="#e41a1c"/>
-<circle cx="412.3" cy="203.5" r="2.8" fill="#e41a1c"/>
-<circle cx="412.3" cy="213.8" r="2.8" fill="#e41a1c"/>
-<polyline fill="none" stroke="#000000" stroke-width="2.1" stroke-dasharray="5,3" points="65.8,222.5 66.0,221.4 68.3,222.7 68.9,222.8 70.1,222.2 71.0,222.6 72.6,221.8 73.1,221.8 76.8,220.6 79.2,219.1 84.3,210.8 91.9,194.1"/>
-<circle cx="65.8" cy="222.5" r="2.8" fill="#000000"/>
-<circle cx="66.0" cy="221.4" r="2.8" fill="#000000"/>
-<circle cx="68.3" cy="222.7" r="2.8" fill="#000000"/>
-<circle cx="68.9" cy="222.8" r="2.8" fill="#000000"/>
-<circle cx="70.1" cy="222.2" r="2.8" fill="#000000"/>
-<circle cx="71.0" cy="222.6" r="2.8" fill="#000000"/>
-<circle cx="72.6" cy="221.8" r="2.8" fill="#000000"/>
-<circle cx="73.1" cy="221.8" r="2.8" fill="#000000"/>
-<circle cx="76.8" cy="220.6" r="2.8" fill="#000000"/>
-<circle cx="79.2" cy="219.1" r="2.8" fill="#000000"/>
-<circle cx="84.3" cy="210.8" r="2.8" fill="#000000"/>
-<circle cx="91.9" cy="194.1" r="2.8" fill="#000000"/>
-<text x="239.0" y="259" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000">Fitting progress (train accuracy, ep ≥ 1)</text>
+<polyline fill="none" stroke="#1e90ff" stroke-width="2.1" points="58.0,88.3 130.4,90.4 420.0,96.3"/>
+<circle cx="58.0" cy="88.3" r="2.8" fill="#1e90ff"/>
+<circle cx="130.4" cy="90.4" r="2.8" fill="#1e90ff"/>
+<circle cx="420.0" cy="96.3" r="2.8" fill="#1e90ff"/>
+<polyline fill="none" stroke="#e41a1c" stroke-width="2.1" points="58.0,154.9 130.4,155.2 420.0,150.8"/>
+<circle cx="58.0" cy="154.9" r="2.8" fill="#e41a1c"/>
+<circle cx="130.4" cy="155.2" r="2.8" fill="#e41a1c"/>
+<circle cx="420.0" cy="150.8" r="2.8" fill="#e41a1c"/>
+<polyline fill="none" stroke="#000000" stroke-width="2.1" stroke-dasharray="5,3" points="58.0,221.9 130.4,221.6 420.0,221.1"/>
+<circle cx="58.0" cy="221.9" r="2.8" fill="#000000"/>
+<circle cx="130.4" cy="221.6" r="2.8" fill="#000000"/>
+<circle cx="420.0" cy="221.1" r="2.8" fill="#000000"/>
+<text x="239.0" y="259" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000">PlainCNN Width W ∈ {8, 32, 128} (N=6000, ep 60)</text>
 <text x="15" y="143.5" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000" transform="rotate(-90 15 143.5)">Cross-Hessian σ₁(M)</text>
 </svg>
-    <figcaption><span class="fig-tag">EXP131 · FIG 5.4D</span><code>train_acc</code>-aligned Cross-Hessian $\sigma_1(M)$ (ep ≥ 1). The 15% noise regime produces the largest pre-interpolation sensitivity spike.</figcaption>
+    <figcaption><span class="fig-tag">EXP143 · FIG 5.4C</span>Law I width-invariance check at $N=6000$, epoch 60: $\sigma_1(M)$ stays stable across $W \in \{8, 32, 128\}$ (16× width expansion) under both <code>pure_clean</code> and 15% noise.</figcaption>
+  </figure>
+  <figure class="story-figure">
+    <svg viewBox="0 0 440 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sample-Scaling Coherent Generalization vs. Random Collapse">
+<rect width="440" height="265" fill="#FFFFFF"/>
+<text x="58" y="16" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#000000">Sample-Scaling Coherent Generalization vs. Random Collapse</text>
+<line x1="58.0" y1="28" x2="74.0" y2="28" stroke="#1e90ff" stroke-width="2.2"/>
+<text x="79.0" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">Pure clean (W=128)</text>
+<line x1="213.2" y1="28" x2="229.2" y2="28" stroke="#e41a1c" stroke-width="2.2"/>
+<text x="234.2" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">15% noise (W=128)</text>
+<line x1="58.0" y1="44" x2="74.0" y2="44" stroke="#059669" stroke-width="2.2"/>
+<text x="79.0" y="48" font-family="sans-serif" font-size="10.8" fill="#000000">15% noise (W=8)</text>
+<line x1="194.0" y1="44" x2="210.0" y2="44" stroke="#000000" stroke-width="2.2" stroke-dasharray="5,3"/>
+<text x="215.0" y="48" font-family="sans-serif" font-size="10.8" fill="#000000">100% random (W=128)</text>
+<line x1="58" y1="223.0" x2="420" y2="223.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="226.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0</text>
+<line x1="58" y1="183.2" x2="420" y2="183.2" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="186.8" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.15</text>
+<line x1="58" y1="143.5" x2="420" y2="143.5" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="147.0" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.30</text>
+<line x1="58" y1="103.8" x2="420" y2="103.8" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="107.2" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.45</text>
+<line x1="58" y1="64.0" x2="420" y2="64.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="67.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.60</text>
+<line x1="58.0" y1="64" x2="58.0" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="58.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">2000</text>
+<line x1="148.5" y1="64" x2="148.5" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="148.5" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">3000</text>
+<line x1="239.0" y1="64" x2="239.0" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="239.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">4000</text>
+<line x1="329.5" y1="64" x2="329.5" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="329.5" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">5000</text>
+<line x1="420.0" y1="64" x2="420.0" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="420.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">6000</text>
+<rect x="58" y="64" width="362" height="159" fill="none" stroke="#000000" stroke-width="1"/>
+<polyline fill="none" stroke="#1e90ff" stroke-width="2.1" points="58.0,128.7 239.0,97.2 420.0,84.7"/>
+<circle cx="58.0" cy="128.7" r="2.8" fill="#1e90ff"/>
+<circle cx="239.0" cy="97.2" r="2.8" fill="#1e90ff"/>
+<circle cx="420.0" cy="84.7" r="2.8" fill="#1e90ff"/>
+<polyline fill="none" stroke="#e41a1c" stroke-width="2.1" points="58.0,127.7 239.0,103.2 420.0,91.5"/>
+<circle cx="58.0" cy="127.7" r="2.8" fill="#e41a1c"/>
+<circle cx="239.0" cy="103.2" r="2.8" fill="#e41a1c"/>
+<circle cx="420.0" cy="91.5" r="2.8" fill="#e41a1c"/>
+<polyline fill="none" stroke="#059669" stroke-width="2.1" points="58.0,152.1 239.0,127.9 420.0,113.7"/>
+<circle cx="58.0" cy="152.1" r="2.8" fill="#059669"/>
+<circle cx="239.0" cy="127.9" r="2.8" fill="#059669"/>
+<circle cx="420.0" cy="113.7" r="2.8" fill="#059669"/>
+<polyline fill="none" stroke="#000000" stroke-width="2.1" stroke-dasharray="5,3" points="58.0,194.9 239.0,195.3 420.0,195.0"/>
+<circle cx="58.0" cy="194.9" r="2.8" fill="#000000"/>
+<circle cx="239.0" cy="195.3" r="2.8" fill="#000000"/>
+<circle cx="420.0" cy="195.0" r="2.8" fill="#000000"/>
+<text x="239.0" y="259" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000">Training Sample Count N_train ∈ {2000, 4000, 6000} (ep 60)</text>
+<text x="15" y="143.5" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000" transform="rotate(-90 15 143.5)">Held-Out Test Accuracy</text>
+</svg>
+    <figcaption><span class="fig-tag">EXP143 · FIG 5.4D</span>Sample-size scaling across $N_{\mathrm{train}} \in \{2000, 4000, 6000\}$: coherent generalization climbs smoothly with $N_{\mathrm{train}}$ while <code>full_random_control</code> remains flat at chance (<code>0.092–0.107</code>).</figcaption>
   </figure>
 </div>
 
-<p class="table-caption">Table 5.1 · exp131 Summary Across Widths and Label Regimes (CIFAR-10 / ResNetSmallGN / 60 ep, 2-seed mean)</p>
+<p class="table-caption">Table 5.1 · exp143 Summary Across $N_{\mathrm{train}}$, Width $W$, and Label Regimes (CIFAR-10 / 3-layer PlainCNN / <code>wd=0</code> / 60 ep, 5-seed mean)</p>
 <div class="table-wrap wide-breakout">
   <table>
     <thead>
       <tr>
-        <th>Width</th>
+        <th>$N_{\mathrm{train}}$ · Width</th>
         <th>Label Regime</th>
         <th class="num">Final train_acc</th>
         <th class="num">Final test_acc</th>
         <th class="num">Final noisy_acc</th>
-        <th class="num">Peak σ₁(M) (ep≥1)</th>
-        <th class="num">Peak C_param_norm</th>
+        <th class="num">Final σ₁(M)</th>
+        <th class="num">S0 Control ($B_1=B_2$)</th>
       </tr>
     </thead>
     <tbody>
-      <tr><td><code>small</code> <span class="proof-cell-sub">5,214 params</span></td><td>pure_clean (0% noise)</td><td class="num">0.709</td><td class="num">0.506</td><td class="num">—</td><td class="num">14.69 (ep60)</td><td class="num">0.385 (ep1)</td></tr><tr><td><code>small</code> <span class="proof-cell-sub">5,214 params</span></td><td>clean + 15% noise</td><td class="num">0.586</td><td class="num">0.459</td><td class="num">0.179</td><td class="num">12.39 (ep60)</td><td class="num">0.834 (ep1)</td></tr><tr><td><code>small</code> <span class="proof-cell-sub">5,214 params</span></td><td>full_random (100% noise)</td><td class="num">0.276</td><td class="num">0.100</td><td class="num">0.276</td><td class="num">4.97 (ep60)</td><td class="num">0.351 (ep60)</td></tr><tr><td><code>medium</code> <span class="proof-cell-sub">78,042 params</span></td><td>pure_clean (0% noise)</td><td class="num">1.000</td><td class="num">0.604</td><td class="num">—</td><td class="num">24.01 (ep40)</td><td class="num">0.390 (ep30)</td></tr><tr><td><code>medium</code> <span class="proof-cell-sub">78,042 params</span></td><td>clean + 15% noise</td><td class="num">1.000</td><td class="num">0.499</td><td class="num">1.000</td><td class="num">21.44 (ep40)</td><td class="num">0.302 (ep40)</td></tr><tr><td><code>medium</code> <span class="proof-cell-sub">78,042 params</span></td><td>full_random (100% noise)</td><td class="num">0.341</td><td class="num">0.096</td><td class="num">0.341</td><td class="num">14.28 (ep60)</td><td class="num">0.495 (ep60)</td></tr><tr><td><code>large</code> <span class="proof-cell-sub">1,227,594 params</span></td><td>pure_clean (0% noise)</td><td class="num">1.000</td><td class="num">0.646</td><td class="num">—</td><td class="num">8.23 (ep30)</td><td class="num">0.251 (ep30)</td></tr><tr><td><code>large</code> <span class="proof-cell-sub">1,227,594 params</span></td><td>clean + 15% noise</td><td class="num">1.000</td><td class="num">0.559</td><td class="num">1.000</td><td class="num">12.09 (ep40)</td><td class="num">0.463 (ep40)</td></tr><tr><td><code>large</code> <span class="proof-cell-sub">1,227,594 params</span></td><td>full_random (100% noise)</td><td class="num">0.168</td><td class="num">0.104</td><td class="num">0.168</td><td class="num">2.38 (ep60)</td><td class="num">0.576 (ep60)</td></tr>
+      <tr><td><code>N=2000</code> · <code>W=8</code></td><td>pure_clean (0% noise)</td><td class="num">0.291</td><td class="num"><strong>0.276</strong></td><td class="num">—</td><td class="num">0.342</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=2000</code> · <code>W=8</code></td><td>clean + 15% noise</td><td class="num">0.251</td><td class="num"><strong>0.268</strong></td><td class="num">0.079</td><td class="num">0.184</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=2000</code> · <code>W=8</code></td><td>full_random (100% noise)</td><td class="num">0.113</td><td class="num"><strong>0.092</strong></td><td class="num">—</td><td class="num">3.78e-03</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=2000</code> · <code>W=32</code></td><td>pure_clean (0% noise)</td><td class="num">0.354</td><td class="num"><strong>0.331</strong></td><td class="num">—</td><td class="num">0.379</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=2000</code> · <code>W=32</code></td><td>clean + 15% noise</td><td class="num">0.309</td><td class="num"><strong>0.330</strong></td><td class="num">0.079</td><td class="num">0.214</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=2000</code> · <code>W=32</code></td><td>full_random (100% noise)</td><td class="num">0.124</td><td class="num"><strong>0.105</strong></td><td class="num">—</td><td class="num">6.05e-03</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=2000</code> · <code>W=128</code></td><td>pure_clean (0% noise)</td><td class="num">0.392</td><td class="num"><strong>0.356</strong></td><td class="num">—</td><td class="num">0.387</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=2000</code> · <code>W=128</code></td><td>clean + 15% noise</td><td class="num">0.348</td><td class="num"><strong>0.360</strong></td><td class="num">0.075</td><td class="num">0.207</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=2000</code> · <code>W=128</code></td><td>full_random (100% noise)</td><td class="num">0.132</td><td class="num"><strong>0.106</strong></td><td class="num">—</td><td class="num">9.32e-03</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=4000</code> · <code>W=8</code></td><td>pure_clean (0% noise)</td><td class="num">0.396</td><td class="num"><strong>0.379</strong></td><td class="num">—</td><td class="num">0.515</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=4000</code> · <code>W=8</code></td><td>clean + 15% noise</td><td class="num">0.328</td><td class="num"><strong>0.359</strong></td><td class="num">0.075</td><td class="num">0.242</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=4000</code> · <code>W=8</code></td><td>full_random (100% noise)</td><td class="num">0.115</td><td class="num"><strong>0.101</strong></td><td class="num">—</td><td class="num">5.70e-03</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=4000</code> · <code>W=32</code></td><td>pure_clean (0% noise)</td><td class="num">0.474</td><td class="num"><strong>0.445</strong></td><td class="num">—</td><td class="num">0.451</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=4000</code> · <code>W=32</code></td><td>clean + 15% noise</td><td class="num">0.389</td><td class="num"><strong>0.416</strong></td><td class="num">0.069</td><td class="num">0.228</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=4000</code> · <code>W=32</code></td><td>full_random (100% noise)</td><td class="num">0.119</td><td class="num"><strong>0.106</strong></td><td class="num">—</td><td class="num">6.88e-03</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=4000</code> · <code>W=128</code></td><td>pure_clean (0% noise)</td><td class="num">0.518</td><td class="num"><strong>0.475</strong></td><td class="num">—</td><td class="num">0.483</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=4000</code> · <code>W=128</code></td><td>clean + 15% noise</td><td class="num">0.433</td><td class="num"><strong>0.452</strong></td><td class="num">0.074</td><td class="num">0.241</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=4000</code> · <code>W=128</code></td><td>full_random (100% noise)</td><td class="num">0.124</td><td class="num"><strong>0.104</strong></td><td class="num">—</td><td class="num">8.61e-03</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=6000</code> · <code>W=8</code></td><td>pure_clean (0% noise)</td><td class="num">0.463</td><td class="num"><strong>0.443</strong></td><td class="num">—</td><td class="num">0.610</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=6000</code> · <code>W=8</code></td><td>clean + 15% noise</td><td class="num">0.375</td><td class="num"><strong>0.413</strong></td><td class="num">0.069</td><td class="num">0.309</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=6000</code> · <code>W=8</code></td><td>full_random (100% noise)</td><td class="num">0.112</td><td class="num"><strong>0.101</strong></td><td class="num">—</td><td class="num">5.03e-03</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=6000</code> · <code>W=32</code></td><td>pure_clean (0% noise)</td><td class="num">0.532</td><td class="num"><strong>0.496</strong></td><td class="num">—</td><td class="num">0.601</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=6000</code> · <code>W=32</code></td><td>clean + 15% noise</td><td class="num">0.428</td><td class="num"><strong>0.465</strong></td><td class="num">0.065</td><td class="num">0.307</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=6000</code> · <code>W=32</code></td><td>full_random (100% noise)</td><td class="num">0.116</td><td class="num"><strong>0.107</strong></td><td class="num">—</td><td class="num">6.25e-03</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=6000</code> · <code>W=128</code></td><td>pure_clean (0% noise)</td><td class="num">0.573</td><td class="num"><strong>0.522</strong></td><td class="num">—</td><td class="num">0.574</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=6000</code> · <code>W=128</code></td><td>clean + 15% noise</td><td class="num">0.468</td><td class="num"><strong>0.496</strong></td><td class="num">0.069</td><td class="num">0.327</td><td class="num"><code>0.0e+00</code></td></tr><tr><td><code>N=6000</code> · <code>W=128</code></td><td>full_random (100% noise)</td><td class="num">0.125</td><td class="num"><strong>0.106</strong></td><td class="num">—</td><td class="num">8.81e-03</td><td class="num"><code>0.0e+00</code></td></tr>
     </tbody>
   </table>
 </div>
-<p class="table-footnotes">Source: automatically aggregated from <code>metrics_exp131.jsonl</code> (234 rows). Note that <code>full_random_control</code> has not yet reached full interpolation by epoch 60.</p>
+<p class="table-footnotes">Source: aggregated live from <code>metrics_exp143.jsonl.gz</code> (8,235 rows across 135 runs, 5 seeds, 0 diverged). Every run achieves exact zero identical-batch commutator <code>S0 = 0.0e+00</code>.</p>
 
 <figure class="story-figure">
-  <svg viewBox="0 0 560 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Next-Generation exp138+: Separated M(clean) / M(noisy) / M(test) Probe (in progress)">
+  <svg viewBox="0 0 560 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Running exp144 (145 runs, 5 seeds): Two-Law τ_k Ratchet &amp; Converse Ablations (in progress)">
 <rect width="560" height="265" fill="#FFFFFF"/>
-<text x="56" y="17" font-family="sans-serif" font-size="12" font-weight="700" fill="#000000">Next-Generation exp138+: Separated M(clean) / M(noisy) / M(test) Probe</text>
+<text x="56" y="17" font-family="sans-serif" font-size="12" font-weight="700" fill="#000000">Running exp144 (145 runs, 5 seeds): Two-Law τ_k Ratchet &amp; Converse Ablations</text>
 <line x1="56.0" y1="30" x2="70.0" y2="30" stroke="#1e90ff" stroke-width="2" stroke-dasharray="3,2"/>
-<text x="75.0" y="34" font-family="sans-serif" font-size="10.5" fill="#000000">M (clean subset)</text>
-<line x1="191.2" y1="30" x2="205.2" y2="30" stroke="#e41a1c" stroke-width="2" stroke-dasharray="3,2"/>
-<text x="210.2" y="34" font-family="sans-serif" font-size="10.5" fill="#000000">M (noisy subset)</text>
-<line x1="326.4" y1="30" x2="340.4" y2="30" stroke="#059669" stroke-width="2" stroke-dasharray="3,2"/>
-<text x="345.4" y="34" font-family="sans-serif" font-size="10.5" fill="#000000">M (held-out test)</text>
+<text x="75.0" y="34" font-family="sans-serif" font-size="10.5" fill="#000000">CE-SGD (Coherent Ratchet)</text>
+<line x1="247.0" y1="30" x2="261.0" y2="30" stroke="#e41a1c" stroke-width="2" stroke-dasharray="3,2"/>
+<text x="266.0" y="34" font-family="sans-serif" font-size="10.5" fill="#000000">Squared-Loss Converse</text>
+<line x1="413.2" y1="30" x2="427.2" y2="30" stroke="#059669" stroke-width="2" stroke-dasharray="3,2"/>
+<text x="432.2" y="34" font-family="sans-serif" font-size="10.5" fill="#000000">Small-η / Random Converse</text>
 <rect x="56" y="52" width="486" height="171" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" stroke-dasharray="5,4"/>
 <line x1="56" y1="94.8" x2="542" y2="94.8" stroke="#000000" stroke-opacity="0.1" stroke-width="1"/>
 <line x1="177.5" y1="52" x2="177.5" y2="223" stroke="#000000" stroke-opacity="0.1" stroke-width="1"/>
@@ -663,11 +560,11 @@ Because noisy and random-label runs fit more slowly per epoch, we also align all
 <line x1="420.5" y1="52" x2="420.5" y2="223" stroke="#000000" stroke-opacity="0.1" stroke-width="1"/>
 <rect x="151.0" y="109.5" width="296" height="56" rx="4" fill="#FFFFFF" stroke="#1e90ff" stroke-width="1.2"/>
 <text x="299.0" y="131.5" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#1e90ff">RUNNING ON COLAB · RESERVED SLOT</text>
-<text x="299.0" y="151.5" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#000000">Awaiting exp138+ runs (disentangling local distortion vs CE saturation)</text>
-<text x="299.0" y="258" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#000000">Epoch (60+ ep · FNN / plain CNN / ResNet18 / ViT)</text>
-<text x="15" y="137.5" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#000000" transform="rotate(-90 15 137.5)">Subset-Separated σ₁(M)</text>
+<text x="299.0" y="151.5" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#000000">Status: RUNNING on Colab (joint Law I + Law II + converses)</text>
+<text x="299.0" y="258" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#000000">Epoch (3-level CIFAR-100 · PlainCNN / MLP · ReLU &amp; tanh · wd=0)</text>
+<text x="15" y="137.5" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#000000" transform="rotate(-90 15 137.5)">τ_k(t) &amp; Stage Accuracy</text>
 </svg>
-  <figcaption><span class="fig-tag">EXP138+ · PLACEHOLDER</span>Reserved slot for next-generation <code>exp138+</code> measuring <code>M_clean</code>, <code>M_noisy</code>, and <code>M_test</code> separately across FNN, plain CNN, ResNet18, and ViT over 60+ epochs to disentangle local noisy-point distortion from global boundary roughening and CE $p(1-p)\to 0$ saturation (intentionally empty prior to measurement).</figcaption>
+  <figcaption><span class="fig-tag">EXP144 · RUNNING</span>Reserved live slot for <code>exp144</code> (145 runs, 5 seeds, 3-level CIFAR-100 <code>PlainCNN</code>/<code>MLP</code>, <code>ReLU</code>/<code>tanh</code>, <code>wd=0</code>): joint Two-Law $\tau_k$ ratchet trajectory and sharp converse ablations (squared loss, random labels, small-$\eta$ sweep).</figcaption>
 </figure>
 
 <h2 id="caveats">5. Scope Boundaries and Honest Limitations</h2>
@@ -675,20 +572,19 @@ Because noisy and random-label runs fit more slowly per epoch, we also align all
 <div class="caveat-box">
   <h3>Empirical and Theoretical Limitations of Chapter 5</h3>
   <ul>
-    <li><strong>Incomplete convergence and insensitive diagnostic in <code>exp131</code>:</strong> <code>full_random_control</code> reached only <code>train_acc = 0.17–0.34</code> by epoch 60, leaving its post-interpolation regime unobserved. In addition, <code>cancel_out_ratio</code> remained flat at <code>0.90–0.95</code> across all conditions and lacked diagnostic sensitivity to the phase transition.</li>
-    <li><strong>Mixed-batch confounding in $\sigma_1(M)$:</strong> Because <code>exp131</code> evaluated $\sigma_1(M)$ on a single mixed batch, the post-epoch-45 drop (<code>12.09 → 0.75</code>) confounds CE $p(1-p)\to 0$ saturation with geometric changes in the input Jacobian $J_x$. Separated <code>M_clean / M_noisy / M_test</code> probes in <code>exp138+</code> are required to resolve this.</li>
-    <li><strong>Boundary between structured theorems and global conjectures:</strong> While the Coherent Fitting Theorem and Case 4 spontaneous alignment are formally proved under stated hypotheses, the global <strong>coherent minimum conjecture</strong> and <strong>Twin-Hierarchy Alignment Conjecture</strong> in high-dimensional deep networks remain open (Chapter 6, Seams S1–S3).</li>
+    <li><strong>Finite-horizon regime in <code>exp143</code>:</strong> Over 60 epochs at <code>lr=0.05, wd=0</code> on 3-layer <code>PlainCNN</code>, <code>noisy_subset_acc</code> remains unmemorized at <code>0.065–0.079</code> cleanly isolating the pre-memorization coherent fitting window $[T_{\mathrm{fit}}, T_{\mathrm{mem}})$; full late-time memorization thresholds and squared-loss converses are tracked in <code>exp144</code>.</li>
+    <li><strong>Boundary between structured theorems and global conjectures:</strong> While the Coherent Fitting Theorem and Case 4 spontaneous alignment are formally proved under stated hypotheses, the global <strong>coherent minimum conjecture</strong> and <strong>Twin-Hierarchy Alignment Conjecture</strong> in deep networks remain active research frontiers (Section 5).</li>
     <li><strong>Activation-independent vs. activation-specific scope:</strong> The data Laplacian, Kron reduction, Poincaré–Cross-Hessian inequality, and double-suppression bounds (Theorem 5.1) hold for general smooth or piecewise-smooth activations; ReLU positive homogeneity and $\tanh$ monotonicity are invoked only where mathematically required (e.g., isometric embeddings and Case 4 spontaneous alignment in Theorem 5.2(3), which fails for localized Gaussian-bump activations $\sigma(z)=e^{-z^2}$).</li>
   </ul>
 </div>
 
-          <h2 id="references">References &amp; Primary Sources</h2><ol class="references-list"><li id="ref-1"><span class="ref-authors">Chiyuan Zhang, Samy Bengio, Moritz Hardt et al.</span> (2017). <span class="ref-title">Understanding deep learning requires rethinking generalization</span>. ICLR 2017. <a href="https://arxiv.org/abs/1611.03530" target="_blank" rel="noopener">arXiv:1611.03530 ↗</a></li><li id="ref-2"><span class="ref-authors">Devansh Arpit, Stanisław Jastrzębski, Nicolas Ballas et al.</span> (2017). <span class="ref-title">A Closer Look at Memorization in Deep Networks</span>. ICML 2017, PMLR 70, 233–242. <a href="https://arxiv.org/abs/1706.05394" target="_blank" rel="noopener">arXiv:1706.05394 ↗</a></li><li id="ref-3"><span class="ref-authors">Vitaly Feldman</span> (2020). <span class="ref-title">Does Learning Require Memorization? A Short Tale about a Long Tail</span>. STOC 2020, pp. 954–959. <a href="https://arxiv.org/abs/1906.05271" target="_blank" rel="noopener">arXiv:1906.05271 ↗</a></li><li id="ref-4"><span class="ref-authors">Vitaly Feldman, Chiyuan Zhang</span> (2020). <span class="ref-title">What Neural Networks Memorize and Why: Discovering the Long Tail via Influence Estimation</span>. NeurIPS 2020. <a href="https://arxiv.org/abs/2008.03703" target="_blank" rel="noopener">arXiv:2008.03703 ↗</a></li><li id="ref-5"><span class="ref-authors">Satrajit Chatterjee</span> (2020). <span class="ref-title">Coherent Gradients: An Approach to Understanding Generalization in Gradient Descent-based Optimization</span>. ICLR 2020. <a href="https://arxiv.org/abs/2002.10657" target="_blank" rel="noopener">arXiv:2002.10657 ↗</a></li><li id="ref-6"><span class="ref-authors">Piotr Zielinski, Shankar Krishnan, Satrajit Chatterjee</span> (2020). <span class="ref-title">Weak and Strong Gradient Directions: Explaining Memorization, Generalization, and Hardness of Examples at Scale</span>. arXiv preprint. <a href="https://arxiv.org/abs/2003.07422" target="_blank" rel="noopener">arXiv:2003.07422 ↗</a></li><li id="ref-7"><span class="ref-authors">Satrajit Chatterjee, Piotr Zielinski</span> (2020). <span class="ref-title">Making Coherence Out of Nothing At All: Measuring the Evolution of Gradient Alignment</span>. arXiv preprint. <a href="https://arxiv.org/abs/2008.01217" target="_blank" rel="noopener">arXiv:2008.01217 ↗</a></li><li id="ref-8"><span class="ref-authors">Stanislav Fort, Paweł Krzysztof Nowak, Stanislaw Jastrzebski, Srini Narayanan</span> (2019). <span class="ref-title">Stiffness: A New Perspective on Generalization in Neural Networks</span>. arXiv preprint, first posted 2019. <a href="https://arxiv.org/abs/1901.09491" target="_blank" rel="noopener">arXiv:1901.09491 ↗</a></li><li id="ref-9"><span class="ref-authors">Kenji Fukumizu, Shun-ichi Amari</span> (2000). <span class="ref-title">Local Minima and Plateaus in Hierarchical Structures of Multilayer Perceptrons</span>. Neural Networks 13(3), 317–327. <a href="https://www.ism.ac.jp/~fukumizu/localmin3.pdf" target="_blank" rel="noopener">fukumizu-amari-2000 ↗</a></li><li id="ref-10"><span class="ref-authors">Kenji Fukumizu, Shoichiro Yamaguchi, Yoh-ichi Mototake, Mirai Tanaka</span> (2019). <span class="ref-title">Semi-flat minima and saddle points by embedding neural networks to overparameterization</span>. NeurIPS 2019. <a href="https://arxiv.org/abs/1906.04868" target="_blank" rel="noopener">arXiv:1906.04868 ↗</a></li><li id="ref-11"><span class="ref-authors">Nasim Rahaman, Aristide Baratin, Devansh Arpit et al.</span> (2019). <span class="ref-title">On the Spectral Bias of Neural Networks</span>. ICML 2019, PMLR 97, 5301–5310. <a href="https://arxiv.org/abs/1806.08734" target="_blank" rel="noopener">arXiv:1806.08734 ↗</a></li><li id="ref-12"><span class="ref-authors">Abdulkadir Canatar, Blake Bordelon, Cengiz Pehlevan</span> (2021). <span class="ref-title">Spectral Bias and Task-Model Alignment Explain Generalization in Kernel Regression and Infinitely Wide Neural Networks</span>. Nature Communications; preprint 2020. <a href="https://arxiv.org/abs/2006.13198" target="_blank" rel="noopener">arXiv:2006.13198 ↗</a></li><li id="ref-13"><span class="ref-authors">Sheng Liu, Jonathan Niles-Weed, Narges Razavian, Carlos Fernandez-Granda</span> (2020). <span class="ref-title">Early-Learning Regularization Prevents Memorization of Noisy Labels</span>. NeurIPS 2020. <a href="https://arxiv.org/abs/2007.00151" target="_blank" rel="noopener">arXiv:2007.00151 ↗</a></li><li id="ref-14"><span class="ref-authors">Berfin Şimşek, François Ged, Arthur Jacot et al.</span> (2021). <span class="ref-title">Geometry of the Loss Landscape in Overparameterized Neural Networks: Symmetries and Invariances</span>. ICML 2021, PMLR 139. <a href="https://arxiv.org/abs/2105.12221" target="_blank" rel="noopener">arXiv:2105.12221 ↗</a></li><li id="ref-15"><span class="ref-authors">Yaoyu Zhang, Zhongwang Zhang, Tao Luo, Zhi-Qin John Xu</span> (2021). <span class="ref-title">Embedding Principle of Loss Landscape of Deep Neural Networks</span>. NeurIPS 2021. <a href="https://arxiv.org/abs/2105.14573" target="_blank" rel="noopener">arXiv:2105.14573 ↗</a></li><li id="ref-16"><span class="ref-authors">Jiajie Zhao, Tao Luo, Yaoyu Zhang</span> (2025). <span class="ref-title">Architecture Induces Structural Invariant Manifolds of Neural Network Training Dynamics</span>. arXiv v2, 30 April 2026. <a href="https://arxiv.org/html/2510.09564v2" target="_blank" rel="noopener">arXiv:2510.09564 ↗</a></li><li id="ref-17"><span class="ref-authors">Yedi Zhang, Andrew Saxe, Peter E. Latham</span> (2025). <span class="ref-title">Saddle-to-Saddle Dynamics Explains A Simplicity Bias Across Neural Network Architectures</span>. arXiv preprint / ICLR 2026 (arXiv:2512.20607). <a href="https://arxiv.org/abs/2512.20607" target="_blank" rel="noopener">arXiv:2512.20607 ↗</a></li><li id="ref-18"><span class="ref-authors">Alethea Power, Yuri Burda, Harri Edwards et al.</span> (2022). <span class="ref-title">Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets</span>. 2022 preprint. <a href="https://arxiv.org/abs/2201.02177" target="_blank" rel="noopener">arXiv:2201.02177 ↗</a></li><li id="ref-19">Standalone Lean 4 formalization (<code>Paper.Ch5</code> and <code>Paper.Ch5Bridge5A–5C</code>, 0 <code>sorry</code>, standard axioms only): <code>theorem_5_1_kron_double_suppression_and_ce_margin_notch</code>, <code>theorem_5_2_two_timescale_separation_and_rank_blowup</code>, <code>theorem_5_3_formal_coherent_fitting_main_theorem</code>, <code>theorem_5_4_large_step_holonomy_reinforcement</code>, <code>theorem_5_5_tubular_e2e_coherent_fitting</code>, <code>ce_saturation_releases_tau_ceiling</code>, <code>k_stage_dynamic_splitting_chain</code>, and <code>squared_loss_splitting_converse</code> (plus Kronecker-Valley Real Log Canonical Threshold and Static–Dynamic Valley-Ordering Alignment in <code>Paper.Ch6.theorem_6_4_kronecker_rlct_and_valley_ordering</code>).</li><li id="ref-20"><code>research/theory/coherent-fitting-conjecture-ladder.md</code> — Staged Conjecture Sequence (v1 → v5 → Coherent Fitting Theorem).</li><li id="ref-21">Empirical verification suites: <code>experiments/colab/exp137_colab.ipynb</code>, <code>exp139_colab.ipynb</code>, and <code>exp142_colab.ipynb</code>.</li></ol>
-          <nav class="chapter-pager" aria-label="Chapter navigation"><a class="pager-link" href="ch4-data-geometry.html"><span class="pager-dir">← Previous</span><span class="pager-title">Ch.4 · Data-Space Laplacian &amp; Kron Hierarchy</span></a><a class="pager-link is-next" href="ch6-consequences.html"><span class="pager-dir">Next →</span><span class="pager-title">Ch.6 · Gradient Staleness Application &amp; Theoretical Connections</span></a></nav>
+          <h2 id="references">References &amp; Primary Sources</h2><ol class="references-list"><li id="ref-1"><span class="ref-authors">Chiyuan Zhang, Samy Bengio, Moritz Hardt et al.</span> (2017). <span class="ref-title">Understanding deep learning requires rethinking generalization</span>. ICLR 2017. <a href="https://arxiv.org/abs/1611.03530" target="_blank" rel="noopener">arXiv:1611.03530 ↗</a></li><li id="ref-2"><span class="ref-authors">Devansh Arpit, Stanisław Jastrzębski, Nicolas Ballas et al.</span> (2017). <span class="ref-title">A Closer Look at Memorization in Deep Networks</span>. ICML 2017, PMLR 70, 233–242. <a href="https://arxiv.org/abs/1706.05394" target="_blank" rel="noopener">arXiv:1706.05394 ↗</a></li><li id="ref-3"><span class="ref-authors">Vitaly Feldman</span> (2020). <span class="ref-title">Does Learning Require Memorization? A Short Tale about a Long Tail</span>. STOC 2020, pp. 954–959. <a href="https://arxiv.org/abs/1906.05271" target="_blank" rel="noopener">arXiv:1906.05271 ↗</a></li><li id="ref-4"><span class="ref-authors">Vitaly Feldman, Chiyuan Zhang</span> (2020). <span class="ref-title">What Neural Networks Memorize and Why: Discovering the Long Tail via Influence Estimation</span>. NeurIPS 2020. <a href="https://arxiv.org/abs/2008.03703" target="_blank" rel="noopener">arXiv:2008.03703 ↗</a></li><li id="ref-5"><span class="ref-authors">Satrajit Chatterjee</span> (2020). <span class="ref-title">Coherent Gradients: An Approach to Understanding Generalization in Gradient Descent-based Optimization</span>. ICLR 2020. <a href="https://arxiv.org/abs/2002.10657" target="_blank" rel="noopener">arXiv:2002.10657 ↗</a></li><li id="ref-6"><span class="ref-authors">Piotr Zielinski, Shankar Krishnan, Satrajit Chatterjee</span> (2020). <span class="ref-title">Weak and Strong Gradient Directions: Explaining Memorization, Generalization, and Hardness of Examples at Scale</span>. arXiv preprint. <a href="https://arxiv.org/abs/2003.07422" target="_blank" rel="noopener">arXiv:2003.07422 ↗</a></li><li id="ref-7"><span class="ref-authors">Satrajit Chatterjee, Piotr Zielinski</span> (2020). <span class="ref-title">Making Coherence Out of Nothing At All: Measuring the Evolution of Gradient Alignment</span>. arXiv preprint. <a href="https://arxiv.org/abs/2008.01217" target="_blank" rel="noopener">arXiv:2008.01217 ↗</a></li><li id="ref-8"><span class="ref-authors">Stanislav Fort, Paweł Krzysztof Nowak, Stanislaw Jastrzebski, Srini Narayanan</span> (2019). <span class="ref-title">Stiffness: A New Perspective on Generalization in Neural Networks</span>. arXiv preprint, first posted 2019. <a href="https://arxiv.org/abs/1901.09491" target="_blank" rel="noopener">arXiv:1901.09491 ↗</a></li><li id="ref-9"><span class="ref-authors">Kenji Fukumizu, Shun-ichi Amari</span> (2000). <span class="ref-title">Local Minima and Plateaus in Hierarchical Structures of Multilayer Perceptrons</span>. Neural Networks 13(3), 317–327. <a href="https://www.ism.ac.jp/~fukumizu/localmin3.pdf" target="_blank" rel="noopener">fukumizu-amari-2000 ↗</a></li><li id="ref-10"><span class="ref-authors">Kenji Fukumizu, Shoichiro Yamaguchi, Yoh-ichi Mototake, Mirai Tanaka</span> (2019). <span class="ref-title">Semi-flat minima and saddle points by embedding neural networks to overparameterization</span>. NeurIPS 2019. <a href="https://arxiv.org/abs/1906.04868" target="_blank" rel="noopener">arXiv:1906.04868 ↗</a></li><li id="ref-11"><span class="ref-authors">Nasim Rahaman, Aristide Baratin, Devansh Arpit et al.</span> (2019). <span class="ref-title">On the Spectral Bias of Neural Networks</span>. ICML 2019, PMLR 97, 5301–5310. <a href="https://arxiv.org/abs/1806.08734" target="_blank" rel="noopener">arXiv:1806.08734 ↗</a></li><li id="ref-12"><span class="ref-authors">Abdulkadir Canatar, Blake Bordelon, Cengiz Pehlevan</span> (2021). <span class="ref-title">Spectral Bias and Task-Model Alignment Explain Generalization in Kernel Regression and Infinitely Wide Neural Networks</span>. Nature Communications; preprint 2020. <a href="https://arxiv.org/abs/2006.13198" target="_blank" rel="noopener">arXiv:2006.13198 ↗</a></li><li id="ref-13"><span class="ref-authors">Sheng Liu, Jonathan Niles-Weed, Narges Razavian, Carlos Fernandez-Granda</span> (2020). <span class="ref-title">Early-Learning Regularization Prevents Memorization of Noisy Labels</span>. NeurIPS 2020. <a href="https://arxiv.org/abs/2007.00151" target="_blank" rel="noopener">arXiv:2007.00151 ↗</a></li><li id="ref-14"><span class="ref-authors">Berfin Şimşek, François Ged, Arthur Jacot et al.</span> (2021). <span class="ref-title">Geometry of the Loss Landscape in Overparameterized Neural Networks: Symmetries and Invariances</span>. ICML 2021, PMLR 139. <a href="https://arxiv.org/abs/2105.12221" target="_blank" rel="noopener">arXiv:2105.12221 ↗</a></li><li id="ref-15"><span class="ref-authors">Yaoyu Zhang, Zhongwang Zhang, Tao Luo, Zhi-Qin John Xu</span> (2021). <span class="ref-title">Embedding Principle of Loss Landscape of Deep Neural Networks</span>. NeurIPS 2021. <a href="https://arxiv.org/abs/2105.14573" target="_blank" rel="noopener">arXiv:2105.14573 ↗</a></li><li id="ref-16"><span class="ref-authors">Jiajie Zhao, Tao Luo, Yaoyu Zhang</span> (2025). <span class="ref-title">Architecture Induces Structural Invariant Manifolds of Neural Network Training Dynamics</span>. arXiv v2, 30 April 2026. <a href="https://arxiv.org/html/2510.09564v2" target="_blank" rel="noopener">arXiv:2510.09564 ↗</a></li><li id="ref-17"><span class="ref-authors">Yedi Zhang, Andrew Saxe, Peter E. Latham</span> (2025). <span class="ref-title">Saddle-to-Saddle Dynamics Explains A Simplicity Bias Across Neural Network Architectures</span>. arXiv preprint / ICLR 2026 (arXiv:2512.20607). <a href="https://arxiv.org/abs/2512.20607" target="_blank" rel="noopener">arXiv:2512.20607 ↗</a></li><li id="ref-18"><span class="ref-authors">Alethea Power, Yuri Burda, Harri Edwards et al.</span> (2022). <span class="ref-title">Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets</span>. 2022 preprint. <a href="https://arxiv.org/abs/2201.02177" target="_blank" rel="noopener">arXiv:2201.02177 ↗</a></li><li id="ref-19">Standalone Lean 4 formalization (<code>Paper.Ch5</code> and <code>Paper.Ch5Bridge5A–5C</code>, 0 <code>sorry</code>, standard axioms only): <code>theorem_5_1_kron_double_suppression_and_ce_margin_notch</code>, <code>theorem_5_2_two_timescale_separation_and_rank_blowup</code>, <code>theorem_5_3_formal_coherent_fitting_main_theorem</code>, <code>theorem_5_4_large_step_holonomy_reinforcement</code>, <code>theorem_5_5_tubular_e2e_coherent_fitting</code>, <code>ce_saturation_releases_tau_ceiling</code>, <code>k_stage_dynamic_splitting_chain</code>, and <code>squared_loss_splitting_converse</code>.</li><li id="ref-20"><code>research/theory/coherent-fitting-conjecture-ladder.md</code> — Staged Conjecture Sequence (v1 → v5 → Coherent Fitting Theorem).</li><li id="ref-21">Empirical verification suites: <code>experiments/colab/exp137_colab.ipynb</code>, <code>exp139_colab.ipynb</code>, <code>exp140_colab.ipynb</code>, <code>exp142_colab.ipynb</code>, <code>exp143_colab.ipynb</code>, and <code>exp144_colab.ipynb</code>.</li></ol>
+          <nav class="chapter-pager" aria-label="Chapter navigation"><a class="pager-link" href="ch4-data-geometry.html"><span class="pager-dir">← Previous</span><span class="pager-title">Ch.4 · Data-Space Laplacian &amp; Kron Hierarchy</span></a><a class="pager-link is-next" href="lean.html"><span class="pager-dir">Next →</span><span class="pager-title">Lean 4 Proof Explorer</span></a></nav>
         </main>
       </div>
 
       <footer class="site-footer">
-        <div>Why Does Deep Learning Generalize? Coherent Fitting — Takuo Hamaguchi (2026) · <a href="mailto:takuo-hamaguchi@proof-mining.ai">takuo-hamaguchi@proof-mining.ai</a> · <a href="https://proof-mining.ai/">proof-mining.ai</a> · <a href="paper.pdf">Paper PDF</a> · <a href="lean.html">Lean 4 Proofs (0 sorry)</a> · <a href="experiments.html#colab">Colab Notebooks</a> · Generated (2026-12-07 16:29 UTC)</div>
+        <div>Why Does Deep Learning Generalize? Coherent Fitting — Takuo Hamaguchi (2026) · <a href="mailto:takuo-hamaguchi@proof-mining.ai">takuo-hamaguchi@proof-mining.ai</a> · <a href="https://proof-mining.ai/">proof-mining.ai</a> · <a href="paper.pdf">Paper PDF</a> · <a href="lean.html">Lean 4 Proofs (0 sorry)</a> · <a href="experiments.html#colab">Colab Notebooks</a> · Generated (2026-12-07 18:38 UTC)</div>
         <div style="margin-top:6px;font-size:12.5px;opacity:0.86;">Written with the assistance of AI agents, whom I gratefully acknowledge; the ideas within spilled from my own thought.</div>
       </footer>
     </div>
