@@ -1,4 +1,4 @@
-# Cancellation Tension, Discrete Holonomy, and Coherent Fitting under Finite-Step SGD
+# Why Does Deep Learning Generalize? Coherent Fitting
 
 [![Lean 4 Proofs Verified (0 sorry)](https://github.com/grad13/coherent-fitting/actions/workflows/lean_ci.yml/badge.svg)](https://github.com/grad13/coherent-fitting/actions/workflows/lean_ci.yml) [![Companion Site & Colab Suite Verified](https://github.com/grad13/coherent-fitting/actions/workflows/companion_ci.yml/badge.svg)](https://github.com/grad13/coherent-fitting/actions/workflows/companion_ci.yml)
 
@@ -75,8 +75,8 @@ Written with the assistance of AI agents, whom I gratefully acknowledge; the ide
 ## Citation
 
 ```bibtex
-@article{hamaguchi2026cancellation,
-  title  = {Cancellation Tension, Discrete Holonomy, and Coherent Fitting under Finite-Step SGD},
+@article{hamaguchi2026coherent,
+  title  = {Why Does Deep Learning Generalize? Coherent Fitting},
   author = {Hamaguchi, Takuo},
   year   = {2026},
   note   = {Manuscript (39 pp.), standalone Lean 4 / Mathlib v4.35.0 formalization (0 sorry), and Colab reproduction suite}

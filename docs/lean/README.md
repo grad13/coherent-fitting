@@ -2,7 +2,7 @@
 
 Machine-checked Lean 4 formalization for:
 
-> **Cancellation Tension, Discrete Holonomy, and Coherent Fitting under Finite-Step SGD**
+> **Why Does Deep Learning Generalize? Coherent Fitting**
 > Takuo Hamaguchi (2026)
 
 - **Toolchain**: `leanprover/lean4:v4.35.0`
