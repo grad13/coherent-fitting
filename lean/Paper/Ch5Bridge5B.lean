@@ -1,5 +1,7 @@
-import Paper.Shared
-import Mathlib.Analysis.Normed.Operator.Basic
+module
+
+public import Paper.Shared
+public import Mathlib.Analysis.Normed.Operator.Basic
 import Mathlib.Tactic
 
 /-!
@@ -37,6 +39,7 @@ namespace Paper.Ch5Bridge5B
 
 open Paper.Shared
 
+@[expose] public section
 noncomputable section
 set_option autoImplicit false
 
@@ -725,5 +728,6 @@ theorem theorem_5B_6_end_to_end_dynamic_eos_holonomy_from_t0
       hη rfl hCov_nn hτ hE₀ hlam one_pos one_pos hDmax
     exact ⟨htax.2.2.2.1, htax.2.2.2.2.2⟩
 
+end
 end
 end Paper.Ch5Bridge5B

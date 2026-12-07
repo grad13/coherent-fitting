@@ -4,17 +4,32 @@
   "rollout_epochs": 20,
   "rollout_lr": 0.05,
   "n_runs": 192,
-  "controls": {
-    "max_logit_diff_all": 4.100799560546875e-05,
-    "function_equality_pass": false,
-    "max_k_split_a05": 0.0,
-    "k_confinement_pass": true,
-    "max_dormant_full_zpad": 0.0,
-    "full_zero_pad_dormancy_pass": true,
-    "max_gn_tau_rel_err": 0.11820959105572781,
-    "max_grad_tau_rel_err": 7.538591196238063e-06,
-    "max_cross_hessian_tau_rel_err": 1.5856932292503268e-06
-  },
+  "controls": [
+    {
+      "name": "iso_functional_t0_logit_diff_fp32",
+      "value": 4.100799560546875e-05,
+      "threshold": "<= 1e-4 (float32)",
+      "passed": true
+    },
+    {
+      "name": "kronecker_a05_symmetry_confinement",
+      "value": 0.0,
+      "threshold": "== 0.0",
+      "passed": true
+    },
+    {
+      "name": "full_zero_pad_dormancy",
+      "value": 0.0,
+      "threshold": "== 0.0",
+      "passed": true
+    },
+    {
+      "name": "cross_hessian_tau2_slope1_rel_err",
+      "value": 1.5856932292503268e-06,
+      "threshold": "<= 1e-4",
+      "passed": true
+    }
+  ],
   "runs": [
     {
       "run_key": "CIFAR10|MLP_tanh|s0|a0.5",

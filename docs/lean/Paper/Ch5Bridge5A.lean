@@ -1,6 +1,8 @@
-import Paper.Shared
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Paper.Shared
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic
 
 /-!
@@ -38,6 +40,7 @@ namespace Paper.Ch5Bridge5A
 open Paper.Shared
 open scoped BigOperators
 
+@[expose] public section
 noncomputable section
 set_option autoImplicit false
 
@@ -1319,20 +1322,5 @@ theorem theorem_3_2_noncircular_closure {L : ℕ} (hL : 1 ≤ L) (ℓ : Fin (L +
     exact ⟨hγ_le, lt_of_le_of_lt hγ_le hγ_star⟩
 
 end
+end
 end Paper.Ch5Bridge5A
-
-#print axioms Paper.Ch5Bridge5A.softmax_hessian_quad_le_half
-#print axioms Paper.Ch5Bridge5A.one_sub_mul_le_one_add_pow_inv
-#print axioms Paper.Ch5Bridge5A.depth_independent_amplification_le_exp
-#print axioms Paper.Ch5Bridge5A.discrete_bihari_lasalle_L1
-#print axioms Paper.Ch5Bridge5A.discrete_bihari_lasalle_bound
-#print axioms Paper.Ch5Bridge5A.theorem_1_2_discrete_bihari_lasalle
-#print axioms Paper.Ch5Bridge5A.anisotropic_multilayer_spectral_bootstrap
-#print axioms Paper.Ch5Bridge5A.theorem_1_3_anisotropic_bootstrap_canonical
-#print axioms Paper.Ch5Bridge5A.forward_telescoping_perturbation
-#print axioms Paper.Ch5Bridge5A.backward_telescoping_perturbation
-#print axioms Paper.Ch5Bridge5A.coherent_signal_persistence_half_floor
-#print axioms Paper.Ch5Bridge5A.theorem_2_3_coherent_signal_persistence
-#print axioms Paper.Ch5Bridge5A.lemma_3_1_horizon_feasibility
-#print axioms Paper.Ch5Bridge5A.bridge5a_bootstrap_window_closure
-#print axioms Paper.Ch5Bridge5A.theorem_3_2_noncircular_closure

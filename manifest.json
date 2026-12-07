@@ -1,0 +1,391 @@
+{
+  "standard_version": "1.0",
+  "series_id": "00-coherent",
+  "title": "Why Does Deep Learning Generalize? Coherent Fitting",
+  "short_title": "Coherent Fitting",
+  "author": "Takuo Hamaguchi",
+  "email": "takuo-hamaguchi@proof-mining.ai",
+  "affiliation": "Independent Researcher",
+  "year": 2026,
+  "github_repo": "grad13/coherent-fitting",
+  "requirements": {
+    "1_latex_paper": "paper/main.tex",
+    "2_companion_site": "docs/index.html",
+    "3_lean_entrypoint": "lean/Paper.lean",
+    "4_experiments_root": "experiments"
+  },
+  "chapters": [
+    {
+      "id": "ch1",
+      "title": "Section 2.1. Architecture: Kronecker Structure and Cancellation Tension",
+      "latex": "paper/chapters/ch1.tex",
+      "site_html": "ch1-multistage.html",
+      "lean_module": "lean/Paper/Ch1.lean",
+      "statements": [
+        {
+          "id": "Theorem 1.1",
+          "title": "Exact Multistage and Mixed-Stage Compatible SGD Transport",
+          "lean_theorems": [
+            "Paper.Ch1.theorem_1_1_multistage_async_transport"
+          ],
+          "experiments": [
+            "exp139"
+          ]
+        },
+        {
+          "id": "Theorem 1.2",
+          "title": "K-Stage Parseval Conservation, Unbalanced Exit Obstruction, and Permutation Equivariance",
+          "lean_theorems": [
+            "Paper.Ch1.theorem_1_2_parseval_and_unbalanced_exit"
+          ],
+          "experiments": [
+            "exp139"
+          ]
+        },
+        {
+          "id": "Theorem 1.3",
+          "title": "Arbitrary-Depth Spectral Truncation and Function-Space Converse",
+          "lean_theorems": [
+            "Paper.Ch1.theorem_1_3_spectral_truncation_and_converse"
+          ],
+          "experiments": [
+            "exp139",
+            "exp143"
+          ]
+        },
+        {
+          "id": "Theorem 1.4",
+          "title": "Arbitrary-Depth Rational Effective-Rate Law and Dense Q_{>0} Scale Group",
+          "lean_theorems": [
+            "Paper.Ch1.theorem_1_4_rational_effective_rate_law"
+          ],
+          "experiments": [
+            "exp139"
+          ]
+        },
+        {
+          "id": "Theorem 1.5",
+          "title": "EoS Compactification of Dinh et al. (2017) & Universal Generic Lower Bounds",
+          "lean_theorems": [
+            "Paper.Ch1.theorem_1_5_eos_compactification_and_generic_bounds"
+          ],
+          "experiments": [
+            "exp139",
+            "exp140"
+          ]
+        },
+        {
+          "id": "Theorem 1.6",
+          "title": "Variational and Dynamical Derivation of K-Expansion from CC + Cancellation Tension",
+          "lean_theorems": [
+            "Paper.Ch1.theorem_1_6_deriving_k_from_cancellation_tension"
+          ],
+          "experiments": [
+            "exp139",
+            "exp140"
+          ]
+        }
+      ],
+      "experiments": [
+        "exp139",
+        "exp140"
+      ]
+    },
+    {
+      "id": "ch2",
+      "title": "Section 2.2. Bridge: Cross-Hessian Coupling",
+      "latex": "paper/chapters/ch2.tex",
+      "site_html": "ch2-cross-hessian-eos.html",
+      "lean_module": "lean/Paper/Ch2.lean",
+      "statements": [
+        {
+          "id": "Theorem 2.1",
+          "title": "Generalized Schur Complement on Singular Valleys",
+          "lean_theorems": [
+            "Paper.Ch2.theorem_2_1_generalized_schur_complement_singular_valley"
+          ],
+          "experiments": [
+            "exp137",
+            "exp149"
+          ]
+        },
+        {
+          "id": "Theorem 2.2",
+          "title": "Poincare-Cross-Hessian Inequality and Double Suppression",
+          "lean_theorems": [
+            "Paper.Ch2.theorem_2_2_poincare_cross_hessian_double_suppression"
+          ],
+          "experiments": [
+            "exp136",
+            "exp137",
+            "exp149"
+          ]
+        },
+        {
+          "id": "Proposition 2.3",
+          "title": "Gauss-Newton Upper Bound and Implied J_x Growth",
+          "lean_theorems": [
+            "Paper.Ch2.proposition_2_3_gauss_newton_upper_bound_and_Jx_growth"
+          ],
+          "experiments": [
+            "exp137",
+            "exp149"
+          ]
+        }
+      ],
+      "experiments": [
+        "exp136",
+        "exp137",
+        "exp149"
+      ]
+    },
+    {
+      "id": "ch3",
+      "title": "Section 2.2. Bridge: Discrete Holonomy of Finite-Step SGD",
+      "latex": "paper/chapters/ch3.tex",
+      "site_html": "ch3-discrete-holonomy.html",
+      "lean_module": "lean/Paper/Ch3.lean",
+      "statements": [
+        {
+          "id": "Theorem 3.1",
+          "title": "Exact Finite-Step SGD Commutator Identity and Multistage Projection Hierarchy",
+          "lean_theorems": [
+            "Paper.Ch3.theorem_3_1_exact_sgd_commutator_and_projection_hierarchy"
+          ],
+          "experiments": [
+            "exp136",
+            "exp147",
+            "exp149"
+          ]
+        },
+        {
+          "id": "Theorem 3.2",
+          "title": "Finite-Step SGD Helmholtz-Hodge Decomposition and Epoch Magnus Drift",
+          "lean_theorems": [
+            "Paper.Ch3.theorem_3_2_helmholtz_hodge_and_magnus_drift"
+          ],
+          "experiments": [
+            "exp136",
+            "exp149"
+          ]
+        },
+        {
+          "id": "Theorem 3.3",
+          "title": "Three-Way SGD Commutativity Dichotomy and Two-Stage Commutator Staircase",
+          "lean_theorems": [
+            "Paper.Ch3.theorem_3_3_commutativity_dichotomy_and_staircase"
+          ],
+          "experiments": [
+            "exp136",
+            "exp147",
+            "exp149"
+          ]
+        },
+        {
+          "id": "Theorem 3.4",
+          "title": "Weight-Decayed Commutator Identity and Grokking Separation",
+          "lean_theorems": [
+            "Paper.Ch3.theorem_3_4_weight_decay_commutator_and_grokking_separation"
+          ],
+          "experiments": [
+            "exp136"
+          ]
+        }
+      ],
+      "experiments": [
+        "exp136",
+        "exp147",
+        "exp149"
+      ]
+    },
+    {
+      "id": "ch4",
+      "title": "Section 2.3. Data: Weighted Laplacian and Multiscale Hierarchy",
+      "latex": "paper/chapters/ch4.tex",
+      "site_html": "ch4-data-geometry.html",
+      "lean_module": "lean/Paper/Ch4.lean",
+      "statements": [
+        {
+          "id": "Theorem 4.1",
+          "title": "Poincare-Cross-Hessian Inequality",
+          "lean_theorems": [
+            "Paper.Ch4.theorem_4_1_poincare_cross_hessian"
+          ],
+          "experiments": [
+            "exp142"
+          ]
+        },
+        {
+          "id": "Theorem 4.2",
+          "title": "Harmonic-Lift Pythagorean Split and Multiscale Gradient Suppression",
+          "lean_theorems": [
+            "Paper.Ch4.theorem_4_2_kron_pythagorean_and_double_suppression"
+          ],
+          "experiments": [
+            "exp142"
+          ]
+        }
+      ],
+      "experiments": [
+        "exp142"
+      ]
+    },
+    {
+      "id": "ch5",
+      "title": "Section 2.4. Coherent Fitting Process (The Cancellation-Tension Ratchet)",
+      "latex": "paper/chapters/ch5.tex",
+      "site_html": "ch5-coherent-fitting.html",
+      "lean_module": "lean/Paper/Ch5.lean",
+      "statements": [
+        {
+          "id": "Theorem 5.1",
+          "title": "Kron Harmonic Lifting, Double Suppression, and CE Margin-Notch Wavefront",
+          "lean_theorems": [
+            "Paper.Ch5.theorem_5_1_kron_double_suppression_and_ce_margin_notch"
+          ],
+          "experiments": [
+            "exp143",
+            "exp144"
+          ]
+        },
+        {
+          "id": "Theorem 5.2",
+          "title": "Two-Timescale Separation, Cross-Hessian Rank Blowup, and Spontaneous Alignment",
+          "lean_theorems": [
+            "Paper.Ch5.theorem_5_2_two_timescale_separation_and_rank_blowup"
+          ],
+          "experiments": [
+            "exp137",
+            "exp143",
+            "exp144",
+            "exp148"
+          ]
+        },
+        {
+          "id": "Main Theorem 5.3",
+          "title": "The Formal Coherent Fitting Theorem (Sufficiency and Five Sharp Converses)",
+          "lean_theorems": [
+            "Paper.Ch5.theorem_5_3_formal_coherent_fitting_main_theorem"
+          ],
+          "experiments": [
+            "exp143",
+            "exp144",
+            "exp148"
+          ]
+        },
+        {
+          "id": "Theorem 5.4",
+          "title": "Large-Step-Size Reinforcement: Continuous Limit vs. EoS vs. EoS + Discrete Holonomy",
+          "lean_theorems": [
+            "Paper.Ch5.theorem_5_4_large_step_holonomy_reinforcement"
+          ],
+          "experiments": [
+            "exp139",
+            "exp140",
+            "exp144"
+          ]
+        }
+      ],
+      "experiments": [
+        "exp137",
+        "exp139",
+        "exp140",
+        "exp143",
+        "exp144",
+        "exp148"
+      ]
+    }
+  ],
+  "experiments": {
+    "exp139": {
+      "title": "Same-Function CC-Fiber Cancellation Tension tau_2(a) Scaling & EoS Contraction",
+      "paper_section": "Section 2.1",
+      "setting_yaml": "experiments/settings/01-exp139-cc-fiber-tau-eos.yaml",
+      "script": "experiments/scripts/exp139_cancellation_tension_eos_phase_transition.py",
+      "colab_notebook": "experiments/colab/exp139_colab.ipynb",
+      "result_json": "experiments/results/exp139/result.json",
+      "research_source_dir": ""
+    },
+    "exp140": {
+      "title": "Emergent Cancellation Tension Pinching from Standard Gaussian Initialization",
+      "paper_section": "Sections 2.1 & 2.4",
+      "setting_yaml": "experiments/settings/02-exp140-emergent-tau-natural-sgd.yaml",
+      "script": "experiments/scripts/exp140_emergent_cancellation_tension_natural_sgd.py",
+      "colab_notebook": "experiments/colab/exp140_colab.ipynb",
+      "result_json": "experiments/results/exp140/result.json",
+      "research_source_dir": ""
+    },
+    "exp137": {
+      "title": "Zero-WD Parameter-Hessian H_theta vs. Cross-Hessian M Lock-On & 2D-FFT Null",
+      "paper_section": "Sections 2.2 & 2.4",
+      "setting_yaml": "experiments/settings/03-exp137-hessian-cross-hessian-lockon.yaml",
+      "script": "experiments/scripts/run_exp137.py",
+      "colab_notebook": "experiments/colab/exp137_colab.ipynb",
+      "result_json": "experiments/results/exp137/result.json",
+      "research_source_dir": ""
+    },
+    "exp136": {
+      "title": "Zero-WD Non-ResNet Joint (H_theta, M) EoS Horizontal Glide & 5-Rung Holonomy",
+      "paper_section": "Section 2.2",
+      "setting_yaml": "experiments/settings/04-exp136-cross-arch-data-opt-holonomy.yaml",
+      "script": "experiments/scripts/run_exp136.py",
+      "colab_notebook": "experiments/colab/exp136_colab.ipynb",
+      "result_json": "experiments/results/exp136/result.json",
+      "research_source_dir": ""
+    },
+    "exp142": {
+      "title": "Fixed-Laplacian L_U Multiscale Dirichlet Energy & Label Coarsening",
+      "paper_section": "Section 2.3",
+      "setting_yaml": "experiments/settings/05-exp142-fixed-laplacian-label-coarsening.yaml",
+      "script": "experiments/scripts/exp142_ux_laplacian_hierarchy_label_coarsening.py",
+      "colab_notebook": "experiments/colab/exp142_colab.ipynb",
+      "result_json": "experiments/results/exp142/result.json",
+      "research_source_dir": ""
+    },
+    "exp143": {
+      "title": "5-Seed Capacity x N_train x Noise Two-Timescale Coherent Window",
+      "paper_section": "Section 2.4",
+      "setting_yaml": "experiments/settings/06-exp143-clean-capacity-coherent-to-memorisation.yaml",
+      "script": "experiments/scripts/exp143_clean_capacity_coherent_to_memorisation_5seed.py",
+      "colab_notebook": "experiments/colab/exp143_colab.ipynb",
+      "result_json": "experiments/results/exp143/result.json",
+      "research_source_dir": ""
+    },
+    "exp144": {
+      "title": "5-Seed 3-Level CIFAR-100 Wavefront + Squared-Loss & Step-Size Converses",
+      "paper_section": "Section 2.4",
+      "setting_yaml": "experiments/settings/07-exp144-two-law-tau-holonomy-e2e.yaml",
+      "script": "experiments/scripts/exp144_two_law_tau_holonomy_e2e.py",
+      "colab_notebook": "experiments/colab/exp144_colab.ipynb",
+      "result_json": "experiments/results/exp144/result.json",
+      "research_source_dir": ""
+    },
+    "exp147": {
+      "title": "5-Seed Zero-WD Single-Example (|B|=1) vs. Mini-Batch (|B|=64) Commutator Law",
+      "paper_section": "Section 2.2",
+      "setting_yaml": "experiments/settings/08-exp147-wd0-single-vs-minibatch-commutator.yaml",
+      "script": "experiments/scripts/exp147_wd0_pure_cnn_fnn_single_vs_minibatch_commutator.py",
+      "colab_notebook": "experiments/colab/exp147_colab.ipynb",
+      "result_json": "experiments/results/exp147/result.json",
+      "research_source_dir": ""
+    },
+    "exp148": {
+      "title": "5-Seed ReLU & tanh Sample-Size Overfit Trend (N={500..4000}) & M_stable_rank Crossover",
+      "paper_section": "Section 2.4",
+      "setting_yaml": "experiments/settings/09-exp148-sample-size-overfit-trend-5seed.yaml",
+      "script": "experiments/scripts/exp148_sample_size_overfit_trend_5seed.py",
+      "colab_notebook": "experiments/colab/exp148_colab.ipynb",
+      "result_json": "experiments/results/exp148/result.json",
+      "research_source_dir": ""
+    },
+    "exp149": {
+      "title": "5-Seed Full-Dataset ReLU & tanh Large-Model Bridge (EoS Glide, Lock-On & Holonomy)",
+      "paper_section": "Section 2.2",
+      "setting_yaml": "experiments/settings/10-exp149-5seed-fulldata-large-bridge-eos-holonomy.yaml",
+      "script": "experiments/scripts/exp149_5seed_fulldata_large_bridge_eos_holonomy.py",
+      "colab_notebook": "experiments/colab/exp149_colab.ipynb",
+      "result_json": "experiments/results/exp149/result.json",
+      "research_source_dir": ""
+    }
+  }
+}

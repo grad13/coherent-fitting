@@ -1,8 +1,10 @@
-import Paper.Shared
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import Paper.Shared
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic
 
 /-!
@@ -43,6 +45,7 @@ namespace Paper.Ch1
 open Matrix Paper.Shared
 open scoped BigOperators
 
+@[expose] public section
 noncomputable section
 set_option autoImplicit false
 
@@ -1978,5 +1981,6 @@ theorem theorem_1_6_deriving_k_from_cancellation_tension
     · simp_rw [frobSq_smul, ← Finset.sum_mul]; rfl
     · simp_rw [sqNorm_smul, ← Finset.sum_mul]; rfl
 
+end
 end
 end Paper.Ch1

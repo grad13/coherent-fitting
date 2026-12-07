@@ -12,7 +12,7 @@
     {
       "name": "same_batch_commutator",
       "value": "0.0000e0",
-      "expected": "<= 1e-06",
+      "threshold": "<= 1e-06",
       "passed": true
     }
   ],

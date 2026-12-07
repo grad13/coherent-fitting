@@ -1,9 +1,11 @@
-import Paper.Shared
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import Paper.Shared
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic
 
 /-!
@@ -34,6 +36,7 @@ open Matrix
 open Paper.Shared hiding sgdStep staleErr sgdComm
 open scoped BigOperators InnerProductSpace Topology
 
+@[expose] public section
 noncomputable section
 set_option autoImplicit false
 
@@ -256,11 +259,11 @@ def clmToMatrix {p : ℕ} (T : EuclideanSpace ℝ (Fin p) →L[ℝ] EuclideanSpa
     Matrix (Fin p) (Fin p) ℝ :=
   Matrix.of fun i j => T (stdBasis p j) i
 
-private def IsSymmCLM {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+def IsSymmCLM {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (T : E →L[ℝ] E) : Prop :=
   ∀ u v : E, inner ℝ (T u) v = inner ℝ u (T v)
 
-private def innerBilCLM (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
+def innerBilCLM (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     E →L[ℝ] (E →L[ℝ] ℝ) where
   toFun z := innerSL ℝ z
   map_add' _ _ := by ext w; simp
@@ -541,7 +544,7 @@ private lemma sum_pairs_diff_fin (N : ℕ) :
     push_cast
     ring
 
-private def matToLin2 (M : Matrix (Fin 2) (Fin 2) ℝ) :
+def matToLin2 (M : Matrix (Fin 2) (Fin 2) ℝ) :
     EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2) where
   toFun v := (WithLp.linearEquiv 2 ℝ (Fin 2 → ℝ)).symm (M *ᵥ v.ofLp)
   map_add' u v := by ext i; simp [Matrix.mulVec_add]
@@ -1816,5 +1819,6 @@ theorem theorem_3_4_weight_decay_commutator_and_grokking_separation
     ⟨fun η' lam' => regime1_decay_comm relu reluRightSlope a x₀ x₁ η' lam',
       hrelu2.1, fun η' lam' hl hη' => (hrelu2.2 η' lam' hl hη').2⟩⟩
 
+end
 end
 end Paper.Ch3

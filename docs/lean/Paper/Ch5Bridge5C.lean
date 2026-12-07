@@ -1,8 +1,10 @@
-import Paper.Shared
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Paper.Shared
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic
 
 /-!
@@ -29,6 +31,7 @@ namespace Paper.Ch5Bridge5C
 open Paper.Shared
 open scoped BigOperators
 
+@[expose] public section
 noncomputable section
 set_option autoImplicit false
 
@@ -831,5 +834,6 @@ theorem ce_saturation_releases_tau_ceiling
     ⟨hexp3_gt, htau_hol_mul, htau_hol_lt⟩,
     ⟨htau_max_mul, by linarith⟩⟩
 
+end
 end
 end Paper.Ch5Bridge5C

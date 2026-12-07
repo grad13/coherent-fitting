@@ -63182,5 +63182,13 @@
   "elapsed_min": 38.09,
   "collected_at": "2026-12-06T19:15:54+00:00",
   "summary": "Collected 864 metrics & 8748 curve rows | 38.1 min on ultra03_auto",
-  "status": "done"
+  "status": "done",
+  "controls": [
+    {
+      "name": "identical_batch_commutator_S0",
+      "value": 0.0,
+      "threshold": "<= 1e-10",
+      "passed": true
+    }
+  ]
 }

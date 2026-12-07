@@ -12,11 +12,9 @@ Machine-checked Lean 4 formalization for:
 
 ## Quick Build Instructions
 
-With [`elan` / Lean 4](https://leanprover-community.github.io/get_started.html) installed:
-
 ```bash
 lake exe cache get
-lake --fail-fast build Paper
+LEAN_NUM_THREADS=1 lake --fail-fast build Paper
 ```
 
 ## Module Inventory

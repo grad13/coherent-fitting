@@ -1,10 +1,12 @@
-import Paper.Shared
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.LinearAlgebra.Dimension.Finrank
+module
+
+public import Paper.Shared
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.Tactic
 
 /-!
@@ -42,6 +44,7 @@ namespace Paper.Ch5
 open Matrix Paper.Shared
 open scoped BigOperators
 
+@[expose] public section
 noncomputable section
 set_option autoImplicit false
 
@@ -1172,7 +1175,7 @@ theorem theorem_5_3_formal_coherent_fitting_main_theorem
 
 /-! ### Section 5.3.2: Large-Step-Size Reinforcement (None vs. EoS vs. EoS + Discrete Holonomy) -/
 
-private def ccTension {k : ℕ} (a : Fin k → ℝ) : ℝ :=
+def ccTension {k : ℕ} (a : Fin k → ℝ) : ℝ :=
   ∑ j : Fin k, (a j) ^ 2
 
 private lemma ccTension_pythagorean {k : ℕ} (hk : 0 < k) (a : Fin k → ℝ)
@@ -2131,6 +2134,7 @@ theorem theorem_5_5_tubular_e2e_coherent_fitting
     h4,
     h5⟩
 
+end
 end
 
 end Paper.Ch5

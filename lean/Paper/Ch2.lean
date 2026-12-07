@@ -1,5 +1,7 @@
-import Paper.Shared
-import Mathlib.Data.Matrix.Block
+module
+
+public import Paper.Shared
+public import Mathlib.Data.Matrix.Block
 import Mathlib.Tactic
 
 /-!
@@ -27,6 +29,7 @@ namespace Paper.Ch2
 open Matrix Paper.Shared
 open scoped BigOperators
 
+@[expose] public section
 noncomputable section
 set_option autoImplicit false
 
@@ -500,6 +503,7 @@ theorem proposition_2_3_gauss_newton_upper_bound_and_Jx_growth
     mul_le_mul_of_nonneg_left hAx_le hsqrt_pos.le
   linarith
 
+end
 end
 
 end Paper.Ch2

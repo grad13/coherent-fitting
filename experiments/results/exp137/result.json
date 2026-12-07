@@ -8,7 +8,14 @@
   "elapsed_min": 0.0,
   "completed_at": "2026-12-05T21:31:54+00:00",
   "summary": "Collected 962 metrics & 0 curve rows",
-  "controls": [],
+  "controls": [
+    {
+      "name": "zero_wd_spectral_snapshots_evaluated",
+      "value": 493,
+      "threshold": ">= 100 zero-WD snapshots",
+      "passed": true
+    }
+  ],
   "tables": [
     {
       "title": "Metrics Summary",

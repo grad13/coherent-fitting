@@ -1,12 +1,14 @@
-import Paper.Shared
-import Paper.Ch1
-import Paper.Ch2
-import Paper.Ch3
-import Paper.Ch4
-import Paper.Ch5
-import Paper.Ch5Bridge5A
-import Paper.Ch5Bridge5B
-import Paper.Ch5Bridge5C
+module
+
+public import Paper.Shared
+public import Paper.Ch1
+public import Paper.Ch2
+public import Paper.Ch3
+public import Paper.Ch4
+public import Paper.Ch5
+public import Paper.Ch5Bridge5A
+public import Paper.Ch5Bridge5B
+public import Paper.Ch5Bridge5C
 
 /-!
 # Paper — Standalone Lean 4 Formalisation of the Monograph Statements

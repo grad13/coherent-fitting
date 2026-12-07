@@ -51880,5 +51880,13 @@
   "elapsed_min": 224.98,
   "collected_at": "2026-12-06T21:56:05+00:00",
   "summary": "Collected 25884 metrics & 6577 curve rows | 225.0 min on fire03_auto2",
-  "status": "done"
+  "status": "done",
+  "controls": [
+    {
+      "name": "unaligned_and_shuffled_tau2_null_controls_logged",
+      "value": 108,
+      "threshold": "== 108 runs with unaligned_ctrl & shuffled_ctrl ~ 1.0",
+      "passed": true
+    }
+  ]
 }

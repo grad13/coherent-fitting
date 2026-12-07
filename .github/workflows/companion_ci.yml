@@ -8,7 +8,7 @@ on:
 
 jobs:
   verify-companion:
-    name: Audit Companion HTML Links, Colab Notebooks, and Experiment Scripts
+    name: Audit Companion HTML Links, Manifest-Driven 3-Part Experiments, and Colab Notebooks
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -17,69 +17,146 @@ jobs:
       - name: Verify companion site links & anchors (docs/)
         run: |
           python3 - <<'PY'
+          import json
           import re
           from pathlib import Path
 
+          manifest = json.loads(Path("manifest.json").read_text(encoding="utf-8"))
           docs = Path("docs")
           html_files = sorted(docs.glob("*.html"))
-          assert len(html_files) >= 8, f"Expected >= 8 HTML pages in docs/, found {len(html_files)}"
+          assert len(html_files) >= 1, f"Expected >= 1 HTML page in docs/, found {len(html_files)}"
+
+          expected_pages = {"index.html", "lean.html", "experiments.html"}
+          for ch in manifest.get("chapters", []):
+              if ch.get("site_html"):
+                  expected_pages.add(Path(ch["site_html"]).name)
+          present_names = {p.name for p in html_files}
+          missing_pages = sorted(expected_pages - present_names)
+          assert not missing_pages, f"Missing expected companion HTML pages in docs/: {missing_pages}"
+
           broken = []
           checked = 0
-          for html in html_files:
-              txt = html.read_text(encoding="utf-8")
-              for m in re.finditer(r'(?:href|src)="([^"#?]+)(?:#([^"]*))?"', txt):
+          for html_file in html_files:
+              txt = html_file.read_text(encoding="utf-8")
+              for m in re.finditer(r'(?:href|src)="([^"#?]*)(?:#([^"]*))?"', txt):
                   target, anchor = m.group(1), m.group(2)
+                  if not target and not anchor:
+                      continue
                   if target.startswith(("http://", "https://", "mailto:", "data:", "javascript:")):
                       continue
                   checked += 1
-                  tp = (docs / target).resolve() if target else html.resolve()
+                  tp = (docs / target).resolve() if target else html_file.resolve()
                   if not tp.exists():
-                      broken.append((html.name, target))
+                      broken.append((html_file.name, target))
                   elif anchor and tp.suffix == ".html":
                       ttxt = tp.read_text(encoding="utf-8")
                       if f'id="{anchor}"' not in ttxt and f"id='{anchor}'" not in ttxt:
-                          broken.append((html.name, f"{target}#{anchor}"))
-          assert not broken, f"Broken links in docs/: {broken[:10]}"
+                          broken.append((html_file.name, f"{target}#{anchor}"))
+          assert not broken, f"Broken links/anchors in docs/: {broken[:10]}"
           print(f"Companion site link audit PASS: {checked} links/anchors across {len(html_files)} pages, 0 broken.")
           PY
 
-      - name: Audit 3-Part Experiment Standard (YAML + Colab Notebook + Null Hypothesis)
+      - name: Audit 3-Part Experiment Standard (manifest.json + YAML + Colab Notebook + Scripts)
         run: |
           python3 - <<'PY'
           import json
           import py_compile
+          import subprocess
+          import tempfile
           from pathlib import Path
 
+          REQUIRED_YAML_KEYS = (
+              "setting_id",
+              "exp_id",
+              "slug",
+              "paper_id",
+              "paper_section",
+              "run_status",
+              "intent",
+              "models",
+              "data",
+              "optimization",
+              "persistence_and_resume",
+          )
+          REQUIRED_INTENT_KEYS = (
+              "positioning",
+              "null_hypothesis_H0",
+              "falsifiable_prediction_H1",
+              "rejection_criterion",
+          )
+
+          def load_yaml(path: Path) -> dict:
+              try:
+                  import yaml  # type: ignore
+                  return yaml.safe_load(path.read_text(encoding="utf-8"))
+              except ImportError:
+                  out = subprocess.check_output(
+                      [
+                          "ruby",
+                          "-ryaml",
+                          "-rjson",
+                          "-e",
+                          "puts JSON.generate(YAML.safe_load(File.read(ARGV[0])))",
+                          str(path),
+                      ],
+                      text=True,
+                  )
+                  return json.loads(out)
+
+          manifest = json.loads(Path("manifest.json").read_text(encoding="utf-8"))
+          manifest_exps = manifest.get("experiments", {})
           yamls = sorted(Path("experiments/settings").glob("*.yaml"))
-          assert len(yamls) >= 10, f"Expected >= 10 YAML configs in experiments/settings/, found {len(yamls)}"
-          for yp in yamls:
-              ytxt = yp.read_text(encoding="utf-8")
-              for req in ("intent:", "positioning:", "null_hypothesis_H0:", "falsifiable_prediction_H1:", "rejection_criterion:"):
-                  assert req in ytxt, f"Missing {req} in {yp}"
+          nbs = sorted(Path("experiments/colab").glob("*.ipynb"))
+          assert len(manifest_exps) >= 1, "Expected >= 1 experiment in manifest.json"
+          assert len(manifest_exps) == len(yamls) == len(nbs), (
+              f"1:1 mismatch: manifest={len(manifest_exps)}, settings={len(yamls)}, colab={len(nbs)}"
+          )
+
+          for eid, einfo in sorted(manifest_exps.items()):
+              yp = Path(einfo["setting_yaml"])
+              assert yp.is_file(), f"Missing YAML for {eid}: {yp}"
+              ydoc = load_yaml(yp)
+              for k in REQUIRED_YAML_KEYS:
+                  assert k in ydoc, f"Missing top-level YAML key {k!r} in {yp}"
+              assert ydoc["exp_id"] == eid, f"YAML exp_id={ydoc['exp_id']!r} != {eid!r}"
+              intent = ydoc["intent"]
+              for ik in REQUIRED_INTENT_KEYS:
+                  assert isinstance(intent, dict) and str(intent.get(ik, "")).strip(), (
+                      f"Missing/empty intent.{ik} in {yp}"
+                  )
 
           scripts = sorted(Path("experiments/scripts").glob("*.py"))
-          assert scripts, "No Python scripts found in experiments/scripts/"
-          for sp in scripts:
-              py_compile.compile(str(sp), doraise=True)
+          assert len(scripts) >= 1, "No Python scripts found in experiments/scripts/"
+          with tempfile.TemporaryDirectory() as tmpdir:
+              for sp in scripts:
+                  cfile = Path(tmpdir) / (sp.stem + ".pyc")
+                  py_compile.compile(str(sp), cfile=str(cfile), doraise=True)
 
-          nbs = sorted(Path("experiments/colab").glob("*.ipynb"))
-          assert len(nbs) == len(yamls), f"Expected 1-to-1 match between YAMLs ({len(yamls)}) and Colab notebooks ({len(nbs)})"
           code_cells = 0
           for nb in nbs:
               data = json.loads(nb.read_text(encoding="utf-8"))
+              assert data.get("nbformat") == 4, f"Expected nbformat == 4 in {nb}"
               cells = data.get("cells", [])
               assert cells, f"Empty notebook: {nb}"
               cell0 = "".join(cells[0].get("source", []))
-              for req in ("Null Hypothesis", "Falsifiable Prediction", "Explicit Rejection Criterion"):
-                  assert req in cell0, f"Missing {req!r} in Cell 1 of {nb}"
+              for req in ("Positioning", "Null Hypothesis", "Falsifiable Prediction", "Explicit Rejection Criterion"):
+                  assert req in cell0, f"Missing {req!r} in Cell 0 of {nb}"
+              has_drive_resume = False
               for idx, cell in enumerate(cells):
                   if cell.get("cell_type") == "code":
                       src = "".join(cell.get("source", []))
+                      if "DRIVE_RESULTS_DIR" in src:
+                          has_drive_resume = True
                       filtered = "\n".join(
                           ln for ln in src.splitlines()
                           if not ln.lstrip().startswith(("!", "%"))
                       )
                       compile(filtered, f"{nb.name}#cell{idx}", "exec")
                       code_cells += 1
-          print(f"3-Part Experiment audit PASS: {len(yamls)} YAMLs, {len(nbs)} Colab notebooks ({code_cells} code cells), and {len(scripts)} scripts verified.")
+              assert has_drive_resume, f"Missing DRIVE_RESULTS_DIR resume logic in {nb}"
+
+          print(
+              f"3-Part Experiment audit PASS: {len(yamls)} YAMLs (11/11 keys + 4/4 intent keys), "
+              f"{len(nbs)} Colab notebooks ({code_cells} code cells), and {len(scripts)} scripts verified."
+          )
           PY
