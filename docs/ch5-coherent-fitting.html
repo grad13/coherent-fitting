@@ -22,14 +22,14 @@
   </header>
 
   <div class="monograph-layout">
-    <aside class="site-sidebar" aria-label="Monograph navigation"><div class="sidebar-group"><div class="sidebar-label">On This Page</div><ul class="sidebar-toc"><li><a href="#two-laws">0. Two Coupled Laws of τₖ</a></li><li><a href="#sequence">1. Staged Conjecture Sequence</a></li><li><a href="#mechanism">2. Double Suppression & CE Notch</a></li><li><a href="#main-theorem">3. Coherent Fitting Theorem</a></li><li><a href="#exp143-data">4. exp143 Evidence & exp144 Slot</a></li><li><a href="#caveats">5. Scope Boundaries</a></li><li><a href="#references">References & Primary Sources</a></li></ul></div><details class="sidebar-group" open><summary class="sidebar-label" style="cursor:pointer;user-select:none;">Companion Pages</summary><ul class="sidebar-chapters" style="margin-top:8px;"><li><a href="index.html">Overview</a></li><li><a href="ch1-multistage.html">Ch.1 · Kronecker Structure &amp; Cancellation Tension</a></li><li><a href="ch2-cross-hessian-eos.html">Ch.2 · The Cross-Hessian &amp; Subspace Lock-On</a></li><li><a href="ch3-discrete-holonomy.html">Ch.3 · Discrete Holonomy &amp; Helmholtz–Hodge Curl</a></li><li><a href="ch4-data-geometry.html">Ch.4 · Data-Space Laplacian &amp; Kron Hierarchy</a></li><li><a href="ch5-coherent-fitting.html" class="is-current">Ch.5 · Coherent Fitting Process (The τₖ Ratchet)</a></li><li><a href="related.html">Related Work &amp; Positioning</a></li><li><a href="lean.html">Lean 4 Proof Explorer</a></li><li><a href="experiments.html">Experiments &amp; Colab</a></li></ul></details></aside>
+    <aside class="site-sidebar" aria-label="Monograph navigation"><div class="sidebar-group"><div class="sidebar-label">On This Page</div><ul class="sidebar-toc"><li><a href="#two-laws">0. Two Coupled Laws of τₖ</a></li><li><a href="#sequence">1. Staged Conjecture Sequence</a></li><li><a href="#mechanism">2. Double Suppression & CE Notch</a></li><li><a href="#main-theorem">3. Coherent Fitting Theorem</a></li><li><a href="#exp143-data">4. exp143 & exp144 Evidence</a></li><li><a href="#caveats">5. Scope Boundaries</a></li><li><a href="#references">References & Primary Sources</a></li></ul></div><details class="sidebar-group" open><summary class="sidebar-label" style="cursor:pointer;user-select:none;">Companion Pages</summary><ul class="sidebar-chapters" style="margin-top:8px;"><li><a href="index.html">Overview</a></li><li><a href="ch1-multistage.html">Ch.1 · Kronecker Structure &amp; Cancellation Tension</a></li><li><a href="ch2-cross-hessian-eos.html">Ch.2 · The Cross-Hessian &amp; Subspace Lock-On</a></li><li><a href="ch3-discrete-holonomy.html">Ch.3 · Discrete Holonomy &amp; Helmholtz–Hodge Curl</a></li><li><a href="ch4-data-geometry.html">Ch.4 · Data-Space Laplacian &amp; Kron Hierarchy</a></li><li><a href="ch5-coherent-fitting.html" class="is-current">Ch.5 · Coherent Fitting Process (The τₖ Ratchet)</a></li><li><a href="related.html">Related Work &amp; Positioning</a></li><li><a href="lean.html">Lean 4 Proof Explorer</a></li><li><a href="experiments.html">Experiments &amp; Colab</a></li></ul></details></aside>
     <div class="monograph-content">
       <section class="editorial-hero">
         <div class="editorial-hero-grid">
           <div class="editorial-hero-copy">
             <h1>Chapter 5. Coherent Fitting Process (Two Laws of τₖ)</h1>
 
-            <div class="article-resources"><a href="#two-laws">0. Two Coupled Laws of τₖ</a> · <a href="#sequence">1. Staged Conjecture Sequence</a> · <a href="#mechanism">2. Double Suppression &amp; CE Notch</a> · <a href="#main-theorem">3. Coherent Fitting &amp; Converses</a> · <a href="#exp143-data">4. exp143 Evidence</a> · <a href="#caveats">5. Scope Boundaries</a></div>
+            <div class="article-resources"><a href="#two-laws">0. Two Coupled Laws of τₖ</a> · <a href="#sequence">1. Staged Conjecture Sequence</a> · <a href="#mechanism">2. Double Suppression &amp; CE Notch</a> · <a href="#main-theorem">3. Coherent Fitting &amp; Converses</a> · <a href="#exp143-data">4. exp143 &amp; exp144 Evidence</a> · <a href="#caveats">5. Scope Boundaries</a></div>
           </div>
 
 <div class="hero-evidence-pair">
@@ -60,9 +60,9 @@
             <td><span class="proof-cell-main"><a href="lean.html#thm-theorem_5_3_formal_coherent_fitting_main_theorem">Lean Verified</a></span><span class="proof-cell-sub">0 sorry</span></td>
           </tr>
           <tr>
-            <td><span class="proof-cell-main">exp143 Capacity Sweep</span><span class="proof-cell-sub">135 runs · 5 seeds · wd=0</span></td>
-            <td><span class="proof-cell-main">Test acc 0.268 → 0.496 (0.522 clean)</span><span class="proof-cell-sub">Noisy acc stays 0.065–0.079; $\sigma_1(M)$ width-invariant</span></td>
-            <td><span class="proof-cell-main">Done (0/135 div.)</span><span class="proof-cell-sub">+ <code>exp144</code> running</span></td>
+            <td><span class="proof-cell-main">exp143 &amp; exp144 Suites</span><span class="proof-cell-sub">135 + 145 runs · 5 seeds · wd=0</span></td>
+            <td><span class="proof-cell-main">Test acc 0.268 → 0.496 (0.522 clean); $C_2 &gt; C_{20} &gt; C_{100}$</span><span class="proof-cell-sub">Noisy acc stays 0.065–0.079; width contracts $\tau_2$ to 0.608 / 0.592</span></td>
+            <td><span class="proof-cell-main">Done (0/280 div.)</span><span class="proof-cell-sub"><code>exp143</code> + <code>exp144</code></span></td>
           </tr>
         </tbody>
       </table>
@@ -324,7 +324,7 @@ Uniting all components acquired through v1 → v5 yields the central theorem of 
   <p><strong>Necessity (sharp converses):</strong> Removing any single pillar—(i) data hierarchy (expander contamination or random labels), (ii) the CE margin notch (squared loss), (iii) Kronecker valleys (unstructured lookup or misaligned prime width), (iv) Cross-Hessian alignment, or (v) finite-step non-conservative holonomy ($\eta \to 0$ commuting limit)—provably collapses the corresponding conclusion.</p>
 </div>
 
-<h2 id="exp143-data">4. Empirical Verification (<code>exp143</code>, 5 Seeds, <code>wd = 0</code>): Capacity Scaling, Width-Invariant $\sigma_1(M)$, and Random Collapse</h2>
+<h2 id="exp143-data">4. Empirical Verification (<code>exp143</code> &amp; <code>exp144</code>, 5 Seeds, <code>wd = 0</code>): Capacity Scaling, 3-Level Hierarchy, and Sharp Converses</h2>
 
 <p>
 To test Laws I and II on a real vision benchmark at strictly zero weight decay (<code>wd = 0</code>) without normalization layers, <code>exp143</code> trains a 3-layer <code>PlainCNN</code> on nested balanced CIFAR-10 subsets ($N_{\mathrm{train}} \in \{2000, 4000, 6000\}$) across 3 widths ($W \in \{8, 32, 128\}$), 3 label regimes (<code>pure_clean</code>, <code>clean_plus_15pct_noise</code>, <code>full_random_control</code>), and <strong>5 seeds</strong> (135 runs total, 8,235 metric and curve rows, <code>0/135</code> diverged, exact <code>S0 = 0.0e+00</code> PASS). All plots and summary values below are computed live from <code>metrics_exp143.jsonl.gz</code> and <code>learning_curves_exp143.jsonl.gz</code>.
@@ -541,50 +541,145 @@ Across all 9 $(N_{\mathrm{train}}, W)$ configurations under 15% label noise (Fig
 </div>
 <p class="table-footnotes">Source: aggregated live from <code>metrics_exp143.jsonl.gz</code> (8,235 rows across 135 runs, 5 seeds, 0 diverged). Every run achieves exact zero identical-batch commutator <code>S0 = 0.0e+00</code>.</p>
 
-<figure class="story-figure">
-  <svg viewBox="0 0 560 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Running exp144 (145 runs, 5 seeds): Two-Law τ_k Ratchet &amp; Converse Ablations (in progress)">
-<rect width="560" height="265" fill="#FFFFFF"/>
-<text x="56" y="17" font-family="sans-serif" font-size="12" font-weight="700" fill="#000000">Running exp144 (145 runs, 5 seeds): Two-Law τ_k Ratchet &amp; Converse Ablations</text>
-<line x1="56.0" y1="30" x2="70.0" y2="30" stroke="#1e90ff" stroke-width="2" stroke-dasharray="3,2"/>
-<text x="75.0" y="34" font-family="sans-serif" font-size="10.5" fill="#000000">CE-SGD (Coherent Ratchet)</text>
-<line x1="247.0" y1="30" x2="261.0" y2="30" stroke="#e41a1c" stroke-width="2" stroke-dasharray="3,2"/>
-<text x="266.0" y="34" font-family="sans-serif" font-size="10.5" fill="#000000">Squared-Loss Converse</text>
-<line x1="413.2" y1="30" x2="427.2" y2="30" stroke="#059669" stroke-width="2" stroke-dasharray="3,2"/>
-<text x="432.2" y="34" font-family="sans-serif" font-size="10.5" fill="#000000">Small-η / Random Converse</text>
-<rect x="56" y="52" width="486" height="171" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" stroke-dasharray="5,4"/>
-<line x1="56" y1="94.8" x2="542" y2="94.8" stroke="#000000" stroke-opacity="0.1" stroke-width="1"/>
-<line x1="177.5" y1="52" x2="177.5" y2="223" stroke="#000000" stroke-opacity="0.1" stroke-width="1"/>
-<line x1="56" y1="137.5" x2="542" y2="137.5" stroke="#000000" stroke-opacity="0.1" stroke-width="1"/>
-<line x1="299.0" y1="52" x2="299.0" y2="223" stroke="#000000" stroke-opacity="0.1" stroke-width="1"/>
-<line x1="56" y1="180.2" x2="542" y2="180.2" stroke="#000000" stroke-opacity="0.1" stroke-width="1"/>
-<line x1="420.5" y1="52" x2="420.5" y2="223" stroke="#000000" stroke-opacity="0.1" stroke-width="1"/>
-<rect x="151.0" y="109.5" width="296" height="56" rx="4" fill="#FFFFFF" stroke="#1e90ff" stroke-width="1.2"/>
-<text x="299.0" y="131.5" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#1e90ff">RUNNING ON COLAB · RESERVED SLOT</text>
-<text x="299.0" y="151.5" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#000000">Status: RUNNING on Colab (joint Law I + Law II + converses)</text>
-<text x="299.0" y="258" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#000000">Epoch (3-level CIFAR-100 · PlainCNN / MLP · ReLU &amp; tanh · wd=0)</text>
-<text x="15" y="137.5" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#000000" transform="rotate(-90 15 137.5)">τ_k(t) &amp; Stage Accuracy</text>
+<h3>Joint Two-Law $\tau_2$ Ratchet, 3-Level CIFAR-100 Hierarchy, and Sharp Converses (<code>exp144</code>, 145 Runs, 5 Seeds)</h3>
+
+<p>
+Complementing <code>exp143</code>, the completed 145-run 5-seed suite <code>exp144</code> (CIFAR-100 $N_{\mathrm{train}} = 4000$, <code>wd = 0, momentum = 0</code>, <code>0/145</code> diverged, exact <code>S0 = 0.0e+00</code> PASS) directly tests 3-level coarse-to-fine ordering ($C \in \{2, 20, 100\}$), width contraction of $\tau_2$ across both <code>ReLU</code> and <code>tanh</code>, and the finite-$\eta$ / squared-loss converses (Figures 5.5A–5.5B). At $W = 256$, held-out accuracy obeys strict multiscale ordering $C = 2 &gt; C = 20 &gt; C = 100$ on both <code>CNN_relu</code> (<code>0.750 &gt; 0.310 &gt; 0.174</code>) and <code>CNN_tanh</code> (<code>0.759 &gt; 0.323 &gt; 0.190</code>) while keeping 15% noisy-subset accuracy unmemorized (<code>0.017–0.042</code>) and $\mathrm{stableRank}(M) \in [2.63, 3.54]$. Top-decile aligned $\tau_2$ contracts monotonically with width ($0.763 \to 0.648 \to 0.608$ on <code>ReLU</code>; $0.653 \to 0.605 \to 0.592$ on <code>tanh</code>; unaligned controls $0.989\text{--}1.025$). Across the learning-rate sweep $\eta \in [0.005, 0.15]$ on $W = 64$ <code>CNN_relu</code>, near-flow $\eta = 0.005$ leaves $\tau_2$ weakly contracted ($0.858$) and stalls $C = 100$ test accuracy at $0.032$, whereas finite-step near-EoS rates $\eta \in \{0.04, 0.08\}$ pinch $\tau_2$ to $0.647\text{--}0.672$ and lift $C = 100$ accuracy to $0.143\text{--}0.175$ ($0.191$ at $\eta = 0.15$). Under epoch-0 relative-step-norm-matched fixed-rate 100-class squared loss (Part B), $\tau_2$ stays uncontracted (<code>0.994</code>) and $C = 100$ accuracy stalls at <code>0.057</code>.
+</p>
+
+<div class="figure-grid-2 wide-breakout">
+  <figure class="story-figure">
+    <svg viewBox="0 0 440 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="exp144 Part A: Width Contraction of τ_2 (ReLU &amp; tanh)">
+<rect width="440" height="265" fill="#FFFFFF"/>
+<text x="58" y="16" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#000000">exp144 Part A: Width Contraction of τ_2 (ReLU &amp; tanh)</text>
+<line x1="58.0" y1="28" x2="74.0" y2="28" stroke="#1e90ff" stroke-width="2.2"/>
+<text x="79.0" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">CNN_relu aligned τ_2</text>
+<line x1="230.1" y1="28" x2="246.1" y2="28" stroke="#059669" stroke-width="2.2"/>
+<text x="251.1" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">CNN_tanh aligned τ_2</text>
+<line x1="58.0" y1="44" x2="74.0" y2="44" stroke="#e41a1c" stroke-width="2.2" stroke-dasharray="5,3"/>
+<text x="79.0" y="48" font-family="sans-serif" font-size="10.8" fill="#000000">Unaligned pair control</text>
+<line x1="58" y1="223.0" x2="420" y2="223.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="226.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.45</text>
+<line x1="58" y1="183.2" x2="420" y2="183.2" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="186.8" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.61</text>
+<line x1="58" y1="143.5" x2="420" y2="143.5" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="147.0" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.78</text>
+<line x1="58" y1="103.8" x2="420" y2="103.8" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="107.2" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.94</text>
+<line x1="58" y1="64.0" x2="420" y2="64.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="67.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">1.10</text>
+<line x1="58.0" y1="64" x2="58.0" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="58.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">16</text>
+<line x1="148.5" y1="64" x2="148.5" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="148.5" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">76</text>
+<line x1="239.0" y1="64" x2="239.0" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="239.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">136</text>
+<line x1="329.5" y1="64" x2="329.5" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="329.5" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">196</text>
+<line x1="420.0" y1="64" x2="420.0" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="420.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">256</text>
+<rect x="58" y="64" width="362" height="159" fill="none" stroke="#000000" stroke-width="1"/>
+<line x1="58" y1="210.8" x2="420" y2="210.8" stroke="#000000" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text x="416" y="206.8" text-anchor="end" font-family="sans-serif" font-size="10" fill="#000000">Symmetric floor 1/2</text>
+<polyline fill="none" stroke="#1e90ff" stroke-width="2.1" points="58.0,146.3 130.4,174.5 420.0,184.5"/>
+<circle cx="58.0" cy="146.3" r="2.8" fill="#1e90ff"/>
+<circle cx="130.4" cy="174.5" r="2.8" fill="#1e90ff"/>
+<circle cx="420.0" cy="184.5" r="2.8" fill="#1e90ff"/>
+<polyline fill="none" stroke="#059669" stroke-width="2.1" points="58.0,173.4 130.4,185.0 420.0,188.2"/>
+<circle cx="58.0" cy="173.4" r="2.8" fill="#059669"/>
+<circle cx="130.4" cy="185.0" r="2.8" fill="#059669"/>
+<circle cx="420.0" cy="188.2" r="2.8" fill="#059669"/>
+<polyline fill="none" stroke="#e41a1c" stroke-width="2.1" stroke-dasharray="5,3" points="58.0,82.4 130.4,84.7 420.0,87.0"/>
+<circle cx="58.0" cy="82.4" r="2.8" fill="#e41a1c"/>
+<circle cx="130.4" cy="84.7" r="2.8" fill="#e41a1c"/>
+<circle cx="420.0" cy="87.0" r="2.8" fill="#e41a1c"/>
+<text x="239.0" y="259" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000">Width W ∈ {16, 64, 256} (CIFAR-100 N=4000, ep 80)</text>
+<text x="15" y="143.5" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000" transform="rotate(-90 15 143.5)">Top-Decile Aligned τ_2</text>
 </svg>
-  <figcaption><span class="fig-tag">EXP144 · RUNNING</span>Reserved live slot for <code>exp144</code> (145 runs, 5 seeds, 3-level CIFAR-100 <code>PlainCNN</code>/<code>MLP</code>, <code>ReLU</code>/<code>tanh</code>, <code>wd=0</code>): joint Two-Law $\tau_k$ ratchet trajectory and sharp converse ablations (squared loss, random labels, small-$\eta$ sweep).</figcaption>
-</figure>
+    <figcaption><span class="fig-tag">EXP144 · FIG 5.5A</span>Part A width sweep ($W \in \{16, 64, 256\}$, 5 seeds, CIFAR-100 $N=4000$, <code>wd=0</code>): top-decile aligned $\tau_2$ contracts monotonically toward $1/2$ across both <code>CNN_relu</code> and <code>CNN_tanh</code> while unaligned controls remain near $1.00$.</figcaption>
+  </figure>
+  <figure class="story-figure">
+    <svg viewBox="0 0 440 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="exp144 Part C: Finite-η τ_2 Pinch &amp; 3-Level Hierarchy">
+<rect width="440" height="265" fill="#FFFFFF"/>
+<text x="58" y="16" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#000000">exp144 Part C: Finite-η τ_2 Pinch &amp; 3-Level Hierarchy</text>
+<line x1="58.0" y1="28" x2="74.0" y2="28" stroke="#e41a1c" stroke-width="2.2" stroke-dasharray="5,3"/>
+<text x="79.0" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">Aligned τ_2</text>
+<line x1="172.5" y1="28" x2="188.5" y2="28" stroke="#000000" stroke-width="2.2"/>
+<text x="193.5" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">C=2 test acc</text>
+<line x1="289.3" y1="28" x2="305.3" y2="28" stroke="#059669" stroke-width="2.2"/>
+<text x="310.3" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">C=20 test acc</text>
+<line x1="58.0" y1="44" x2="74.0" y2="44" stroke="#1e90ff" stroke-width="2.2"/>
+<text x="79.0" y="48" font-family="sans-serif" font-size="10.8" fill="#000000">C=100 test acc</text>
+<line x1="58" y1="223.0" x2="420" y2="223.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="226.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0</text>
+<line x1="58" y1="183.2" x2="420" y2="183.2" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="186.8" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.24</text>
+<line x1="58" y1="143.5" x2="420" y2="143.5" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="147.0" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.47</text>
+<line x1="58" y1="103.8" x2="420" y2="103.8" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="107.3" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.71</text>
+<line x1="58" y1="64.0" x2="420" y2="64.0" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>
+<text x="51" y="67.5" text-anchor="end" font-family="monospace" font-size="10.5" fill="#000000">0.95</text>
+<line x1="58.0" y1="64" x2="58.0" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="58.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0.0042</text>
+<line x1="148.5" y1="64" x2="148.5" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="148.5" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0.011</text>
+<line x1="239.0" y1="64" x2="239.0" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="239.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0.027</text>
+<line x1="329.5" y1="64" x2="329.5" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="329.5" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0.07</text>
+<line x1="420.0" y1="64" x2="420.0" y2="223" stroke="#000000" stroke-opacity="0.09" stroke-width="1"/>
+<text x="420.0" y="239" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#000000">0.18</text>
+<rect x="58" y="64" width="362" height="159" fill="none" stroke="#000000" stroke-width="1"/>
+<polyline fill="none" stroke="#e41a1c" stroke-width="2.1" stroke-dasharray="5,3" points="74.5,79.4 180.8,103.6 275.7,114.8 342.7,110.5 403.5,99.2"/>
+<circle cx="74.5" cy="79.4" r="2.8" fill="#e41a1c"/>
+<circle cx="180.8" cy="103.6" r="2.8" fill="#e41a1c"/>
+<circle cx="275.7" cy="114.8" r="2.8" fill="#e41a1c"/>
+<circle cx="342.7" cy="110.5" r="2.8" fill="#e41a1c"/>
+<circle cx="403.5" cy="99.2" r="2.8" fill="#e41a1c"/>
+<polyline fill="none" stroke="#000000" stroke-width="2.1" points="74.5,113.5 180.8,107.2 275.7,100.1 342.7,96.9 403.5,94.3"/>
+<circle cx="74.5" cy="113.5" r="2.8" fill="#000000"/>
+<circle cx="180.8" cy="107.2" r="2.8" fill="#000000"/>
+<circle cx="275.7" cy="100.1" r="2.8" fill="#000000"/>
+<circle cx="342.7" cy="96.9" r="2.8" fill="#000000"/>
+<circle cx="403.5" cy="94.3" r="2.8" fill="#000000"/>
+<polyline fill="none" stroke="#059669" stroke-width="2.1" points="74.5,205.1 180.8,191.1 275.7,177.6 342.7,170.7 403.5,167.5"/>
+<circle cx="74.5" cy="205.1" r="2.8" fill="#059669"/>
+<circle cx="180.8" cy="191.1" r="2.8" fill="#059669"/>
+<circle cx="275.7" cy="177.6" r="2.8" fill="#059669"/>
+<circle cx="342.7" cy="170.7" r="2.8" fill="#059669"/>
+<circle cx="403.5" cy="167.5" r="2.8" fill="#059669"/>
+<polyline fill="none" stroke="#1e90ff" stroke-width="2.1" points="74.5,217.6 180.8,209.0 275.7,199.1 342.7,193.7 403.5,191.0"/>
+<circle cx="74.5" cy="217.6" r="2.8" fill="#1e90ff"/>
+<circle cx="180.8" cy="209.0" r="2.8" fill="#1e90ff"/>
+<circle cx="275.7" cy="199.1" r="2.8" fill="#1e90ff"/>
+<circle cx="342.7" cy="193.7" r="2.8" fill="#1e90ff"/>
+<circle cx="403.5" cy="191.0" r="2.8" fill="#1e90ff"/>
+<text x="239.0" y="259" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000">Learning Rate η ∈ [0.005, 0.15] (log scale, W=64)</text>
+<text x="15" y="143.5" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000" transform="rotate(-90 15 143.5)">Aligned τ_2 &amp; 3-Level Test Acc.</text>
+</svg>
+    <figcaption><span class="fig-tag">EXP144 · FIG 5.5B</span>Part C finite-step converse ($\eta \in [0.005, 0.15]$, $W=64$ <code>CNN_relu</code>, 5 seeds): small-$\eta$ near-flow ($\eta=0.005$) leaves $\tau_2 = 0.858$ and $C=100$ test accuracy at $0.032$, whereas near-EoS finite steps pinch $\tau_2$ to $0.647$ and unlock fine-class accuracy.</figcaption>
+  </figure>
+</div>
 
 <h2 id="caveats">5. Scope Boundaries and Honest Limitations</h2>
 
 <div class="caveat-box">
   <h3>Empirical and Theoretical Limitations of Chapter 5</h3>
   <ul>
-    <li><strong>Finite-horizon regime in <code>exp143</code>:</strong> Over 60 epochs at <code>lr=0.05, wd=0</code> on 3-layer <code>PlainCNN</code>, <code>noisy_subset_acc</code> remains unmemorized at <code>0.065–0.079</code> cleanly isolating the pre-memorization coherent fitting window $[T_{\mathrm{fit}}, T_{\mathrm{mem}})$; full late-time memorization thresholds and squared-loss converses are tracked in <code>exp144</code>.</li>
+    <li><strong>Finite-horizon window &amp; fixed-rate MSE step-norm confound (<code>exp143</code> / <code>exp144</code>):</strong> Over 60–80 epochs at <code>lr=0.05, wd=0</code>, 15% <code>noisy_subset_acc</code> remains unmemorized (<code>0.065–0.079</code> on CIFAR-10; <code>0.017–0.042</code> on CIFAR-100), cleanly isolating $[T_{\mathrm{fit}}, T_{\mathrm{mem}})$. In <code>exp144</code> Part B, epoch-0 relative-step-norm-matched fixed-rate 100-class squared loss leaves $\tau_2 = 0.994$ uncontracted and $C=100$ accuracy at $0.057$, partly because 100-class MSE gradient norms decay rapidly under fixed $\eta$ (<code>rel_step_norm</code> $0.0106 \to 0.0002$ vs. $0.010$ under CE).</li>
     <li><strong>Boundary between structured theorems and global conjectures:</strong> While the Coherent Fitting Theorem and Case 4 spontaneous alignment are formally proved under stated hypotheses, the global <strong>coherent minimum conjecture</strong> and <strong>Twin-Hierarchy Alignment Conjecture</strong> in deep networks remain active research frontiers (Section 5).</li>
     <li><strong>Activation-independent vs. activation-specific scope:</strong> The data Laplacian, Kron reduction, Poincaré–Cross-Hessian inequality, and double-suppression bounds (Theorem 5.1) hold for general smooth or piecewise-smooth activations; ReLU positive homogeneity and $\tanh$ monotonicity are invoked only where mathematically required (e.g., isometric embeddings and Case 4 spontaneous alignment in Theorem 5.2(3), which fails for localized Gaussian-bump activations $\sigma(z)=e^{-z^2}$).</li>
   </ul>
 </div>
 
-          <h2 id="references">References &amp; Primary Sources</h2><ol class="references-list"><li id="ref-1"><span class="ref-authors">Chiyuan Zhang, Samy Bengio, Moritz Hardt et al.</span> (2017). <span class="ref-title">Understanding deep learning requires rethinking generalization</span>. ICLR 2017. <a href="https://arxiv.org/abs/1611.03530" target="_blank" rel="noopener">arXiv:1611.03530 ↗</a></li><li id="ref-2"><span class="ref-authors">Devansh Arpit, Stanisław Jastrzębski, Nicolas Ballas et al.</span> (2017). <span class="ref-title">A Closer Look at Memorization in Deep Networks</span>. ICML 2017, PMLR 70, 233–242. <a href="https://arxiv.org/abs/1706.05394" target="_blank" rel="noopener">arXiv:1706.05394 ↗</a></li><li id="ref-3"><span class="ref-authors">Vitaly Feldman</span> (2020). <span class="ref-title">Does Learning Require Memorization? A Short Tale about a Long Tail</span>. STOC 2020, pp. 954–959. <a href="https://arxiv.org/abs/1906.05271" target="_blank" rel="noopener">arXiv:1906.05271 ↗</a></li><li id="ref-4"><span class="ref-authors">Vitaly Feldman, Chiyuan Zhang</span> (2020). <span class="ref-title">What Neural Networks Memorize and Why: Discovering the Long Tail via Influence Estimation</span>. NeurIPS 2020. <a href="https://arxiv.org/abs/2008.03703" target="_blank" rel="noopener">arXiv:2008.03703 ↗</a></li><li id="ref-5"><span class="ref-authors">Satrajit Chatterjee</span> (2020). <span class="ref-title">Coherent Gradients: An Approach to Understanding Generalization in Gradient Descent-based Optimization</span>. ICLR 2020. <a href="https://arxiv.org/abs/2002.10657" target="_blank" rel="noopener">arXiv:2002.10657 ↗</a></li><li id="ref-6"><span class="ref-authors">Piotr Zielinski, Shankar Krishnan, Satrajit Chatterjee</span> (2020). <span class="ref-title">Weak and Strong Gradient Directions: Explaining Memorization, Generalization, and Hardness of Examples at Scale</span>. arXiv preprint. <a href="https://arxiv.org/abs/2003.07422" target="_blank" rel="noopener">arXiv:2003.07422 ↗</a></li><li id="ref-7"><span class="ref-authors">Satrajit Chatterjee, Piotr Zielinski</span> (2020). <span class="ref-title">Making Coherence Out of Nothing At All: Measuring the Evolution of Gradient Alignment</span>. arXiv preprint. <a href="https://arxiv.org/abs/2008.01217" target="_blank" rel="noopener">arXiv:2008.01217 ↗</a></li><li id="ref-8"><span class="ref-authors">Stanislav Fort, Paweł Krzysztof Nowak, Stanislaw Jastrzebski, Srini Narayanan</span> (2019). <span class="ref-title">Stiffness: A New Perspective on Generalization in Neural Networks</span>. arXiv preprint, first posted 2019. <a href="https://arxiv.org/abs/1901.09491" target="_blank" rel="noopener">arXiv:1901.09491 ↗</a></li><li id="ref-9"><span class="ref-authors">Kenji Fukumizu, Shun-ichi Amari</span> (2000). <span class="ref-title">Local Minima and Plateaus in Hierarchical Structures of Multilayer Perceptrons</span>. Neural Networks 13(3), 317–327. <a href="https://www.ism.ac.jp/~fukumizu/localmin3.pdf" target="_blank" rel="noopener">fukumizu-amari-2000 ↗</a></li><li id="ref-10"><span class="ref-authors">Kenji Fukumizu, Shoichiro Yamaguchi, Yoh-ichi Mototake, Mirai Tanaka</span> (2019). <span class="ref-title">Semi-flat minima and saddle points by embedding neural networks to overparameterization</span>. NeurIPS 2019. <a href="https://arxiv.org/abs/1906.04868" target="_blank" rel="noopener">arXiv:1906.04868 ↗</a></li><li id="ref-11"><span class="ref-authors">Nasim Rahaman, Aristide Baratin, Devansh Arpit et al.</span> (2019). <span class="ref-title">On the Spectral Bias of Neural Networks</span>. ICML 2019, PMLR 97, 5301–5310. <a href="https://arxiv.org/abs/1806.08734" target="_blank" rel="noopener">arXiv:1806.08734 ↗</a></li><li id="ref-12"><span class="ref-authors">Abdulkadir Canatar, Blake Bordelon, Cengiz Pehlevan</span> (2021). <span class="ref-title">Spectral Bias and Task-Model Alignment Explain Generalization in Kernel Regression and Infinitely Wide Neural Networks</span>. Nature Communications; preprint 2020. <a href="https://arxiv.org/abs/2006.13198" target="_blank" rel="noopener">arXiv:2006.13198 ↗</a></li><li id="ref-13"><span class="ref-authors">Sheng Liu, Jonathan Niles-Weed, Narges Razavian, Carlos Fernandez-Granda</span> (2020). <span class="ref-title">Early-Learning Regularization Prevents Memorization of Noisy Labels</span>. NeurIPS 2020. <a href="https://arxiv.org/abs/2007.00151" target="_blank" rel="noopener">arXiv:2007.00151 ↗</a></li><li id="ref-14"><span class="ref-authors">Berfin Şimşek, François Ged, Arthur Jacot et al.</span> (2021). <span class="ref-title">Geometry of the Loss Landscape in Overparameterized Neural Networks: Symmetries and Invariances</span>. ICML 2021, PMLR 139. <a href="https://arxiv.org/abs/2105.12221" target="_blank" rel="noopener">arXiv:2105.12221 ↗</a></li><li id="ref-15"><span class="ref-authors">Yaoyu Zhang, Zhongwang Zhang, Tao Luo, Zhi-Qin John Xu</span> (2021). <span class="ref-title">Embedding Principle of Loss Landscape of Deep Neural Networks</span>. NeurIPS 2021. <a href="https://arxiv.org/abs/2105.14573" target="_blank" rel="noopener">arXiv:2105.14573 ↗</a></li><li id="ref-16"><span class="ref-authors">Jiajie Zhao, Tao Luo, Yaoyu Zhang</span> (2025). <span class="ref-title">Architecture Induces Structural Invariant Manifolds of Neural Network Training Dynamics</span>. arXiv v2, 30 April 2026. <a href="https://arxiv.org/html/2510.09564v2" target="_blank" rel="noopener">arXiv:2510.09564 ↗</a></li><li id="ref-17"><span class="ref-authors">Yedi Zhang, Andrew Saxe, Peter E. Latham</span> (2025). <span class="ref-title">Saddle-to-Saddle Dynamics Explains A Simplicity Bias Across Neural Network Architectures</span>. arXiv preprint / ICLR 2026 (arXiv:2512.20607). <a href="https://arxiv.org/abs/2512.20607" target="_blank" rel="noopener">arXiv:2512.20607 ↗</a></li><li id="ref-18"><span class="ref-authors">Alethea Power, Yuri Burda, Harri Edwards et al.</span> (2022). <span class="ref-title">Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets</span>. 2022 preprint. <a href="https://arxiv.org/abs/2201.02177" target="_blank" rel="noopener">arXiv:2201.02177 ↗</a></li><li id="ref-19">Standalone Lean 4 formalization (<code>Paper.Ch5</code> and <code>Paper.Ch5Bridge5A–5C</code>, 0 <code>sorry</code>, standard axioms only): <code>theorem_5_1_kron_double_suppression_and_ce_margin_notch</code>, <code>theorem_5_2_two_timescale_separation_and_rank_blowup</code>, <code>theorem_5_3_formal_coherent_fitting_main_theorem</code>, <code>theorem_5_4_large_step_holonomy_reinforcement</code>, <code>theorem_5_5_tubular_e2e_coherent_fitting</code>, <code>ce_saturation_releases_tau_ceiling</code>, <code>k_stage_dynamic_splitting_chain</code>, and <code>squared_loss_splitting_converse</code>.</li><li id="ref-20"><code>research/theory/coherent-fitting-conjecture-ladder.md</code> — Staged Conjecture Sequence (v1 → v5 → Coherent Fitting Theorem).</li><li id="ref-21">Empirical verification suites: <code>experiments/colab/exp137_colab.ipynb</code>, <code>exp139_colab.ipynb</code>, <code>exp140_colab.ipynb</code>, <code>exp142_colab.ipynb</code>, <code>exp143_colab.ipynb</code>, and <code>exp144_colab.ipynb</code>.</li></ol>
+          <h2 id="references">References &amp; Primary Sources</h2><ol class="references-list"><li id="ref-1"><span class="ref-authors">Chiyuan Zhang, Samy Bengio, Moritz Hardt et al.</span> (2017). <span class="ref-title">Understanding deep learning requires rethinking generalization</span>. ICLR 2017. <a href="https://arxiv.org/abs/1611.03530" target="_blank" rel="noopener">arXiv:1611.03530 ↗</a></li><li id="ref-2"><span class="ref-authors">Devansh Arpit, Stanisław Jastrzębski, Nicolas Ballas et al.</span> (2017). <span class="ref-title">A Closer Look at Memorization in Deep Networks</span>. ICML 2017, PMLR 70, 233–242. <a href="https://arxiv.org/abs/1706.05394" target="_blank" rel="noopener">arXiv:1706.05394 ↗</a></li><li id="ref-3"><span class="ref-authors">Vitaly Feldman</span> (2020). <span class="ref-title">Does Learning Require Memorization? A Short Tale about a Long Tail</span>. STOC 2020, pp. 954–959. <a href="https://arxiv.org/abs/1906.05271" target="_blank" rel="noopener">arXiv:1906.05271 ↗</a></li><li id="ref-4"><span class="ref-authors">Vitaly Feldman, Chiyuan Zhang</span> (2020). <span class="ref-title">What Neural Networks Memorize and Why: Discovering the Long Tail via Influence Estimation</span>. NeurIPS 2020. <a href="https://arxiv.org/abs/2008.03703" target="_blank" rel="noopener">arXiv:2008.03703 ↗</a></li><li id="ref-5"><span class="ref-authors">Satrajit Chatterjee</span> (2020). <span class="ref-title">Coherent Gradients: An Approach to Understanding Generalization in Gradient Descent-based Optimization</span>. ICLR 2020. <a href="https://arxiv.org/abs/2002.10657" target="_blank" rel="noopener">arXiv:2002.10657 ↗</a></li><li id="ref-6"><span class="ref-authors">Piotr Zielinski, Shankar Krishnan, Satrajit Chatterjee</span> (2020). <span class="ref-title">Weak and Strong Gradient Directions: Explaining Memorization, Generalization, and Hardness of Examples at Scale</span>. arXiv preprint. <a href="https://arxiv.org/abs/2003.07422" target="_blank" rel="noopener">arXiv:2003.07422 ↗</a></li><li id="ref-7"><span class="ref-authors">Satrajit Chatterjee, Piotr Zielinski</span> (2020). <span class="ref-title">Making Coherence Out of Nothing At All: Measuring the Evolution of Gradient Alignment</span>. arXiv preprint. <a href="https://arxiv.org/abs/2008.01217" target="_blank" rel="noopener">arXiv:2008.01217 ↗</a></li><li id="ref-8"><span class="ref-authors">Stanislav Fort, Paweł Krzysztof Nowak, Stanislaw Jastrzebski, Srini Narayanan</span> (2019). <span class="ref-title">Stiffness: A New Perspective on Generalization in Neural Networks</span>. arXiv preprint, first posted 2019. <a href="https://arxiv.org/abs/1901.09491" target="_blank" rel="noopener">arXiv:1901.09491 ↗</a></li><li id="ref-9"><span class="ref-authors">Kenji Fukumizu, Shun-ichi Amari</span> (2000). <span class="ref-title">Local Minima and Plateaus in Hierarchical Structures of Multilayer Perceptrons</span>. Neural Networks 13(3), 317–327. <a href="https://www.ism.ac.jp/~fukumizu/localmin3.pdf" target="_blank" rel="noopener">fukumizu-amari-2000 ↗</a></li><li id="ref-10"><span class="ref-authors">Kenji Fukumizu, Shoichiro Yamaguchi, Yoh-ichi Mototake, Mirai Tanaka</span> (2019). <span class="ref-title">Semi-flat minima and saddle points by embedding neural networks to overparameterization</span>. NeurIPS 2019. <a href="https://arxiv.org/abs/1906.04868" target="_blank" rel="noopener">arXiv:1906.04868 ↗</a></li><li id="ref-11"><span class="ref-authors">Nasim Rahaman, Aristide Baratin, Devansh Arpit et al.</span> (2019). <span class="ref-title">On the Spectral Bias of Neural Networks</span>. ICML 2019, PMLR 97, 5301–5310. <a href="https://arxiv.org/abs/1806.08734" target="_blank" rel="noopener">arXiv:1806.08734 ↗</a></li><li id="ref-12"><span class="ref-authors">Abdulkadir Canatar, Blake Bordelon, Cengiz Pehlevan</span> (2021). <span class="ref-title">Spectral Bias and Task-Model Alignment Explain Generalization in Kernel Regression and Infinitely Wide Neural Networks</span>. Nature Communications; preprint 2020. <a href="https://arxiv.org/abs/2006.13198" target="_blank" rel="noopener">arXiv:2006.13198 ↗</a></li><li id="ref-13"><span class="ref-authors">Sheng Liu, Jonathan Niles-Weed, Narges Razavian, Carlos Fernandez-Granda</span> (2020). <span class="ref-title">Early-Learning Regularization Prevents Memorization of Noisy Labels</span>. NeurIPS 2020. <a href="https://arxiv.org/abs/2007.00151" target="_blank" rel="noopener">arXiv:2007.00151 ↗</a></li><li id="ref-14"><span class="ref-authors">Berfin Şimşek, François Ged, Arthur Jacot et al.</span> (2021). <span class="ref-title">Geometry of the Loss Landscape in Overparameterized Neural Networks: Symmetries and Invariances</span>. ICML 2021, PMLR 139. <a href="https://arxiv.org/abs/2105.12221" target="_blank" rel="noopener">arXiv:2105.12221 ↗</a></li><li id="ref-15"><span class="ref-authors">Yaoyu Zhang, Zhongwang Zhang, Tao Luo, Zhi-Qin John Xu</span> (2021). <span class="ref-title">Embedding Principle of Loss Landscape of Deep Neural Networks</span>. NeurIPS 2021. <a href="https://arxiv.org/abs/2105.14573" target="_blank" rel="noopener">arXiv:2105.14573 ↗</a></li><li id="ref-16"><span class="ref-authors">Jiajie Zhao, Tao Luo, Yaoyu Zhang</span> (2025). <span class="ref-title">Architecture Induces Structural Invariant Manifolds of Neural Network Training Dynamics</span>. arXiv v2, 30 April 2026. <a href="https://arxiv.org/html/2510.09564v2" target="_blank" rel="noopener">arXiv:2510.09564 ↗</a></li><li id="ref-17"><span class="ref-authors">Yedi Zhang, Andrew Saxe, Peter E. Latham</span> (2025). <span class="ref-title">Saddle-to-Saddle Dynamics Explains A Simplicity Bias Across Neural Network Architectures</span>. arXiv preprint / ICLR 2026 (arXiv:2512.20607). <a href="https://arxiv.org/abs/2512.20607" target="_blank" rel="noopener">arXiv:2512.20607 ↗</a></li><li id="ref-18"><span class="ref-authors">Alethea Power, Yuri Burda, Harri Edwards et al.</span> (2022). <span class="ref-title">Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets</span>. 2022 preprint. <a href="https://arxiv.org/abs/2201.02177" target="_blank" rel="noopener">arXiv:2201.02177 ↗</a></li><li id="ref-19">Standalone Lean 4 formalization (<code>Paper.Ch5</code> and <code>Paper.Ch5Bridge5A–5C</code>, 0 <code>sorry</code>, standard axioms only): <code>theorem_5_1_kron_double_suppression_and_ce_margin_notch</code>, <code>theorem_5_2_two_timescale_separation_and_rank_blowup</code>, <code>theorem_5_3_formal_coherent_fitting_main_theorem</code>, <code>theorem_5_4_large_step_holonomy_reinforcement</code>, <code>theorem_5_5_tubular_e2e_coherent_fitting</code>, <code>ce_saturation_releases_tau_ceiling</code>, <code>k_stage_dynamic_splitting_chain</code>, and <code>squared_loss_splitting_converse</code>.</li><li id="ref-20">Empirical verification suites: <code>experiments/colab/exp137_colab.ipynb</code>, <code>exp139_colab.ipynb</code>, <code>exp140_colab.ipynb</code>, <code>exp142_colab.ipynb</code>, <code>exp143_colab.ipynb</code>, and <code>exp144_colab.ipynb</code>.</li></ol>
           <nav class="chapter-pager" aria-label="Chapter navigation"><a class="pager-link" href="ch4-data-geometry.html"><span class="pager-dir">← Previous</span><span class="pager-title">Ch.4 · Data-Space Laplacian &amp; Kron Hierarchy</span></a><a class="pager-link is-next" href="lean.html"><span class="pager-dir">Next →</span><span class="pager-title">Lean 4 Proof Explorer</span></a></nav>
         </main>
       </div>
 
       <footer class="site-footer">
-        <div>Why Does Deep Learning Generalize? Coherent Fitting — Takuo Hamaguchi (2026) · <a href="mailto:takuo-hamaguchi@proof-mining.ai">takuo-hamaguchi@proof-mining.ai</a> · <a href="https://proof-mining.ai/">proof-mining.ai</a> · <a href="paper.pdf">Paper PDF</a> · <a href="lean.html">Lean 4 Proofs (0 sorry)</a> · <a href="experiments.html#colab">Colab Notebooks</a> · Generated (2026-12-07 20:52 UTC)</div>
+        <div>Why Does Deep Learning Generalize? Coherent Fitting — Takuo Hamaguchi (2026) · <a href="mailto:takuo-hamaguchi@proof-mining.ai">takuo-hamaguchi@proof-mining.ai</a> · <a href="https://proof-mining.ai/">proof-mining.ai</a> · <a href="paper.pdf">Paper PDF</a> · <a href="lean.html">Lean 4 Proofs (0 sorry)</a> · <a href="experiments.html#colab">Colab Notebooks</a> · Generated (2026-12-07 21:07 UTC)</div>
         <div style="margin-top:6px;font-size:12.5px;opacity:0.86;">Written with the assistance of AI agents, whom I gratefully acknowledge; the ideas within spilled from my own thought.</div>
       </footer>
     </div>

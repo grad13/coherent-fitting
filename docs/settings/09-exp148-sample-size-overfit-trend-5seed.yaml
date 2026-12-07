@@ -7,7 +7,7 @@ paper_id: 00-coherent
 paper_section: 2.4 Coherent Fitting Process (Sample-Size Sweep N_train={500,1000,2000,4000}
   & Phase-Plane Overfit Trend, 5-Seed ReLU & tanh)
 group: D_extra_thorough_scaleup
-run_status: queued_extra
+run_status: running (600 runs across 3 shards on Colab GPUs)
 audit_verdict: CLEAN_DESIGN
 intent:
   positioning: Replaces fixed-N brute-force epoch waiting and threshold-sensitive
@@ -31,7 +31,7 @@ intent:
     to expand upon memorization on small-N ReLU or tanh runs, if larger-N phase-plane
     trajectories diverge from the small-N coherent-to-overfit trend curve, or if S0
     > 1e-10.
-script: research/experiments/exp148-sample-size-overfit-trend-5seed/exp148_sample_size_overfit_trend_5seed.py
+script: experiments/exp148-sample-size-overfit-trend-5seed/exp148_sample_size_overfit_trend_5seed.py
 scale:
   seeds:
   - 0

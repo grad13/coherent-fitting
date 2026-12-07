@@ -7,7 +7,8 @@ paper_id: 00-coherent
 paper_section: 2.4 Coherent Fitting Process (End-to-end Two-Law tau_k ratchet + CE
   vs MSE + eta sweep)
 group: B_added_pure_zero_confound
-run_status: running (87/145 runs done, ~2.5-3h remaining)
+run_status: done (145/145 runs completed; 2360 metric & 12145 curve rows; 0 diverged;
+  S0 = 0.0 PASS)
 audit_verdict: CLEAN
 intent:
   positioning: 'Tests the three-level hierarchical wavefront (C=2 -> 20 -> 100 on
@@ -26,7 +27,7 @@ intent:
     if eta = 0.005 matches or exceeds finite-step EoS eta in [0.04, 0.08] in tau_2
     contraction and generalization, or if S0 > 1e-10.
 audit_defects: []
-script: research/experiments/exp144-diptych-two-law-tau-holonomy-e2e/exp144_two_law_tau_holonomy_e2e.py
+script: experiments/exp144-diptych-two-law-tau-holonomy-e2e/exp144_two_law_tau_holonomy_e2e.py
 scale:
   planned_runs: 145
   seeds:

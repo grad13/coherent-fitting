@@ -7,7 +7,7 @@ paper_id: 00-coherent
 paper_section: '2.2 Bridge: Cross-Hessian Lock-On, EoS Glide & 5-Rung Holonomy (5-Seed
   Full-Dataset Large-Model Upgrade)'
 group: D_extra_thorough_scaleup
-run_status: queued_extra
+run_status: running (140 runs across 4 shards on Colab GPUs)
 audit_verdict: CLEAN_DESIGN
 intent:
   positioning: Upgrades single-seed 16k-subset ReLU-only Bridge archives (exp136/exp137)
@@ -26,7 +26,7 @@ intent:
   rejection_criterion: Falsified if 5-seed mean |<v_1(H_theta), u_1(M)>| < 0.30 on
     either ReLU or tanh, if EoS step sizes fail to suppress sigma_1(M) relative to
     sub-EoS step sizes on tanh, or if S0 > 1e-10.
-script: research/experiments/exp149-5seed-fulldata-large-bridge-eos-holonomy/exp149_5seed_fulldata_large_bridge_eos_holonomy.py
+script: experiments/exp149-5seed-fulldata-large-bridge-eos-holonomy/exp149_5seed_fulldata_large_bridge_eos_holonomy.py
 scale:
   seeds:
   - 0

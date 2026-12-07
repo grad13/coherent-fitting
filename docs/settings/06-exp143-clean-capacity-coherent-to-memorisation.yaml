@@ -27,7 +27,7 @@ intent:
     window (clean_subset_acc >= 0.45), if sigma_1(M) varies by > 1.5x across the 16x
     width range W in {8, 32, 128} at N_train=6000, or if S0 != 0.
 audit_defects: []
-script: research/experiments/exp143-diptych-clean-capacity-coherent-to-memorisation-5seed/exp143_clean_capacity_coherent_to_memorisation_5seed.py
+script: experiments/exp143-diptych-clean-capacity-coherent-to-memorisation-5seed/exp143_clean_capacity_coherent_to_memorisation_5seed.py
 scale:
   completed_runs: 135
   metric_rows: 8235

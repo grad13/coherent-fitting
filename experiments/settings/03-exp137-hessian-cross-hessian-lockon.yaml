@@ -34,7 +34,7 @@ audit_defects:
     kept, `CNN + ViT` at `wd == 0.0` is clean.
 - severity: single_seed
   detail: Inherits seed=0 from exp136.
-script: research/experiments/exp137-diptych-hessian-cross-hessian-subspace-alignment/run_exp137.py
+script: experiments/exp137-diptych-hessian-cross-hessian-subspace-alignment/run_exp137.py
 scale:
   metric_rows: 962
   source_checkpoints: Post-hoc spectral evaluation on saved exp136 float16 checkpoints

@@ -29,7 +29,7 @@ audit_defects:
   detail: Does not include `CNN_tanh`; 3072-d MLP pairs do not cross fixed `cos >=
     0.85` by epoch 60 (both addressed in `exp144`). `result.json` lacks top-level
     `controls` array.
-script: research/experiments/exp140-diptych-emergent-cancellation-tension-natural-sgd/exp140_emergent_cancellation_tension_natural_sgd.py
+script: experiments/exp140-diptych-emergent-cancellation-tension-natural-sgd/exp140_emergent_cancellation_tension_natural_sgd.py
 scale:
   runs: 108
   metric_rows: 25884
