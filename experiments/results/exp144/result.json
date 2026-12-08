@@ -15110,5 +15110,11 @@
       "wall_time_sec": 218.66576194763184
     }
   ],
-  "status": "done"
+  "status": "done",
+  "hypothesis_audit": {
+    "H_0_null": "Coarse-to-fine hierarchical fitting, tau_2 contraction, and held-out generalization are preserved unchanged when replacing cross-entropy by step-norm-matched squared loss or taking tiny step sizes eta -> 0.",
+    "H_1_prediction": "(1) Under finite-step CE-SGD, hierarchical accuracy unlocks in strict coarse-to-fine order C=2 > C=20 > C=100 prior to noise memorization; (2) norm-matched squared loss degrades fine-class C=100 margin separation relative to CE; and (3) small step sizes (eta = 0.005) weaken tau_2 contraction and test accuracy relative to finite-step EoS step sizes (eta in [0.04, 0.08]).",
+    "rejection_criteria": "Falsified if fine C=100 fitting precedes coarse C=2/C=20 fitting, if eta = 0.005 matches or exceeds finite-step EoS eta in [0.04, 0.08] in tau_2 contraction and generalization, or if S0 > 1e-10.",
+    "verdict": "H0_rejected"
+  }
 }

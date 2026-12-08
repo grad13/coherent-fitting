@@ -63187,5 +63187,11 @@
       "threshold": "<= 1e-10",
       "passed": true
     }
-  ]
+  ],
+  "hypothesis_audit": {
+    "H_0_null": "Held-out generalization accuracy at class cardinality C depends only on class count C and network capacity, independent of the normalized Dirichlet energy E_U(Y) = tr(Y^T L_U Y) / tr(Y^T D_U Y) of the label partition on L_U.",
+    "H_1_prediction": "At every coarse/fine scale (C in {100, 20, 2} on CIFAR-100; C in {10, 2} on CIFAR-10), natural semantic valley bundling yields strictly lower normalized Dirichlet energy E_U(Y) than matched-C random class bundling (~1.0) and achieves strictly higher held-out test accuracy at matched C.",
+    "rejection_criteria": "Falsified if natural bundling fails to lower E_U(Y) below matched-C random bundling at any scale, if held-out test accuracy under natural bundling does not exceed matched-C random bundling, or if S0 > 1e-10.",
+    "verdict": "H0_rejected"
+  }
 }

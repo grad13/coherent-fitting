@@ -1,5 +1,5 @@
 # 09-exp148-sample-size-overfit-trend-5seed.yaml
-# Paper 00 (`series/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: '09-exp148-sample-size-overfit-trend-5seed'
 exp_id: exp148
 slug: sample-size-overfit-trend-5seed
@@ -7,7 +7,7 @@ paper_id: 00-coherent
 paper_section: 2.4 Coherent Fitting Process (Sample-Size Sweep N_train={500,1000,2000,4000}
   & Phase-Plane Overfit Trend, 5-Seed ReLU & tanh)
 group: D_extra_thorough_scaleup
-run_status: running (600 runs across 3 shards on Colab GPUs)
+run_status: completed (600 runs across 3 shards, 0 diverged)
 audit_verdict: CLEAN_DESIGN
 intent:
   positioning: Replaces fixed-N brute-force epoch waiting and threshold-sensitive

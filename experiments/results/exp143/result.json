@@ -76158,5 +76158,11 @@
       "threshold": "<= 1e-10",
       "passed": true
     }
-  ]
+  ],
+  "hypothesis_audit": {
+    "H_0_null": "Overparameterized unregularized networks (W=128, wd=0, no norm) fit clean and 15%-corrupted training labels concurrently, with Cross-Hessian sensitivity sigma_1(M) scaling monotonically with width W during fitting.",
+    "H_1_prediction": "Throughout the coherent fitting window, clean-subset and held-out test accuracy rise monotonically with N_train while 15% corrupted-subset accuracy stays near chance (<= 0.12) and sigma_1(M) remains width-invariant across W in {8, 32, 128}; under 100% random labels, coherent valley descent vanishes (test acc ~ 0.10).",
+    "rejection_criteria": "Falsified if noisy_subset_acc exceeds 0.20 during the coherent window (clean_subset_acc >= 0.45), if sigma_1(M) varies by > 1.5x across the 16x width range W in {8, 32, 128} at N_train=6000, or if S0 != 0.",
+    "verdict": "H0_rejected"
+  }
 }

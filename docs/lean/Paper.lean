@@ -13,9 +13,9 @@ public import Paper.Ch5Bridge5C
 /-!
 # Paper — Standalone Lean 4 Formalisation of the Monograph Statements
 
-Zero dependency on `research/lean/Statements/` or `StarLib` (depends ONLY on
-Mathlib v4.35.0). Each `Paper.ChX` module contains ONLY the statements appearing
-in Sections 2.1–2.4 (`Ch1`–`Ch5`) of the paper and the minimal definitions/lemmas
-required to prove them (19 chapter theorems + 8 Section-2.4 closure theorems,
-0 `sorry`, standard axioms only).
+Self-contained Lean 4 formalisation depending solely on Mathlib v4.35.0. Each
+`Paper.ChX` module formalises the theorems and supporting multi-layer, dynamic-EoS,
+and stage-splitting closures of Chapters 1–5 (`Ch1`–`Ch5` and `Ch5Bridge5A`–`Ch5Bridge5C`)
+together with the minimal definitions and lemmas required to prove them (`0` `sorry`,
+standard axioms `propext`, `Classical.choice`, and `Quot.sound` only).
 -/

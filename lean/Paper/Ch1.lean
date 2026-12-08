@@ -1981,6 +1981,2408 @@ theorem theorem_1_6_deriving_k_from_cancellation_tension
     · simp_rw [frobSq_smul, ← Finset.sum_mul]; rfl
     · simp_rw [sqNorm_smul, ← Finset.sum_mul]; rfl
 
+/-! ## Section 7: Genuine Arbitrary-Depth Backpropagation and Stage-Lifted SGD Rates (Theorem 1.4 Upgrade) -/
+
+/-- Alias for arbitrary-depth `L` sequential neural network parameter tuples `Params n`. -/
+abbrev ArbitraryDepthNet {L : ℕ} (n : Fin (L + 2) → ℕ) := Params n
+
+@[ext]
+private lemma Layer.ext {d_in d_out : ℕ} {L₁ L₂ : Layer d_in d_out}
+    (hW : L₁.W = L₂.W) (hb : L₁.b = L₂.b) : L₁ = L₂ := by
+  cases L₁; cases L₂; subst hW; subst hb; rfl
+
+/-- Layer-`i` affine pre-activation `z_i(x) = W_i h_i(x) + b_i` of an arbitrary-depth MLP. -/
+def preactivations {L : ℕ} {m : Fin (L + 2) → ℕ} (σ : ℝ → ℝ) (θ : Params m)
+    (x : Fin (m 0) → ℝ) (i : Fin (L + 1)) : Fin (m i.succ) → ℝ :=
+  fun r => ((θ i).W r ⬝ᵥ activations σ θ x i.castSucc) + (θ i).b r
+
+/-- Explicit reverse-mode backpropagated pre-activation sensitivities `δ_i = ∂L / ∂z_i`
+across all layers `i : Fin (L + 1)` of an arbitrary-depth network (`δ_L = δ_out`, and
+`δ_i = σ'(z_i) ⊙ (W_{i+1}ᵀ δ_{i+1})` for `i < L`). -/
+def backpropSensitivities {L : ℕ} {m : Fin (L + 2) → ℕ}
+    (σ σ' : ℝ → ℝ) (θ : Params m) (x : Fin (m 0) → ℝ)
+    (δ_out : Fin (m (Fin.last (L + 1))) → ℝ) :
+    (i : Fin (L + 1)) → Fin (m i.succ) → ℝ :=
+  Fin.reverseInduction δ_out fun i δ_next r =>
+    σ' (preactivations σ θ x i.castSucc r) * (((θ i.succ).Wᵀ *ᵥ δ_next) r)
+
+private lemma backpropSensitivities_last {L : ℕ} {m : Fin (L + 2) → ℕ}
+    (σ σ' : ℝ → ℝ) (θ : Params m) (x : Fin (m 0) → ℝ)
+    (δ_out : Fin (m (Fin.last (L + 1))) → ℝ) :
+    backpropSensitivities σ σ' θ x δ_out (Fin.last L) = δ_out := by
+  unfold backpropSensitivities; exact Fin.reverseInduction_last
+
+private lemma backpropSensitivities_castSucc {L : ℕ} {m : Fin (L + 2) → ℕ}
+    (σ σ' : ℝ → ℝ) (θ : Params m) (x : Fin (m 0) → ℝ)
+    (δ_out : Fin (m (Fin.last (L + 1))) → ℝ) (i : Fin L) (r : Fin (m i.castSucc.succ)) :
+    backpropSensitivities σ σ' θ x δ_out i.castSucc r =
+      σ' (preactivations σ θ x i.castSucc r) *
+        (((θ i.succ).Wᵀ *ᵥ backpropSensitivities σ σ' θ x δ_out i.succ) r) := by
+  unfold backpropSensitivities; rw [Fin.reverseInduction_castSucc]
+
+/-- Explicit reverse-mode parameter gradients `(∇_{W_i} L, ∇_{b_i} L)` at every layer
+`i : Fin (L + 1)` of an arbitrary-depth network (`∇_{W_i} L = δ_i h_iᵀ`, `∇_{b_i} L = δ_i`). -/
+def backpropGrad {L : ℕ} {m : Fin (L + 2) → ℕ}
+    (σ σ' : ℝ → ℝ) (θ : Params m) (x : Fin (m 0) → ℝ)
+    (δ_out : Fin (m (Fin.last (L + 1))) → ℝ) : Params m :=
+  let δ := backpropSensitivities σ σ' θ x δ_out
+  let h := activations σ θ x
+  fun i =>
+    { W := fun r col => δ i r * h i.castSucc col
+      b := fun r => δ i r }
+
+/-- One finite-`η` plain SGD step on an arbitrary-depth network using `backpropGrad`. -/
+def mlpSgdStep {L : ℕ} {m : Fin (L + 2) → ℕ}
+    (σ σ' : ℝ → ℝ) (θ : Params m) (x : Fin (m 0) → ℝ)
+    (δ_out : Fin (m (Fin.last (L + 1))) → ℝ) (η : ℝ) : Params m :=
+  let g := backpropGrad σ σ' θ x δ_out
+  fun i =>
+    { W := (θ i).W - η • (g i).W
+      b := (θ i).b - η • (g i).b }
+
+/-- One finite-`η` layerwise rate-scaled SGD step on an arbitrary-depth network. -/
+def mlpRateSgdStep {L : ℕ} {m : Fin (L + 2) → ℕ}
+    (rateW rateB : Fin (L + 1) → ℝ)
+    (σ σ' : ℝ → ℝ) (θ : Params m) (x : Fin (m 0) → ℝ)
+    (δ_out : Fin (m (Fin.last (L + 1))) → ℝ) (η : ℝ) : Params m :=
+  let g := backpropGrad σ σ' θ x δ_out
+  fun i =>
+    { W := (θ i).W - (rateW i * η) • (g i).W
+      b := (θ i).b - (rateB i * η) • (g i).b }
+
+/-- Multi-step finite-`η` plain SGD trajectory on an arbitrary-depth network. -/
+def mlpSgdTraj {L : ℕ} {m : Fin (L + 2) → ℕ}
+    (σ σ' : ℝ → ℝ) (x_seq : ℕ → Fin (m 0) → ℝ)
+    (δ_seq : ℕ → Fin (m (Fin.last (L + 1))) → ℝ) (η_seq : ℕ → ℝ)
+    (θ₀ : Params m) : ℕ → Params m
+  | 0 => θ₀
+  | t + 1 => mlpSgdStep σ σ' (mlpSgdTraj σ σ' x_seq δ_seq η_seq θ₀ t)
+      (x_seq t) (δ_seq t) (η_seq t)
+
+/-- Multi-step finite-`η` layerwise rate-scaled SGD trajectory on an arbitrary-depth network. -/
+def mlpRateSgdTraj {L : ℕ} {m : Fin (L + 2) → ℕ}
+    (rateW rateB : Fin (L + 1) → ℝ)
+    (σ σ' : ℝ → ℝ) (x_seq : ℕ → Fin (m 0) → ℝ)
+    (δ_seq : ℕ → Fin (m (Fin.last (L + 1))) → ℝ) (η_seq : ℕ → ℝ)
+    (θ₀ : Params m) : ℕ → Params m
+  | 0 => θ₀
+  | t + 1 => mlpRateSgdStep rateW rateB σ σ'
+      (mlpRateSgdTraj rateW rateB σ σ' x_seq δ_seq η_seq θ₀ t)
+      (x_seq t) (δ_seq t) (η_seq t)
+
+/-- General arbitrary-depth mixed-allocation copy embedding with multiplicities `c`
+and per-stage mixing vectors `a t : Fin (c t) → ℝ`. -/
+def mixedKroneckerEmbed {L : ℕ} {n : Fin (L + 2) → ℕ}
+    (c : Fin (L + 2) → ℕ) (hc : ∀ t, 0 < c t)
+    (a : (t : Fin (L + 2)) → Fin (c t) → ℝ)
+    (θ : Params n) : Params (fun t => c t * n t) :=
+  fun i =>
+    { W := fun r col =>
+        a i.castSucc ⟨col.val % c i.castSucc, Nat.mod_lt col.val (hc i.castSucc)⟩ *
+          (θ i).W ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩
+            ⟨col.val / c i.castSucc, Nat.div_lt_of_lt_mul col.isLt⟩
+      b := fun r => (θ i).b ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩ }
+
+/-- Multiplicities for lifting a single internal hidden stage `ℓ : Fin L` by `k` copies
+(hidden activation `ℓ.castSucc.succ` has multiplicity `k`; all other layers have multiplicity `1`). -/
+def stageMult {L : ℕ} (ℓ : Fin L) (k : ℕ) : Fin (L + 2) → ℕ :=
+  fun t => if t = ℓ.castSucc.succ then k else 1
+
+/-- Width profile obtained by lifting internal hidden stage `ℓ : Fin L` by `k` copies. -/
+def stageWidths {L : ℕ} (n : Fin (L + 2) → ℕ) (ℓ : Fin L) (k : ℕ) : Fin (L + 2) → ℕ :=
+  fun t => stageMult ℓ k t * n t
+
+/-- Per-layer mixing profile placing `a : Fin k → ℝ` at internal stage `ℓ` and `1` elsewhere. -/
+def stageAlloc {L : ℕ} (ℓ : Fin L) {k : ℕ} (a : Fin k → ℝ)
+    (t : Fin (L + 2)) (q : Fin (stageMult ℓ k t)) : ℝ :=
+  if h : t = ℓ.castSucc.succ then
+    a ⟨q.val, by simpa [stageMult, h] using q.isLt⟩
+  else 1
+
+/-- Lift internal hidden stage `ℓ : Fin L` of an arbitrary-depth network `θ : Params n` into
+`k` synchronized incoming copies (`W̃_ℓ^{(j)} = W_ℓ`, `b̃_ℓ^{(j)} = b_ℓ`) and `a`-mixed outgoing
+columns (`W̃_{ℓ+1}^{(:, j)} = a_j W_{ℓ+1}`, `b̃_{ℓ+1} = b_{ℓ+1}`). -/
+def liftStage {L : ℕ} {n : Fin (L + 2) → ℕ}
+    (θ : Params n) (ℓ : Fin L) {k : ℕ} (hk : 0 < k) (a : Fin k → ℝ) :
+    Params (stageWidths n ℓ k) :=
+  mixedKroneckerEmbed (stageMult ℓ k)
+    (fun t => by unfold stageMult; split_ifs; exact hk; exact Nat.zero_lt_one)
+    (stageAlloc ℓ a) θ
+
+/-- Canonical coordinate index `u : Fin (n t)` at any unlifted layer `t ≠ ℓ.castSucc.succ`. -/
+def unliftedIdx {L : ℕ} {n : Fin (L + 2) → ℕ} {ℓ : Fin L} {k : ℕ}
+    {t : Fin (L + 2)} (ht : t ≠ ℓ.castSucc.succ) (u : Fin (n t)) :
+    Fin (stageWidths n ℓ k t) :=
+  ⟨u.val, by simp [stageWidths, stageMult, ht, u.isLt]⟩
+
+/-- Canonical `(u, j)` coordinate index at the lifted hidden stage `ℓ.castSucc.succ`
+for base neuron `u : Fin (n ℓ.castSucc.succ)` and copy `j : Fin k`. -/
+def liftedCopyIdx {L : ℕ} {n : Fin (L + 2) → ℕ} (ℓ : Fin L) {k : ℕ}
+    (u : Fin (n ℓ.castSucc.succ)) (j : Fin k) :
+    Fin (stageWidths n ℓ k ℓ.castSucc.succ) :=
+  ⟨k * u.val + j.val, by
+    have hu : u.val + 1 ≤ n ℓ.castSucc.succ := u.isLt
+    have hj : j.val < k := j.isLt
+    show k * u.val + j.val < stageMult ℓ k ℓ.castSucc.succ * n ℓ.castSucc.succ
+    simp only [stageMult, ↓reduceIte]
+    nlinarith⟩
+
+/-- Reindex an input vector `x : Fin (n 0) → ℝ` onto `stageWidths n ℓ k 0 = 1 * n 0`. -/
+def stageInputLift {L : ℕ} {n : Fin (L + 2) → ℕ} (ℓ : Fin L) (k : ℕ)
+    (x : Fin (n 0) → ℝ) : Fin (stageWidths n ℓ k 0) → ℝ :=
+  fun j => x ⟨j.val, by
+    have hj := j.isLt
+    have h0 : (0 : Fin (L + 2)) ≠ ℓ.castSucc.succ := (Fin.succ_ne_zero _).symm
+    simpa [stageWidths, stageMult, h0] using hj⟩
+
+/-- Reindex an output vector `δ : Fin (n (Fin.last (L + 1))) → ℝ` onto
+`stageWidths n ℓ k (Fin.last (L + 1)) = 1 * n (Fin.last (L + 1))`. -/
+def stageOutputLift {L : ℕ} {n : Fin (L + 2) → ℕ} (ℓ : Fin L) (k : ℕ)
+    (δ : Fin (n (Fin.last (L + 1))) → ℝ) :
+    Fin (stageWidths n ℓ k (Fin.last (L + 1))) → ℝ :=
+  fun o => δ ⟨o.val, by
+    have ho := o.isLt
+    have hL : Fin.last (L + 1) ≠ ℓ.castSucc.succ := by
+      intro h
+      have hval := congrArg Fin.val h
+      simp [Fin.last] at hval
+      omega
+    simpa [stageWidths, stageMult, hL] using ho⟩
+
+private lemma mixedKroneckerEmbed_activations {L : ℕ} {n : Fin (L + 2) → ℕ}
+    (c : Fin (L + 2) → ℕ) (hc : ∀ t, 0 < c t) (hc0 : c 0 = 1)
+    (a : (t : Fin (L + 2)) → Fin (c t) → ℝ)
+    (ha : ∀ t, ∑ q : Fin (c t), a t q = 1)
+    (σ : ℝ → ℝ) (θ : Params n) (x : Fin (n 0) → ℝ) :
+    ∀ (t : Fin (L + 2)) (r : Fin (c t * n t)),
+      activations σ (mixedKroneckerEmbed c hc a θ)
+        (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩) t r =
+      activations σ θ x t ⟨r.val / c t, Nat.div_lt_of_lt_mul r.isLt⟩ := by
+  intro t
+  induction t using Fin.induction with
+  | zero =>
+    intro r
+    change x ⟨r.val, _⟩ = x ⟨r.val / c 0, _⟩
+    congr 1; ext; simp [hc0]
+  | succ i ih =>
+    intro r
+    rw [activations_succ, activations_succ]
+    have hdot : (mixedKroneckerEmbed c hc a θ i).W r ⬝ᵥ
+          activations σ (mixedKroneckerEmbed c hc a θ)
+            (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩) i.castSucc =
+        (θ i).W ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩ ⬝ᵥ
+          activations σ θ x i.castSucc := by
+      unfold dotProduct
+      rw [← (kronEquiv (c i.castSucc) (n i.castSucc) (hc i.castSucc)).sum_comp,
+        Fintype.sum_prod_type]
+      calc ∑ u : Fin (n i.castSucc), ∑ q : Fin (c i.castSucc),
+              (mixedKroneckerEmbed c hc a θ i).W r
+                (kronEquiv (c i.castSucc) (n i.castSucc) (hc i.castSucc) (u, q)) *
+                activations σ (mixedKroneckerEmbed c hc a θ)
+                  (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩) i.castSucc
+                  (kronEquiv (c i.castSucc) (n i.castSucc) (hc i.castSucc) (u, q))
+          = ∑ u : Fin (n i.castSucc), ∑ q : Fin (c i.castSucc),
+              (a i.castSucc q *
+                ((θ i).W ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩ u *
+                  activations σ θ x i.castSucc u)) := by
+            refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun q _ => ?_
+            rw [ih]
+            have hdiv : (c i.castSucc * u.val + q.val) / c i.castSucc = u.val := by
+              rw [Nat.mul_add_div (hc i.castSucc), Nat.div_eq_of_lt q.isLt, add_zero]
+            have hmod : (c i.castSucc * u.val + q.val) % c i.castSucc = q.val := by
+              rw [Nat.mul_add_mod, Nat.mod_eq_of_lt q.isLt]
+            simp only [mixedKroneckerEmbed, kronEquiv, Equiv.coe_fn_mk]
+            have hidx : (⟨(c i.castSucc * u.val + q.val) / c i.castSucc,
+                Nat.div_lt_of_lt_mul (kronEquiv (c i.castSucc) (n i.castSucc) (hc i.castSucc) (u, q)).isLt⟩ :
+                Fin (n i.castSucc)) = u := Fin.ext hdiv
+            have hq : (⟨(c i.castSucc * u.val + q.val) % c i.castSucc,
+                Nat.mod_lt _ (hc i.castSucc)⟩ : Fin (c i.castSucc)) = q := Fin.ext hmod
+            rw [hidx, hq]; ring
+        _ = ∑ u : Fin (n i.castSucc),
+              (θ i).W ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩ u *
+                activations σ θ x i.castSucc u := by
+            refine Finset.sum_congr rfl fun u _ => ?_
+            rw [← Finset.sum_mul, ha i.castSucc, one_mul]
+    rw [hdot]; rfl
+
+private lemma mixedKroneckerEmbed_preactivations {L : ℕ} {n : Fin (L + 2) → ℕ}
+    (c : Fin (L + 2) → ℕ) (hc : ∀ t, 0 < c t) (hc0 : c 0 = 1)
+    (a : (t : Fin (L + 2)) → Fin (c t) → ℝ)
+    (ha : ∀ t, ∑ q : Fin (c t), a t q = 1)
+    (σ : ℝ → ℝ) (θ : Params n) (x : Fin (n 0) → ℝ)
+    (i : Fin (L + 1)) (r : Fin (c i.succ * n i.succ)) :
+    preactivations σ (mixedKroneckerEmbed c hc a θ)
+      (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩) i r =
+    preactivations σ θ x i ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩ := by
+  unfold preactivations
+  have hdot : (mixedKroneckerEmbed c hc a θ i).W r ⬝ᵥ
+        activations σ (mixedKroneckerEmbed c hc a θ)
+          (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩) i.castSucc =
+      (θ i).W ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩ ⬝ᵥ
+        activations σ θ x i.castSucc := by
+    unfold dotProduct
+    rw [← (kronEquiv (c i.castSucc) (n i.castSucc) (hc i.castSucc)).sum_comp,
+      Fintype.sum_prod_type]
+    calc ∑ u : Fin (n i.castSucc), ∑ q : Fin (c i.castSucc),
+            (mixedKroneckerEmbed c hc a θ i).W r
+              (kronEquiv (c i.castSucc) (n i.castSucc) (hc i.castSucc) (u, q)) *
+              activations σ (mixedKroneckerEmbed c hc a θ)
+                (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩) i.castSucc
+                (kronEquiv (c i.castSucc) (n i.castSucc) (hc i.castSucc) (u, q))
+        = ∑ u : Fin (n i.castSucc), ∑ q : Fin (c i.castSucc),
+            (a i.castSucc q *
+              ((θ i).W ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩ u *
+                activations σ θ x i.castSucc u)) := by
+          refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun q _ => ?_
+          rw [mixedKroneckerEmbed_activations c hc hc0 a ha σ θ x i.castSucc]
+          have hdiv : (c i.castSucc * u.val + q.val) / c i.castSucc = u.val := by
+            rw [Nat.mul_add_div (hc i.castSucc), Nat.div_eq_of_lt q.isLt, add_zero]
+          have hmod : (c i.castSucc * u.val + q.val) % c i.castSucc = q.val := by
+            rw [Nat.mul_add_mod, Nat.mod_eq_of_lt q.isLt]
+          simp only [mixedKroneckerEmbed, kronEquiv, Equiv.coe_fn_mk]
+          have hidx : (⟨(c i.castSucc * u.val + q.val) / c i.castSucc,
+              Nat.div_lt_of_lt_mul (kronEquiv (c i.castSucc) (n i.castSucc) (hc i.castSucc) (u, q)).isLt⟩ :
+              Fin (n i.castSucc)) = u := Fin.ext hdiv
+          have hq : (⟨(c i.castSucc * u.val + q.val) % c i.castSucc,
+              Nat.mod_lt _ (hc i.castSucc)⟩ : Fin (c i.castSucc)) = q := Fin.ext hmod
+          rw [hidx, hq]; ring
+      _ = ∑ u : Fin (n i.castSucc),
+            (θ i).W ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩ u *
+              activations σ θ x i.castSucc u := by
+          refine Finset.sum_congr rfl fun u _ => ?_
+          rw [← Finset.sum_mul, ha i.castSucc, one_mul]
+  rw [hdot]; rfl
+
+private lemma mixedKroneckerEmbed_sensitivities {L : ℕ} {n : Fin (L + 2) → ℕ}
+    (c : Fin (L + 2) → ℕ) (hc : ∀ t, 0 < c t) (hc0 : c 0 = 1)
+    (hcL : c (Fin.last (L + 1)) = 1)
+    (a : (t : Fin (L + 2)) → Fin (c t) → ℝ)
+    (ha : ∀ t, ∑ q : Fin (c t), a t q = 1)
+    (σ σ' : ℝ → ℝ) (θ : Params n) (x : Fin (n 0) → ℝ)
+    (δ_out : Fin (n (Fin.last (L + 1))) → ℝ) :
+    ∀ (i : Fin (L + 1)) (r : Fin (c i.succ * n i.succ)),
+      backpropSensitivities σ σ' (mixedKroneckerEmbed c hc a θ)
+        (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩)
+        (fun o => δ_out ⟨o.val, by simpa [hcL] using o.isLt⟩) i r =
+      a i.succ ⟨r.val % c i.succ, Nat.mod_lt r.val (hc i.succ)⟩ *
+        backpropSensitivities σ σ' θ x δ_out i ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩ := by
+  intro i
+  induction i using Fin.reverseInduction with
+  | last =>
+    intro r
+    rw [backpropSensitivities_last, backpropSensitivities_last]
+    have hsucc : (Fin.last L).succ = Fin.last (L + 1) := rfl
+    have ha1 : a (Fin.last L).succ
+        ⟨r.val % c (Fin.last L).succ, Nat.mod_lt r.val (hc (Fin.last L).succ)⟩ = 1 := by
+      have hsum := ha (Fin.last L).succ
+      let q0 : Fin (c (Fin.last L).succ) :=
+        ⟨r.val % c (Fin.last L).succ, Nat.mod_lt r.val (hc (Fin.last L).succ)⟩
+      rw [Finset.sum_eq_single q0] at hsum
+      · exact hsum
+      · intro q _ hq
+        exfalso; apply hq; ext
+        have hq1 : q.val < 1 := by simpa [hsucc, hcL] using q.isLt
+        have hq0 : q0.val < 1 := by simpa [hsucc, hcL] using q0.isLt
+        omega
+      · intro h; exact absurd (Finset.mem_univ q0) h
+    have hdiv : ∀ m : ℕ, m / c (Fin.last L).succ = m := fun m => by
+      change m / c (Fin.last (L + 1)) = m
+      simp [hcL]
+    have hidx : (⟨r.val, by simpa [hcL] using r.isLt⟩ : Fin (n (Fin.last (L + 1)))) =
+        ⟨r.val / c (Fin.last L).succ, Nat.div_lt_of_lt_mul r.isLt⟩ :=
+      Fin.ext (hdiv r.val).symm
+    calc δ_out ⟨r.val, by simpa [hcL] using r.isLt⟩
+        = δ_out ⟨r.val / c (Fin.last L).succ, Nat.div_lt_of_lt_mul r.isLt⟩ := congrArg δ_out hidx
+      _ = 1 * δ_out ⟨r.val / c (Fin.last L).succ, Nat.div_lt_of_lt_mul r.isLt⟩ := (one_mul _).symm
+      _ = a (Fin.last L).succ ⟨r.val % c (Fin.last L).succ, Nat.mod_lt r.val (hc (Fin.last L).succ)⟩ *
+            δ_out ⟨r.val / c (Fin.last L).succ, Nat.div_lt_of_lt_mul r.isLt⟩ := by rw [ha1]
+  | cast i ih =>
+    intro r
+    rw [backpropSensitivities_castSucc, backpropSensitivities_castSucc]
+    rw [mixedKroneckerEmbed_preactivations c hc hc0 a ha σ θ x i.castSucc r]
+    have hback : (((mixedKroneckerEmbed c hc a θ i.succ).Wᵀ *ᵥ
+          backpropSensitivities σ σ' (mixedKroneckerEmbed c hc a θ)
+            (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩)
+            (fun o => δ_out ⟨o.val, by simpa [hcL] using o.isLt⟩) i.succ) r) =
+        a i.castSucc.succ ⟨r.val % c i.castSucc.succ, Nat.mod_lt r.val (hc i.castSucc.succ)⟩ *
+          (((θ i.succ).Wᵀ *ᵥ backpropSensitivities σ σ' θ x δ_out i.succ)
+            ⟨r.val / c i.castSucc.succ, Nat.div_lt_of_lt_mul r.isLt⟩) := by
+      simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply]
+      rw [← (kronEquiv (c i.succ.succ) (n i.succ.succ) (hc i.succ.succ)).sum_comp,
+        Fintype.sum_prod_type]
+      calc ∑ v : Fin (n i.succ.succ), ∑ q : Fin (c i.succ.succ),
+              (mixedKroneckerEmbed c hc a θ i.succ).W
+                (kronEquiv (c i.succ.succ) (n i.succ.succ) (hc i.succ.succ) (v, q)) r *
+              backpropSensitivities σ σ' (mixedKroneckerEmbed c hc a θ)
+                (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩)
+                (fun o => δ_out ⟨o.val, by simpa [hcL] using o.isLt⟩) i.succ
+                (kronEquiv (c i.succ.succ) (n i.succ.succ) (hc i.succ.succ) (v, q))
+          = ∑ v : Fin (n i.succ.succ), ∑ q : Fin (c i.succ.succ),
+              (a i.castSucc.succ ⟨r.val % c i.castSucc.succ, Nat.mod_lt r.val (hc i.castSucc.succ)⟩ *
+                (θ i.succ).W v ⟨r.val / c i.castSucc.succ, Nat.div_lt_of_lt_mul r.isLt⟩ *
+                (a i.succ.succ q * backpropSensitivities σ σ' θ x δ_out i.succ v)) := by
+            refine Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun q _ => ?_
+            rw [ih]
+            have hdiv : (c i.succ.succ * v.val + q.val) / c i.succ.succ = v.val := by
+              rw [Nat.mul_add_div (hc i.succ.succ), Nat.div_eq_of_lt q.isLt, add_zero]
+            have hmod : (c i.succ.succ * v.val + q.val) % c i.succ.succ = q.val := by
+              rw [Nat.mul_add_mod, Nat.mod_eq_of_lt q.isLt]
+            simp only [mixedKroneckerEmbed, kronEquiv, Equiv.coe_fn_mk]
+            have hv : (⟨(c i.succ.succ * v.val + q.val) / c i.succ.succ,
+                Nat.div_lt_of_lt_mul (kronEquiv (c i.succ.succ) (n i.succ.succ) (hc i.succ.succ) (v, q)).isLt⟩ :
+                Fin (n i.succ.succ)) = v := Fin.ext hdiv
+            have hq : (⟨(c i.succ.succ * v.val + q.val) % c i.succ.succ,
+                Nat.mod_lt _ (hc i.succ.succ)⟩ : Fin (c i.succ.succ)) = q := Fin.ext hmod
+            rw [hv, hq]; rfl
+        _ = a i.castSucc.succ ⟨r.val % c i.castSucc.succ, Nat.mod_lt r.val (hc i.castSucc.succ)⟩ *
+              ∑ v : Fin (n i.succ.succ),
+                (θ i.succ).W v ⟨r.val / c i.castSucc.succ, Nat.div_lt_of_lt_mul r.isLt⟩ *
+                  backpropSensitivities σ σ' θ x δ_out i.succ v := by
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun v _ => ?_
+            have hpull : ∑ q : Fin (c i.succ.succ),
+                a i.castSucc.succ ⟨r.val % c i.castSucc.succ, Nat.mod_lt r.val (hc i.castSucc.succ)⟩ *
+                  (θ i.succ).W v ⟨r.val / c i.castSucc.succ, Nat.div_lt_of_lt_mul r.isLt⟩ *
+                  (a i.succ.succ q * backpropSensitivities σ σ' θ x δ_out i.succ v) =
+                (∑ q : Fin (c i.succ.succ), a i.succ.succ q) *
+                  (a i.castSucc.succ ⟨r.val % c i.castSucc.succ, Nat.mod_lt r.val (hc i.castSucc.succ)⟩ *
+                    ((θ i.succ).W v ⟨r.val / c i.castSucc.succ, Nat.div_lt_of_lt_mul r.isLt⟩ *
+                      backpropSensitivities σ σ' θ x δ_out i.succ v)) := by
+              rw [Finset.sum_mul]
+              exact Finset.sum_congr rfl fun q _ => by ring
+            rw [hpull, ha i.succ.succ, one_mul]
+    rw [hback]; ring
+
+private lemma mixedKroneckerEmbed_grad {L : ℕ} {n : Fin (L + 2) → ℕ}
+    (c : Fin (L + 2) → ℕ) (hc : ∀ t, 0 < c t) (hc0 : c 0 = 1)
+    (hcL : c (Fin.last (L + 1)) = 1)
+    (a : (t : Fin (L + 2)) → Fin (c t) → ℝ)
+    (ha : ∀ t, ∑ q : Fin (c t), a t q = 1)
+    (σ σ' : ℝ → ℝ) (θ : Params n) (x : Fin (n 0) → ℝ)
+    (δ_out : Fin (n (Fin.last (L + 1))) → ℝ) (i : Fin (L + 1)) :
+    (∀ (r : Fin (c i.succ * n i.succ)) (col : Fin (c i.castSucc * n i.castSucc)),
+      (backpropGrad σ σ' (mixedKroneckerEmbed c hc a θ)
+        (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩)
+        (fun o => δ_out ⟨o.val, by simpa [hcL] using o.isLt⟩) i).W r col =
+      a i.succ ⟨r.val % c i.succ, Nat.mod_lt r.val (hc i.succ)⟩ *
+        (backpropGrad σ σ' θ x δ_out i).W
+          ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩
+          ⟨col.val / c i.castSucc, Nat.div_lt_of_lt_mul col.isLt⟩) ∧
+    (∀ (r : Fin (c i.succ * n i.succ)),
+      (backpropGrad σ σ' (mixedKroneckerEmbed c hc a θ)
+        (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩)
+        (fun o => δ_out ⟨o.val, by simpa [hcL] using o.isLt⟩) i).b r =
+      a i.succ ⟨r.val % c i.succ, Nat.mod_lt r.val (hc i.succ)⟩ *
+        (backpropGrad σ σ' θ x δ_out i).b
+          ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩) := by
+  constructor
+  · intro r col
+    simp only [backpropGrad]
+    rw [mixedKroneckerEmbed_sensitivities c hc hc0 hcL a ha σ σ' θ x δ_out i r,
+      mixedKroneckerEmbed_activations c hc hc0 a ha σ θ x i.castSucc col]
+    ring
+  · intro r
+    simp only [backpropGrad]
+    exact mixedKroneckerEmbed_sensitivities c hc hc0 hcL a ha σ σ' θ x δ_out i r
+
+private lemma mixedKroneckerEmbed_grad_norms {L : ℕ} {n : Fin (L + 2) → ℕ}
+    (c : Fin (L + 2) → ℕ) (hc : ∀ t, 0 < c t) (hc0 : c 0 = 1)
+    (hcL : c (Fin.last (L + 1)) = 1)
+    (a : (t : Fin (L + 2)) → Fin (c t) → ℝ)
+    (ha : ∀ t, ∑ q : Fin (c t), a t q = 1)
+    (σ σ' : ℝ → ℝ) (θ : Params n) (x : Fin (n 0) → ℝ)
+    (δ_out : Fin (n (Fin.last (L + 1))) → ℝ) (i : Fin (L + 1)) :
+    frobSq (backpropGrad σ σ' (mixedKroneckerEmbed c hc a θ)
+      (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩)
+      (fun o => δ_out ⟨o.val, by simpa [hcL] using o.isLt⟩) i).W =
+      (c i.castSucc : ℝ) * sqNorm (a i.succ) * frobSq (backpropGrad σ σ' θ x δ_out i).W ∧
+    sqNorm (backpropGrad σ σ' (mixedKroneckerEmbed c hc a θ)
+      (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩)
+      (fun o => δ_out ⟨o.val, by simpa [hcL] using o.isLt⟩) i).b =
+      sqNorm (a i.succ) * sqNorm (backpropGrad σ σ' θ x δ_out i).b := by
+  obtain ⟨hW, hb⟩ := mixedKroneckerEmbed_grad c hc hc0 hcL a ha σ σ' θ x δ_out i
+  constructor
+  · unfold frobSq frobNormSq sqNorm
+    rw [← (kronEquiv (c i.succ) (n i.succ) (hc i.succ)).sum_comp, Fintype.sum_prod_type]
+    simp_rw [← (kronEquiv (c i.castSucc) (n i.castSucc) (hc i.castSucc)).sum_comp,
+      Fintype.sum_prod_type]
+    have hterm : ∀ (u : Fin (n i.succ)) (qr : Fin (c i.succ))
+        (v : Fin (n i.castSucc)) (qc : Fin (c i.castSucc)),
+        ((backpropGrad σ σ' (mixedKroneckerEmbed c hc a θ)
+          (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩)
+          (fun o => δ_out ⟨o.val, by simpa [hcL] using o.isLt⟩) i).W
+          (kronEquiv (c i.succ) (n i.succ) (hc i.succ) (u, qr))
+          (kronEquiv (c i.castSucc) (n i.castSucc) (hc i.castSucc) (v, qc))) ^ 2 =
+        (a i.succ qr) ^ 2 * ((backpropGrad σ σ' θ x δ_out i).W u v) ^ 2 := by
+      intro u qr v qc
+      rw [hW]
+      have hdr : (c i.succ * u.val + qr.val) / c i.succ = u.val := by
+        rw [Nat.mul_add_div (hc i.succ), Nat.div_eq_of_lt qr.isLt, add_zero]
+      have hmr : (c i.succ * u.val + qr.val) % c i.succ = qr.val := by
+        rw [Nat.mul_add_mod, Nat.mod_eq_of_lt qr.isLt]
+      have hdc : (c i.castSucc * v.val + qc.val) / c i.castSucc = v.val := by
+        rw [Nat.mul_add_div (hc i.castSucc), Nat.div_eq_of_lt qc.isLt, add_zero]
+      have hu : (⟨(c i.succ * u.val + qr.val) / c i.succ,
+          Nat.div_lt_of_lt_mul (kronEquiv (c i.succ) (n i.succ) (hc i.succ) (u, qr)).isLt⟩ :
+          Fin (n i.succ)) = u := Fin.ext hdr
+      have hqr : (⟨(c i.succ * u.val + qr.val) % c i.succ,
+          Nat.mod_lt (c i.succ * u.val + qr.val) (hc i.succ)⟩ : Fin (c i.succ)) = qr := Fin.ext hmr
+      have hv : (⟨(c i.castSucc * v.val + qc.val) / c i.castSucc,
+          Nat.div_lt_of_lt_mul (kronEquiv (c i.castSucc) (n i.castSucc) (hc i.castSucc) (v, qc)).isLt⟩ :
+          Fin (n i.castSucc)) = v := Fin.ext hdc
+      simp only [kronEquiv, Equiv.coe_fn_mk]
+      rw [hu, hqr, hv, mul_pow]
+    simp_rw [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    calc ∑ u : Fin (n i.succ), ∑ qr : Fin (c i.succ),
+            ∑ v : Fin (n i.castSucc), (c i.castSucc : ℝ) *
+              ((a i.succ qr) ^ 2 * ((backpropGrad σ σ' θ x δ_out i).W u v) ^ 2)
+        = ∑ u : Fin (n i.succ), ∑ qr : Fin (c i.succ),
+            (c i.castSucc : ℝ) * (a i.succ qr) ^ 2 *
+              ∑ v : Fin (n i.castSucc), ((backpropGrad σ σ' θ x δ_out i).W u v) ^ 2 := by
+          refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun qr _ => ?_
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun v _ => by ring
+      _ = ∑ u : Fin (n i.succ),
+            ((c i.castSucc : ℝ) * (∑ qr : Fin (c i.succ), (a i.succ qr) ^ 2)) *
+              ∑ v : Fin (n i.castSucc), ((backpropGrad σ σ' θ x δ_out i).W u v) ^ 2 := by
+          refine Finset.sum_congr rfl fun u _ => ?_
+          rw [← Finset.sum_mul, ← Finset.mul_sum]
+      _ = (c i.castSucc : ℝ) * (∑ qr : Fin (c i.succ), (a i.succ qr) ^ 2) *
+            ∑ u : Fin (n i.succ), ∑ v : Fin (n i.castSucc),
+              ((backpropGrad σ σ' θ x δ_out i).W u v) ^ 2 := by
+          rw [← Finset.mul_sum]
+  · unfold sqNorm
+    rw [← (kronEquiv (c i.succ) (n i.succ) (hc i.succ)).sum_comp, Fintype.sum_prod_type]
+    have hterm : ∀ (u : Fin (n i.succ)) (qr : Fin (c i.succ)),
+        ((backpropGrad σ σ' (mixedKroneckerEmbed c hc a θ)
+          (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩)
+          (fun o => δ_out ⟨o.val, by simpa [hcL] using o.isLt⟩) i).b
+          (kronEquiv (c i.succ) (n i.succ) (hc i.succ) (u, qr))) ^ 2 =
+        (a i.succ qr) ^ 2 * ((backpropGrad σ σ' θ x δ_out i).b u) ^ 2 := by
+      intro u qr
+      rw [hb]
+      have hdr : (c i.succ * u.val + qr.val) / c i.succ = u.val := by
+        rw [Nat.mul_add_div (hc i.succ), Nat.div_eq_of_lt qr.isLt, add_zero]
+      have hmr : (c i.succ * u.val + qr.val) % c i.succ = qr.val := by
+        rw [Nat.mul_add_mod, Nat.mod_eq_of_lt qr.isLt]
+      have hu : (⟨(c i.succ * u.val + qr.val) / c i.succ,
+          Nat.div_lt_of_lt_mul (kronEquiv (c i.succ) (n i.succ) (hc i.succ) (u, qr)).isLt⟩ :
+          Fin (n i.succ)) = u := Fin.ext hdr
+      have hqr : (⟨(c i.succ * u.val + qr.val) % c i.succ,
+          Nat.mod_lt (c i.succ * u.val + qr.val) (hc i.succ)⟩ : Fin (c i.succ)) = qr := Fin.ext hmr
+      simp only [kronEquiv, Equiv.coe_fn_mk]
+      rw [hu, hqr, mul_pow]
+    calc ∑ u : Fin (n i.succ), ∑ qr : Fin (c i.succ),
+            ((backpropGrad σ σ' (mixedKroneckerEmbed c hc a θ)
+              (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩)
+              (fun o => δ_out ⟨o.val, by simpa [hcL] using o.isLt⟩) i).b
+              (kronEquiv (c i.succ) (n i.succ) (hc i.succ) (u, qr))) ^ 2
+        = ∑ u : Fin (n i.succ), ∑ qr : Fin (c i.succ),
+            (a i.succ qr) ^ 2 * ((backpropGrad σ σ' θ x δ_out i).b u) ^ 2 := by
+          simp_rw [hterm]
+      _ = (∑ qr : Fin (c i.succ), (a i.succ qr) ^ 2) *
+            ∑ u : Fin (n i.succ), ((backpropGrad σ σ' θ x δ_out i).b u) ^ 2 := by
+          simp_rw [← Finset.sum_mul, ← Finset.mul_sum]
+
+private lemma stageAlloc_sum {L : ℕ} (ℓ : Fin L) {k : ℕ} (_hk : 0 < k)
+    {a : Fin k → ℝ} (ha : IsCCAlloc a) (t : Fin (L + 2)) :
+    ∑ q : Fin (stageMult ℓ k t), stageAlloc ℓ a t q = 1 := by
+  by_cases ht : t = ℓ.castSucc.succ
+  · subst ht
+    let e : Fin (stageMult ℓ k ℓ.castSucc.succ) ≃ Fin k :=
+      { toFun := fun q => ⟨q.val, by have hq := q.isLt; simp [stageMult] at hq; exact hq⟩
+        invFun := fun j => ⟨j.val, by simp [stageMult, j.isLt]⟩
+        left_inv := fun _ => by ext; rfl
+        right_inv := fun _ => by ext; rfl }
+    rw [← e.symm.sum_comp]
+    have hsum : ∑ j : Fin k, stageAlloc ℓ a ℓ.castSucc.succ (e.symm j) = ∑ j : Fin k, a j := by
+      refine Finset.sum_congr rfl fun j _ => ?_
+      simp [stageAlloc, e]
+    rw [hsum]
+    exact ha
+  · have hcard : stageMult ℓ k t = 1 := by simp [stageMult, ht]
+    let q0 : Fin (stageMult ℓ k t) := ⟨0, by rw [hcard]; exact Nat.zero_lt_one⟩
+    rw [Finset.sum_eq_single q0]
+    · simp [stageAlloc, ht]
+    · intro q _ hq
+      exfalso; apply hq; ext
+      have hq1 : q.val < 1 := by simpa [hcard] using q.isLt
+      change q.val = 0; omega
+    · intro h; exact absurd (Finset.mem_univ q0) h
+
+private lemma stageAlloc_sqNorm_eq {L : ℕ} (ℓ : Fin L) {k : ℕ}
+    (a : Fin k → ℝ) :
+    sqNorm (stageAlloc ℓ a ℓ.castSucc.succ) = cancellationTension a := by
+  unfold sqNorm cancellationTension
+  let e : Fin (stageMult ℓ k ℓ.castSucc.succ) ≃ Fin k :=
+    { toFun := fun q => ⟨q.val, by have hq := q.isLt; simp [stageMult] at hq; exact hq⟩
+      invFun := fun j => ⟨j.val, by simp [stageMult, j.isLt]⟩
+      left_inv := fun _ => by ext; rfl
+      right_inv := fun _ => by ext; rfl }
+  rw [← e.symm.sum_comp]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  simp [stageAlloc, e]
+
+private lemma stageAlloc_sqNorm_ne {L : ℕ} (ℓ : Fin L) {k : ℕ}
+    (a : Fin k → ℝ) {t : Fin (L + 2)} (ht : t ≠ ℓ.castSucc.succ) :
+    sqNorm (stageAlloc ℓ a t) = 1 := by
+  unfold sqNorm
+  have hcard : stageMult ℓ k t = 1 := by simp [stageMult, ht]
+  let q0 : Fin (stageMult ℓ k t) := ⟨0, by rw [hcard]; exact Nat.zero_lt_one⟩
+  rw [Finset.sum_eq_single q0]
+  · simp [stageAlloc, ht]
+  · intro q _ hq
+    exfalso; apply hq; ext
+    have hq1 : q.val < 1 := by simpa [hcard] using q.isLt
+    change q.val = 0; omega
+  · intro h; exact absurd (Finset.mem_univ q0) h
+
+private lemma kroneckerEmbed_eq_mixed {L : ℕ} {n : Fin (L + 2) → ℕ}
+    (c : Fin (L + 2) → ℕ) (hc : ∀ t, 0 < c t) (θ : Params n) :
+    kroneckerEmbed c hc θ =
+      mixedKroneckerEmbed c hc (fun t _ => (c t : ℝ)⁻¹) θ := rfl
+
+private lemma liftStage_kroneckerAlloc_eq {L : ℕ} {n : Fin (L + 2) → ℕ}
+    (θ : Params n) (ℓ : Fin L) {k : ℕ} (hk : 0 < k) :
+    liftStage θ ℓ hk (kroneckerAlloc k) =
+      kroneckerEmbed (stageMult ℓ k)
+        (fun t => by unfold stageMult; split_ifs; exact hk; exact Nat.zero_lt_one) θ := by
+  funext i; apply Layer.ext
+  · ext r col
+    simp only [liftStage, mixedKroneckerEmbed, kroneckerEmbed, stageAlloc, kroneckerAlloc, one_div]
+    by_cases h : i.castSucc = ℓ.castSucc.succ
+    · simp [stageMult, h]
+    · simp [stageMult, h]
+  · rfl
+
+private lemma kroneckerEmbed_mlpSgdStep {L : ℕ} {n : Fin (L + 2) → ℕ}
+    (c : Fin (L + 2) → ℕ) (hc : ∀ t, 0 < c t) (hc0 : c 0 = 1)
+    (hcL : c (Fin.last (L + 1)) = 1)
+    (σ σ' : ℝ → ℝ) (θ : Params n) (x : Fin (n 0) → ℝ)
+    (δ_out : Fin (n (Fin.last (L + 1))) → ℝ) (η : ℝ) :
+    mlpSgdStep σ σ' (kroneckerEmbed c hc θ)
+      (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩)
+      (fun o => δ_out ⟨o.val, by simpa [hcL] using o.isLt⟩) η =
+    kroneckerEmbed c hc
+      (mlpRateSgdStep (kroneckerWeightRate c) (kroneckerBiasRate c) σ σ' θ x δ_out η) := by
+  have ha : ∀ t, ∑ _q : Fin (c t), (c t : ℝ)⁻¹ = 1 := by
+    intro t
+    have hne : (c t : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hc t).ne'
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_inv_cancel₀ hne]
+  funext i; apply Layer.ext
+  · ext r col
+    have hW := (mixedKroneckerEmbed_grad c hc hc0 hcL (fun t _ => (c t : ℝ)⁻¹) ha
+      σ σ' θ x δ_out i).1 r col
+    rw [← kroneckerEmbed_eq_mixed] at hW
+    have hci : (c i.castSucc : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hc i.castSucc).ne'
+    have hcs : (c i.succ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hc i.succ).ne'
+    change (c i.castSucc : ℝ)⁻¹ *
+          (θ i).W ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩
+            ⟨col.val / c i.castSucc, Nat.div_lt_of_lt_mul col.isLt⟩ -
+        η * (backpropGrad σ σ' (kroneckerEmbed c hc θ)
+          (fun j => x ⟨j.val, by simpa [hc0] using j.isLt⟩)
+          (fun o => δ_out ⟨o.val, by simpa [hcL] using o.isLt⟩) i).W r col =
+      (c i.castSucc : ℝ)⁻¹ *
+        ((θ i).W ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩
+            ⟨col.val / c i.castSucc, Nat.div_lt_of_lt_mul col.isLt⟩ -
+          ((c i.castSucc : ℝ) / (c i.succ : ℝ) * η) *
+            (backpropGrad σ σ' θ x δ_out i).W
+              ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩
+              ⟨col.val / c i.castSucc, Nat.div_lt_of_lt_mul col.isLt⟩)
+    rw [hW]
+    field_simp [hci, hcs]
+  · ext r
+    have hb := (mixedKroneckerEmbed_grad c hc hc0 hcL (fun t _ => (c t : ℝ)⁻¹) ha
+      σ σ' θ x δ_out i).2 r
+    rw [← kroneckerEmbed_eq_mixed] at hb
+    have hcs : (c i.succ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hc i.succ).ne'
+    simp only [mlpSgdStep, mlpRateSgdStep, kroneckerEmbed, kroneckerBiasRate,
+      Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    rw [hb]
+    field_simp [hcs]
+
+private lemma kroneckerEmbed_mlpSgdTraj {L : ℕ} {n : Fin (L + 2) → ℕ}
+    (c : Fin (L + 2) → ℕ) (hc : ∀ t, 0 < c t) (hc0 : c 0 = 1)
+    (hcL : c (Fin.last (L + 1)) = 1)
+    (σ σ' : ℝ → ℝ) (x_seq : ℕ → Fin (n 0) → ℝ)
+    (δ_seq : ℕ → Fin (n (Fin.last (L + 1))) → ℝ) (η_seq : ℕ → ℝ)
+    (θ₀ : Params n) (t : ℕ) :
+    mlpSgdTraj σ σ'
+      (fun s j => x_seq s ⟨j.val, by simpa [hc0] using j.isLt⟩)
+      (fun s o => δ_seq s ⟨o.val, by simpa [hcL] using o.isLt⟩)
+      η_seq (kroneckerEmbed c hc θ₀) t =
+    kroneckerEmbed c hc
+      (mlpRateSgdTraj (kroneckerWeightRate c) (kroneckerBiasRate c)
+        σ σ' x_seq δ_seq η_seq θ₀ t) := by
+  induction t with
+  | zero => rfl
+  | succ t ih =>
+    simp only [mlpSgdTraj, mlpRateSgdTraj, ih]
+    exact kroneckerEmbed_mlpSgdStep c hc hc0 hcL σ σ' _ (x_seq t) (δ_seq t) (η_seq t)
+
+/-- **Theorem 1.4 Upgrade (`theorem_1_4_arbitrary_depth_backprop_and_sgd_rates`)**:
+Genuine reverse-mode backpropagation and induced finite-step SGD effective-rate scaling across an
+arbitrary-depth network `θ : ArbitraryDepthNet n` (`Params n`) lifted at any internal stage
+`ℓ : Fin L` by `k` copies with mixing vector `a ∈ 𝒜_k` (`IsCCAlloc a`, `∑ j, a j = 1`,
+`τ_k(a) = cancellationTension a = ∑ j, (a j)²`):
+1. **Exact forward evaluation preservation** for every activation `σ` and input `x`.
+2. **Prefix layers `m < ℓ` (`m.val < ℓ.val`)**: identical forward activations, identical backward
+   sensitivities, and identical parameter gradients `(∇_{W̃_m} L, ∇_{b̃_m} L) = (∇_{W_m} L, ∇_{b_m} L)`
+   with `‖∇_{W̃_m} L‖_F² = ‖∇_{W_m} L‖_F²` and `‖∇_{b̃_m} L‖₂² = ‖∇_{b_m} L‖₂²`.
+3. **Stage `ℓ` incoming block (`m = ℓ.castSucc`)**: scaled gradients
+   `∇_{W̃_ℓ^{(j)}} L = a_j ∇_{W_ℓ} L` and `∇_{b̃_ℓ^{(j)}} L = a_j ∇_{b_ℓ} L`, yielding squared
+   gradient norms `τ_k(a) ‖∇_{W_ℓ} L‖_F²` and `τ_k(a) ‖∇_{b_ℓ} L‖₂²` (equal to `(1/k) ‖·‖²` at
+   uniform `a = a^K`).
+4. **Stage `ℓ + 1` outgoing block (`m = ℓ.succ`)**: replicated column gradients
+   `∇_{W̃_{ℓ+1}^{(:, j)}} L = ∇_{W_{ℓ+1}} L` and identical bias gradient `∇_{b̃_{ℓ+1}} L = ∇_{b_{ℓ+1}} L`,
+   yielding `‖∇_{W̃_{ℓ+1}} L‖_F² = k ‖∇_{W_{ℓ+1}} L‖_F²` and `‖∇_{b̃_{ℓ+1}} L‖₂² = ‖∇_{b_{ℓ+1}} L‖₂²`.
+5. **Suffix layers `m > ℓ + 1` (`ℓ.val + 1 < m.val`)**: identical forward activations, identical
+   backward sensitivities, and identical parameter gradients.
+6. **Induced effective SGD step-size multipliers & multi-step uniform Kronecker invariance**:
+   `η_eff(W_ℓ) = τ_k(a) η` (`= (1/k) η` at `a = a^K`), `η_eff(W_{ℓ+1, cols}) = k η`,
+   `η_eff(Θ_m) = η` for all `m ∉ {ℓ, ℓ+1}`, and exact all-step (`∀ t : ℕ`) preservation of the
+   uniform Kronecker fiber (`a_j = 1/k ⇒` replicated rows stay identically equal at every step). -/
+theorem theorem_1_4_arbitrary_depth_backprop_and_sgd_rates
+    {L : ℕ} {n : Fin (L + 2) → ℕ}
+    (σ σ' : ℝ → ℝ) (θ : ArbitraryDepthNet n) (ℓ : Fin L)
+    {k : ℕ} (hk : 0 < k) {a : Fin k → ℝ} (ha : IsCCAlloc a)
+    (x : Fin (n 0) → ℝ) (δ_out : Fin (n (Fin.last (L + 1))) → ℝ) (η : ℝ) :
+    let θ_lift := liftStage θ ℓ hk a
+    let x_lift := stageInputLift ℓ k x
+    let δ_lift := stageOutputLift ℓ k δ_out
+    let g_base := backpropGrad σ σ' θ x δ_out
+    let g_lift := backpropGrad σ σ' θ_lift x_lift δ_lift
+    let θ'_lift := mlpSgdStep σ σ' θ_lift x_lift δ_lift η
+    have hL_ne : Fin.last (L + 1) ≠ ℓ.castSucc.succ := by
+      intro h; have hv := congrArg Fin.val h; simp [Fin.last] at hv; omega
+    have hℓ_in_ne : ℓ.castSucc.castSucc ≠ ℓ.castSucc.succ := by
+      intro h; have hv := congrArg Fin.val h; simp at hv
+    have hℓ_out_ne : ℓ.succ.succ ≠ ℓ.castSucc.succ := by
+      intro h; have hv := congrArg Fin.val h; simp at hv
+    -- 1. Forward output preservation
+    (∀ o : Fin (n (Fin.last (L + 1))),
+      eval σ θ_lift x_lift (unliftedIdx hL_ne o) = eval σ θ x o) ∧
+    -- 2. Every layer m < ℓ: identical forward activations, sensitivities, and parameter gradients
+    (∀ (m : Fin (L + 1)) (hm : m.val < ℓ.val),
+      have hm_in : m.castSucc ≠ ℓ.castSucc.succ := by
+        intro h; have hv := congrArg Fin.val h; simp at hv; omega
+      have hm_out : m.succ ≠ ℓ.castSucc.succ := by
+        intro h; have hv := congrArg Fin.val h; simp at hv; omega
+      (∀ v, activations σ θ_lift x_lift m.castSucc (unliftedIdx hm_in v) =
+          activations σ θ x m.castSucc v) ∧
+      (∀ u, activations σ θ_lift x_lift m.succ (unliftedIdx hm_out u) =
+          activations σ θ x m.succ u) ∧
+      (∀ u, backpropSensitivities σ σ' θ_lift x_lift δ_lift m (unliftedIdx hm_out u) =
+          backpropSensitivities σ σ' θ x δ_out m u) ∧
+      (∀ u v, (g_lift m).W (unliftedIdx hm_out u) (unliftedIdx hm_in v) = (g_base m).W u v) ∧
+      (∀ u, (g_lift m).b (unliftedIdx hm_out u) = (g_base m).b u) ∧
+      frobSq (g_lift m).W = frobSq (g_base m).W ∧
+      sqNorm (g_lift m).b = sqNorm (g_base m).b) ∧
+    -- 3. Stage ℓ incoming weights and biases: a_j-scaled gradients and τ_k(a) norm scaling
+    ((∀ (u : Fin (n ℓ.castSucc.succ)) (j : Fin k) (v : Fin (n ℓ.castSucc.castSucc)),
+        (g_lift ℓ.castSucc).W (liftedCopyIdx ℓ u j) (unliftedIdx hℓ_in_ne v) =
+          a j * (g_base ℓ.castSucc).W u v) ∧
+     (∀ (u : Fin (n ℓ.castSucc.succ)) (j : Fin k),
+        (g_lift ℓ.castSucc).b (liftedCopyIdx ℓ u j) = a j * (g_base ℓ.castSucc).b u) ∧
+     frobSq (g_lift ℓ.castSucc).W = cancellationTension a * frobSq (g_base ℓ.castSucc).W ∧
+     sqNorm (g_lift ℓ.castSucc).b = cancellationTension a * sqNorm (g_base ℓ.castSucc).b) ∧
+    -- 4. Stage ℓ + 1 outgoing weights and biases: replicated column gradients and k norm scaling
+    ((∀ (u : Fin (n ℓ.succ.succ)) (v : Fin (n ℓ.castSucc.succ)) (j : Fin k),
+        (g_lift ℓ.succ).W (unliftedIdx hℓ_out_ne u) (liftedCopyIdx ℓ v j) =
+          (g_base ℓ.succ).W u v) ∧
+     (∀ (u : Fin (n ℓ.succ.succ)),
+        (g_lift ℓ.succ).b (unliftedIdx hℓ_out_ne u) = (g_base ℓ.succ).b u) ∧
+     frobSq (g_lift ℓ.succ).W = (k : ℝ) * frobSq (g_base ℓ.succ).W ∧
+     sqNorm (g_lift ℓ.succ).b = sqNorm (g_base ℓ.succ).b) ∧
+    -- 5. Every layer m > ℓ + 1: identical forward activations, sensitivities, and parameter gradients
+    (∀ (m : Fin (L + 1)) (hm : ℓ.val + 1 < m.val),
+      have hm_in : m.castSucc ≠ ℓ.castSucc.succ := by
+        intro h; have hv := congrArg Fin.val h; simp at hv; omega
+      have hm_out : m.succ ≠ ℓ.castSucc.succ := by
+        intro h; have hv := congrArg Fin.val h; simp at hv; omega
+      (∀ v, activations σ θ_lift x_lift m.castSucc (unliftedIdx hm_in v) =
+          activations σ θ x m.castSucc v) ∧
+      (∀ u, activations σ θ_lift x_lift m.succ (unliftedIdx hm_out u) =
+          activations σ θ x m.succ u) ∧
+      (∀ u, backpropSensitivities σ σ' θ_lift x_lift δ_lift m (unliftedIdx hm_out u) =
+          backpropSensitivities σ σ' θ x δ_out m u) ∧
+      (∀ u v, (g_lift m).W (unliftedIdx hm_out u) (unliftedIdx hm_in v) = (g_base m).W u v) ∧
+      (∀ u, (g_lift m).b (unliftedIdx hm_out u) = (g_base m).b u) ∧
+      frobSq (g_lift m).W = frobSq (g_base m).W ∧
+      sqNorm (g_lift m).b = sqNorm (g_base m).b) ∧
+    -- 6. Induced effective SGD step-size multipliers & all-step uniform Kronecker fiber invariance
+    ((∀ (u : Fin (n ℓ.castSucc.succ)) (v : Fin (n ℓ.castSucc.castSucc)),
+        ∑ j : Fin k, a j * (θ'_lift ℓ.castSucc).W (liftedCopyIdx ℓ u j) (unliftedIdx hℓ_in_ne v) =
+          (θ ℓ.castSucc).W u v - (cancellationTension a * η) * (g_base ℓ.castSucc).W u v) ∧
+     (∀ (u : Fin (n ℓ.succ.succ)) (v : Fin (n ℓ.castSucc.succ)),
+        ∑ j : Fin k, (θ'_lift ℓ.succ).W (unliftedIdx hℓ_out_ne u) (liftedCopyIdx ℓ v j) =
+          (θ ℓ.succ).W u v - ((k : ℝ) * η) * (g_base ℓ.succ).W u v) ∧
+     (∀ (m : Fin (L + 1)) (hm : m.val < ℓ.val ∨ ℓ.val + 1 < m.val),
+        have hm_in : m.castSucc ≠ ℓ.castSucc.succ := by
+          intro h; have hv := congrArg Fin.val h; simp at hv; omega
+        have hm_out : m.succ ≠ ℓ.castSucc.succ := by
+          intro h; have hv := congrArg Fin.val h; simp at hv; omega
+        (∀ u v, (θ'_lift m).W (unliftedIdx hm_out u) (unliftedIdx hm_in v) =
+            (θ m).W u v - η * (g_base m).W u v) ∧
+        (∀ u, (θ'_lift m).b (unliftedIdx hm_out u) = (θ m).b u - η * (g_base m).b u)) ∧
+     (∀ (x_seq : ℕ → Fin (n 0) → ℝ) (δ_seq : ℕ → Fin (n (Fin.last (L + 1))) → ℝ)
+        (η_seq : ℕ → ℝ) (t : ℕ),
+        let traj := mlpSgdTraj σ σ' (fun s => stageInputLift ℓ k (x_seq s))
+          (fun s => stageOutputLift ℓ k (δ_seq s)) η_seq
+          (liftStage θ ℓ hk (kroneckerAlloc k)) t
+        traj = liftStage (mlpRateSgdTraj (kroneckerWeightRate (stageMult ℓ k))
+            (kroneckerBiasRate (stageMult ℓ k)) σ σ' x_seq δ_seq η_seq θ t)
+          ℓ hk (kroneckerAlloc k) ∧
+        ∀ (u : Fin (n ℓ.castSucc.succ)) (j₁ j₂ : Fin k) (v : Fin (n ℓ.castSucc.castSucc)),
+          (traj ℓ.castSucc).W (liftedCopyIdx ℓ u j₁) (unliftedIdx hℓ_in_ne v) =
+            (traj ℓ.castSucc).W (liftedCopyIdx ℓ u j₂) (unliftedIdx hℓ_in_ne v) ∧
+          (traj ℓ.castSucc).b (liftedCopyIdx ℓ u j₁) =
+            (traj ℓ.castSucc).b (liftedCopyIdx ℓ u j₂))) := by
+  intro θ_lift x_lift δ_lift g_base g_lift θ'_lift hL_ne hℓ_in_ne hℓ_out_ne
+  let c := stageMult ℓ k
+  have hc : ∀ t, 0 < c t := fun t => by unfold c stageMult; split_ifs; exact hk; exact Nat.zero_lt_one
+  have hc0 : c 0 = 1 := by
+    have h0 : (0 : Fin (L + 2)) ≠ ℓ.castSucc.succ := (Fin.succ_ne_zero _).symm
+    simp [c, stageMult, h0]
+  have hcL : c (Fin.last (L + 1)) = 1 := by simp [c, stageMult, hL_ne]
+  have ha_all : ∀ t, ∑ q : Fin (c t), stageAlloc ℓ a t q = 1 := stageAlloc_sum ℓ hk ha
+  have hθ_def : mixedKroneckerEmbed c hc (stageAlloc ℓ a) θ = θ_lift := rfl
+  have hx_def : (fun j : Fin (c 0 * n 0) => x ⟨j.val, by simpa [hc0] using j.isLt⟩) = x_lift := rfl
+  have hδ_def : (fun o : Fin (c (Fin.last (L + 1)) * n (Fin.last (L + 1))) =>
+      δ_out ⟨o.val, by simpa [hcL] using o.isLt⟩) = δ_lift := rfl
+  have hact := mixedKroneckerEmbed_activations c hc hc0 (stageAlloc ℓ a) ha_all σ θ x
+  rw [hθ_def, hx_def] at hact
+  have hsens := mixedKroneckerEmbed_sensitivities c hc hc0 hcL (stageAlloc ℓ a) ha_all σ σ' θ x δ_out
+  rw [hθ_def, hx_def, hδ_def] at hsens
+  have hgrad := mixedKroneckerEmbed_grad c hc hc0 hcL (stageAlloc ℓ a) ha_all σ σ' θ x δ_out
+  have hnorms := mixedKroneckerEmbed_grad_norms c hc hc0 hcL (stageAlloc ℓ a) ha_all σ σ' θ x δ_out
+  have hunlifted_act : ∀ {t : Fin (L + 2)} (ht : t ≠ ℓ.castSucc.succ) (u : Fin (n t)),
+      activations σ θ_lift x_lift t (unliftedIdx ht u) = activations σ θ x t u := by
+    intro t ht u
+    have h1 := hact t (unliftedIdx ht u)
+    have hct : c t = 1 := by simp [c, stageMult, ht]
+    have hidx : (⟨(unliftedIdx (n := n) (k := k) ht u).val / c t,
+        Nat.div_lt_of_lt_mul (unliftedIdx (n := n) (k := k) ht u).isLt⟩ : Fin (n t)) = u := by
+      ext; simp [unliftedIdx, hct]
+    rw [hidx] at h1
+    exact h1
+  have hunlifted_sens : ∀ {m : Fin (L + 1)} (hm_out : m.succ ≠ ℓ.castSucc.succ)
+      (u : Fin (n m.succ)),
+      backpropSensitivities σ σ' θ_lift x_lift δ_lift m (unliftedIdx hm_out u) =
+        backpropSensitivities σ σ' θ x δ_out m u := by
+    intro m hm_out u
+    have h1 := hsens m (unliftedIdx hm_out u)
+    have hcm : c m.succ = 1 := by simp [c, stageMult, hm_out]
+    have hidx : (⟨(unliftedIdx (n := n) (k := k) hm_out u).val / c m.succ,
+        Nat.div_lt_of_lt_mul (unliftedIdx (n := n) (k := k) hm_out u).isLt⟩ : Fin (n m.succ)) = u := by
+      ext; simp [unliftedIdx, hcm]
+    have ha1 : stageAlloc ℓ a m.succ ⟨(unliftedIdx (n := n) (k := k) hm_out u).val % c m.succ,
+        Nat.mod_lt _ (hc m.succ)⟩ = 1 := by simp [stageAlloc, hm_out]
+    rw [hidx, ha1, one_mul] at h1
+    exact h1
+  have hunlifted_layer : ∀ (m : Fin (L + 1))
+      (hm_in : m.castSucc ≠ ℓ.castSucc.succ) (hm_out : m.succ ≠ ℓ.castSucc.succ),
+      (∀ v, activations σ θ_lift x_lift m.castSucc (unliftedIdx hm_in v) =
+          activations σ θ x m.castSucc v) ∧
+      (∀ u, activations σ θ_lift x_lift m.succ (unliftedIdx hm_out u) =
+          activations σ θ x m.succ u) ∧
+      (∀ u, backpropSensitivities σ σ' θ_lift x_lift δ_lift m (unliftedIdx hm_out u) =
+          backpropSensitivities σ σ' θ x δ_out m u) ∧
+      (∀ u v, (g_lift m).W (unliftedIdx hm_out u) (unliftedIdx hm_in v) = (g_base m).W u v) ∧
+      (∀ u, (g_lift m).b (unliftedIdx hm_out u) = (g_base m).b u) ∧
+      frobSq (g_lift m).W = frobSq (g_base m).W ∧
+      sqNorm (g_lift m).b = sqNorm (g_base m).b := by
+    intro m hm_in hm_out
+    refine ⟨hunlifted_act hm_in, hunlifted_act hm_out, hunlifted_sens hm_out, ?_, ?_, ?_, ?_⟩
+    · intro u v
+      dsimp only [g_lift, g_base, backpropGrad]
+      rw [hunlifted_sens hm_out u, hunlifted_act hm_in v]
+    · intro u
+      dsimp only [g_lift, g_base, backpropGrad]
+      exact hunlifted_sens hm_out u
+    · have hnW := (hnorms m).1
+      have hcin : c m.castSucc = 1 := by simp [c, stageMult, hm_in]
+      have hsq1 : sqNorm (stageAlloc ℓ a m.succ) = 1 := stageAlloc_sqNorm_ne ℓ a hm_out
+      exact hnW.trans (by rw [hcin, Nat.cast_one, one_mul, hsq1, one_mul])
+    · have hnb := (hnorms m).2
+      have hsq1 : sqNorm (stageAlloc ℓ a m.succ) = 1 := stageAlloc_sqNorm_ne ℓ a hm_out
+      exact hnb.trans (by rw [hsq1, one_mul])
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · -- 1. Forward eval preservation
+    intro o
+    exact hunlifted_act hL_ne o
+  · -- 2. Prefix layers m < ℓ
+    intro m hm
+    have hm_in : m.castSucc ≠ ℓ.castSucc.succ := by
+      intro h; have hv := congrArg Fin.val h; simp at hv; omega
+    have hm_out : m.succ ≠ ℓ.castSucc.succ := by
+      intro h; have hv := congrArg Fin.val h; simp at hv; omega
+    exact hunlifted_layer m hm_in hm_out
+  · -- 3. Stage ℓ incoming block
+    have hck : c ℓ.castSucc.succ = k := by simp [c, stageMult]
+    have hcin : c ℓ.castSucc.castSucc = 1 := by simp [c, stageMult, hℓ_in_ne]
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro u j v
+      have hW := (hgrad ℓ.castSucc).1 (liftedCopyIdx ℓ u j) (unliftedIdx hℓ_in_ne v)
+      rw [hθ_def, hx_def, hδ_def] at hW
+      have hdr : (liftedCopyIdx (n := n) ℓ u j).val / c ℓ.castSucc.succ = u.val := by
+        simp only [liftedCopyIdx, hck]
+        rw [Nat.mul_add_div hk, Nat.div_eq_of_lt j.isLt, add_zero]
+      have hmr : (liftedCopyIdx (n := n) ℓ u j).val % c ℓ.castSucc.succ = j.val := by
+        simp only [liftedCopyIdx, hck]
+        rw [Nat.mul_add_mod, Nat.mod_eq_of_lt j.isLt]
+      have hu' : (⟨(liftedCopyIdx (n := n) ℓ u j).val / c ℓ.castSucc.succ, Nat.div_lt_of_lt_mul (liftedCopyIdx (n := n) ℓ u j).isLt⟩ :
+          Fin (n ℓ.castSucc.succ)) = u := Fin.ext hdr
+      have hv' : (⟨(unliftedIdx (n := n) (k := k) hℓ_in_ne v).val / c ℓ.castSucc.castSucc, Nat.div_lt_of_lt_mul (unliftedIdx (n := n) (k := k) hℓ_in_ne v).isLt⟩ :
+          Fin (n ℓ.castSucc.castSucc)) = v := by ext; simp [unliftedIdx, hcin]
+      have ha_j : stageAlloc ℓ a ℓ.castSucc.succ
+          ⟨(liftedCopyIdx (n := n) ℓ u j).val % c ℓ.castSucc.succ, Nat.mod_lt _ (hc _)⟩ = a j := by
+        simp only [stageAlloc, ↓reduceDIte]
+        exact congrArg a (Fin.ext hmr)
+      rw [hu', hv', ha_j] at hW
+      exact hW
+    · intro u j
+      have hb := (hgrad ℓ.castSucc).2 (liftedCopyIdx ℓ u j)
+      rw [hθ_def, hx_def, hδ_def] at hb
+      have hdr : (liftedCopyIdx (n := n) ℓ u j).val / c ℓ.castSucc.succ = u.val := by
+        simp only [liftedCopyIdx, hck]
+        rw [Nat.mul_add_div hk, Nat.div_eq_of_lt j.isLt, add_zero]
+      have hmr : (liftedCopyIdx (n := n) ℓ u j).val % c ℓ.castSucc.succ = j.val := by
+        simp only [liftedCopyIdx, hck]
+        rw [Nat.mul_add_mod, Nat.mod_eq_of_lt j.isLt]
+      have hu' : (⟨(liftedCopyIdx (n := n) ℓ u j).val / c ℓ.castSucc.succ, Nat.div_lt_of_lt_mul (liftedCopyIdx (n := n) ℓ u j).isLt⟩ :
+          Fin (n ℓ.castSucc.succ)) = u := Fin.ext hdr
+      have ha_j : stageAlloc ℓ a ℓ.castSucc.succ
+          ⟨(liftedCopyIdx (n := n) ℓ u j).val % c ℓ.castSucc.succ, Nat.mod_lt _ (hc _)⟩ = a j := by
+        simp only [stageAlloc, ↓reduceDIte]
+        exact congrArg a (Fin.ext hmr)
+      rw [hu', ha_j] at hb
+      exact hb
+    · have hnW := (hnorms ℓ.castSucc).1
+      have hsq : sqNorm (stageAlloc ℓ a ℓ.castSucc.succ) = cancellationTension a :=
+        stageAlloc_sqNorm_eq ℓ a
+      exact hnW.trans (by rw [hcin, Nat.cast_one, one_mul, hsq])
+    · have hnb := (hnorms ℓ.castSucc).2
+      have hsq : sqNorm (stageAlloc ℓ a ℓ.castSucc.succ) = cancellationTension a :=
+        stageAlloc_sqNorm_eq ℓ a
+      exact hnb.trans (by rw [hsq])
+  · -- 4. Stage ℓ + 1 outgoing block
+    have hck : c ℓ.succ.castSucc = k := by
+      change c ℓ.castSucc.succ = k; simp [c, stageMult]
+    have hcout : c ℓ.succ.succ = 1 := by simp [c, stageMult, hℓ_out_ne]
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro u v j
+      have hW := (hgrad ℓ.succ).1 (unliftedIdx hℓ_out_ne u) (liftedCopyIdx ℓ v j)
+      rw [hθ_def, hx_def, hδ_def] at hW
+      have hu' : (⟨(unliftedIdx (n := n) (k := k) hℓ_out_ne u).val / c ℓ.succ.succ, Nat.div_lt_of_lt_mul (unliftedIdx (n := n) (k := k) hℓ_out_ne u).isLt⟩ :
+          Fin (n ℓ.succ.succ)) = u := by ext; simp [unliftedIdx, hcout]
+      have hdc : (liftedCopyIdx (n := n) ℓ v j).val / c ℓ.succ.castSucc = v.val := by
+        simp only [liftedCopyIdx, hck]
+        rw [Nat.mul_add_div hk, Nat.div_eq_of_lt j.isLt, add_zero]
+      have hv' : (⟨(liftedCopyIdx (n := n) ℓ v j).val / c ℓ.succ.castSucc, Nat.div_lt_of_lt_mul (liftedCopyIdx (n := n) ℓ v j).isLt⟩ :
+          Fin (n ℓ.succ.castSucc)) = v := Fin.ext hdc
+      have ha1 : stageAlloc ℓ a ℓ.succ.succ
+          ⟨(unliftedIdx (n := n) (k := k) hℓ_out_ne u).val % c ℓ.succ.succ, Nat.mod_lt _ (hc _)⟩ = 1 := by
+        simp [stageAlloc, hℓ_out_ne]
+      rw [hu', hv', ha1, one_mul] at hW
+      exact hW
+    · intro u
+      dsimp only [g_lift, g_base, backpropGrad]
+      exact hunlifted_sens hℓ_out_ne u
+    · have hnW := (hnorms ℓ.succ).1
+      have hsq1 : sqNorm (stageAlloc ℓ a ℓ.succ.succ) = 1 := stageAlloc_sqNorm_ne ℓ a hℓ_out_ne
+      exact hnW.trans (by rw [hck, hsq1, mul_one])
+    · have hnb := (hnorms ℓ.succ).2
+      have hsq1 : sqNorm (stageAlloc ℓ a ℓ.succ.succ) = 1 := stageAlloc_sqNorm_ne ℓ a hℓ_out_ne
+      exact hnb.trans (by rw [hsq1, one_mul])
+  · -- 5. Suffix layers m > ℓ + 1
+    intro m hm
+    have hm_in : m.castSucc ≠ ℓ.castSucc.succ := by
+      intro h; have hv := congrArg Fin.val h; simp at hv; omega
+    have hm_out : m.succ ≠ ℓ.castSucc.succ := by
+      intro h; have hv := congrArg Fin.val h; simp at hv; omega
+    exact hunlifted_layer m hm_in hm_out
+  · -- 6. Effective SGD step-size multipliers & all-step uniform Kronecker invariance
+    have hck : c ℓ.castSucc.succ = k := by simp [c, stageMult]
+    have hcin : c ℓ.castSucc.castSucc = 1 := by simp [c, stageMult, hℓ_in_ne]
+    have hcout : c ℓ.succ.succ = 1 := by simp [c, stageMult, hℓ_out_ne]
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro u v
+      have hterm : ∀ j : Fin k,
+          a j * (θ'_lift ℓ.castSucc).W (liftedCopyIdx ℓ u j) (unliftedIdx hℓ_in_ne v) =
+            a j * (θ ℓ.castSucc).W u v -
+              (a j) ^ 2 * (η * (g_base ℓ.castSucc).W u v) := by
+        intro j
+        have hW_grad := (hgrad ℓ.castSucc).1 (liftedCopyIdx ℓ u j) (unliftedIdx hℓ_in_ne v)
+        rw [hθ_def, hx_def, hδ_def] at hW_grad
+        have hdr : (liftedCopyIdx (n := n) ℓ u j).val / c ℓ.castSucc.succ = u.val := by
+          simp only [liftedCopyIdx, hck]
+          rw [Nat.mul_add_div hk, Nat.div_eq_of_lt j.isLt, add_zero]
+        have hmr : (liftedCopyIdx (n := n) ℓ u j).val % c ℓ.castSucc.succ = j.val := by
+          simp only [liftedCopyIdx, hck]
+          rw [Nat.mul_add_mod, Nat.mod_eq_of_lt j.isLt]
+        have hu' : (⟨(liftedCopyIdx (n := n) ℓ u j).val / c ℓ.castSucc.succ, Nat.div_lt_of_lt_mul (liftedCopyIdx (n := n) ℓ u j).isLt⟩ :
+            Fin (n ℓ.castSucc.succ)) = u := Fin.ext hdr
+        have hv' : (⟨(unliftedIdx (n := n) (k := k) hℓ_in_ne v).val / c ℓ.castSucc.castSucc, Nat.div_lt_of_lt_mul (unliftedIdx (n := n) (k := k) hℓ_in_ne v).isLt⟩ :
+            Fin (n ℓ.castSucc.castSucc)) = v := by ext; simp [unliftedIdx, hcin]
+        have ha_j : stageAlloc ℓ a ℓ.castSucc.succ
+            ⟨(liftedCopyIdx (n := n) ℓ u j).val % c ℓ.castSucc.succ, Nat.mod_lt _ (hc _)⟩ = a j := by
+          simp only [stageAlloc, ↓reduceDIte]; exact congrArg a (Fin.ext hmr)
+        have ha_in : stageAlloc ℓ a ℓ.castSucc.castSucc
+            ⟨(unliftedIdx (n := n) (k := k) hℓ_in_ne v).val % c ℓ.castSucc.castSucc,
+              Nat.mod_lt _ (hc _)⟩ = 1 := by simp [stageAlloc, hℓ_in_ne]
+        have hg_eq : (g_lift ℓ.castSucc).W (liftedCopyIdx ℓ u j) (unliftedIdx hℓ_in_ne v) =
+            a j * (g_base ℓ.castSucc).W u v := by
+          rw [hu', hv', ha_j] at hW_grad
+          exact hW_grad
+        have hθ_eq : (θ_lift ℓ.castSucc).W (liftedCopyIdx ℓ u j) (unliftedIdx hℓ_in_ne v) =
+            (θ ℓ.castSucc).W u v := by
+          simp [θ_lift, liftStage, mixedKroneckerEmbed, c, hu', hv', ha_in]
+        dsimp only [θ'_lift, mlpSgdStep]
+        change a j * ((θ_lift ℓ.castSucc).W _ _ - η * (g_lift ℓ.castSucc).W _ _) = _
+        rw [hθ_eq, hg_eq]; ring
+      simp_rw [hterm, Finset.sum_sub_distrib, ← Finset.sum_mul]
+      have ha1 : ∑ j : Fin k, a j = 1 := ha
+      rw [ha1, one_mul]; unfold cancellationTension sqNorm; ring
+    · intro u v
+      have hck' : c ℓ.succ.castSucc = k := hck
+      have hterm : ∀ j : Fin k,
+          (θ'_lift ℓ.succ).W (unliftedIdx hℓ_out_ne u) (liftedCopyIdx ℓ v j) =
+            a j * (θ ℓ.succ).W u v - η * (g_base ℓ.succ).W u v := by
+        intro j
+        have hW_grad := (hgrad ℓ.succ).1 (unliftedIdx hℓ_out_ne u) (liftedCopyIdx ℓ v j)
+        rw [hθ_def, hx_def, hδ_def] at hW_grad
+        have hu' : (⟨(unliftedIdx (n := n) (k := k) hℓ_out_ne u).val / c ℓ.succ.succ, Nat.div_lt_of_lt_mul (unliftedIdx (n := n) (k := k) hℓ_out_ne u).isLt⟩ :
+            Fin (n ℓ.succ.succ)) = u := by ext; simp [unliftedIdx, hcout]
+        have hdc : (liftedCopyIdx (n := n) ℓ v j).val / c ℓ.succ.castSucc = v.val := by
+          simp only [liftedCopyIdx, hck']
+          rw [Nat.mul_add_div hk, Nat.div_eq_of_lt j.isLt, add_zero]
+        have hmc : (liftedCopyIdx (n := n) ℓ v j).val % c ℓ.succ.castSucc = j.val := by
+          simp only [liftedCopyIdx, hck']
+          rw [Nat.mul_add_mod, Nat.mod_eq_of_lt j.isLt]
+        have hv' : (⟨(liftedCopyIdx (n := n) ℓ v j).val / c ℓ.succ.castSucc, Nat.div_lt_of_lt_mul (liftedCopyIdx (n := n) ℓ v j).isLt⟩ :
+            Fin (n ℓ.succ.castSucc)) = v := Fin.ext hdc
+        have ha1 : stageAlloc ℓ a ℓ.succ.succ
+            ⟨(unliftedIdx (n := n) (k := k) hℓ_out_ne u).val % c ℓ.succ.succ, Nat.mod_lt _ (hc _)⟩ = 1 := by
+          simp [stageAlloc, hℓ_out_ne]
+        have ha_j : stageAlloc ℓ a ℓ.succ.castSucc
+            ⟨(liftedCopyIdx (n := n) ℓ v j).val % c ℓ.succ.castSucc, Nat.mod_lt _ (hc _)⟩ = a j := by
+          change stageAlloc ℓ a ℓ.castSucc.succ _ = a j
+          simp only [stageAlloc, ↓reduceDIte]; exact congrArg a (Fin.ext hmc)
+        have hg_eq : (g_lift ℓ.succ).W (unliftedIdx hℓ_out_ne u) (liftedCopyIdx ℓ v j) =
+            (g_base ℓ.succ).W u v := by
+          rw [hu', hv', ha1, one_mul] at hW_grad
+          exact hW_grad
+        have hθ_eq : (θ_lift ℓ.succ).W (unliftedIdx hℓ_out_ne u) (liftedCopyIdx ℓ v j) =
+            a j * (θ ℓ.succ).W u v := by
+          change stageAlloc ℓ a ℓ.succ.castSucc
+              ⟨(liftedCopyIdx (n := n) ℓ v j).val % c ℓ.succ.castSucc, Nat.mod_lt _ (hc _)⟩ *
+            (θ ℓ.succ).W
+              ⟨(unliftedIdx (n := n) (k := k) hℓ_out_ne u).val / c ℓ.succ.succ,
+                Nat.div_lt_of_lt_mul (unliftedIdx (n := n) (k := k) hℓ_out_ne u).isLt⟩
+              ⟨(liftedCopyIdx (n := n) ℓ v j).val / c ℓ.succ.castSucc,
+                Nat.div_lt_of_lt_mul (liftedCopyIdx (n := n) ℓ v j).isLt⟩ = _
+          rw [ha_j, hu', hv']
+        dsimp only [θ'_lift, mlpSgdStep]
+        change (θ_lift ℓ.succ).W _ _ - η * (g_lift ℓ.succ).W _ _ = _
+        rw [hθ_eq, hg_eq]
+      simp_rw [hterm, Finset.sum_sub_distrib, ← Finset.sum_mul, Finset.sum_const,
+        Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      have ha1 : ∑ j : Fin k, a j = 1 := ha
+      rw [ha1, one_mul]
+    · intro m hm
+      have hm_in : m.castSucc ≠ ℓ.castSucc.succ := by
+        intro h; have hv := congrArg Fin.val h; simp at hv; omega
+      have hm_out : m.succ ≠ ℓ.castSucc.succ := by
+        intro h; have hv := congrArg Fin.val h; simp at hv; omega
+      have hlay := hunlifted_layer m hm_in hm_out
+      have hcm_in : c m.castSucc = 1 := by simp [c, stageMult, hm_in]
+      have hcm_out : c m.succ = 1 := by simp [c, stageMult, hm_out]
+      constructor
+      · intro u v
+        have hu' : (⟨(unliftedIdx (n := n) (k := k) hm_out u).val / c m.succ, Nat.div_lt_of_lt_mul (unliftedIdx (n := n) (k := k) hm_out u).isLt⟩ :
+            Fin (n m.succ)) = u := by ext; simp [unliftedIdx, hcm_out]
+        have hv' : (⟨(unliftedIdx (n := n) (k := k) hm_in v).val / c m.castSucc, Nat.div_lt_of_lt_mul (unliftedIdx (n := n) (k := k) hm_in v).isLt⟩ :
+            Fin (n m.castSucc)) = v := by ext; simp [unliftedIdx, hcm_in]
+        have ha_in : stageAlloc ℓ a m.castSucc
+            ⟨(unliftedIdx (n := n) (k := k) hm_in v).val % c m.castSucc, Nat.mod_lt _ (hc _)⟩ = 1 := by
+          simp [stageAlloc, hm_in]
+        have hθ_eq : (θ_lift m).W (unliftedIdx hm_out u) (unliftedIdx hm_in v) = (θ m).W u v := by
+          simp [θ_lift, liftStage, mixedKroneckerEmbed, c, hu', hv', ha_in]
+        change (θ_lift m).W _ _ - η * (g_lift m).W _ _ = _
+        rw [hθ_eq, hlay.2.2.2.1 u v]
+      · intro u
+        have hu' : (⟨(unliftedIdx (n := n) (k := k) hm_out u).val / c m.succ, Nat.div_lt_of_lt_mul (unliftedIdx (n := n) (k := k) hm_out u).isLt⟩ :
+            Fin (n m.succ)) = u := by ext; simp [unliftedIdx, hcm_out]
+        have hθ_eq : (θ_lift m).b (unliftedIdx hm_out u) = (θ m).b u := by
+          simp [θ_lift, liftStage, mixedKroneckerEmbed, c, hu']
+        change (θ_lift m).b _ - η * (g_lift m).b _ = _
+        rw [hθ_eq, hlay.2.2.2.2.1 u]
+    · intro x_seq δ_seq η_seq t
+      have htraj : mlpSgdTraj σ σ' (fun s => stageInputLift ℓ k (x_seq s))
+            (fun s => stageOutputLift ℓ k (δ_seq s)) η_seq
+            (liftStage θ ℓ hk (kroneckerAlloc k)) t =
+          liftStage (mlpRateSgdTraj (kroneckerWeightRate c) (kroneckerBiasRate c)
+              σ σ' x_seq δ_seq η_seq θ t) ℓ hk (kroneckerAlloc k) := by
+        rw [liftStage_kroneckerAlloc_eq, liftStage_kroneckerAlloc_eq]
+        exact kroneckerEmbed_mlpSgdTraj c hc hc0 hcL σ σ' x_seq δ_seq η_seq θ t
+      refine ⟨htraj, ?_⟩
+      intro u j₁ j₂ v
+      rw [htraj]
+      have hd1 : (liftedCopyIdx (n := n) ℓ u j₁).val / c ℓ.castSucc.succ = u.val := by
+        simp only [liftedCopyIdx, hck]; rw [Nat.mul_add_div hk, Nat.div_eq_of_lt j₁.isLt, add_zero]
+      have hd2 : (liftedCopyIdx (n := n) ℓ u j₂).val / c ℓ.castSucc.succ = u.val := by
+        simp only [liftedCopyIdx, hck]; rw [Nat.mul_add_div hk, Nat.div_eq_of_lt j₂.isLt, add_zero]
+      have hu1 : (⟨(liftedCopyIdx (n := n) ℓ u j₁).val / c ℓ.castSucc.succ, Nat.div_lt_of_lt_mul (liftedCopyIdx (n := n) ℓ u j₁).isLt⟩ :
+          Fin (n ℓ.castSucc.succ)) = u := Fin.ext hd1
+      have hu2 : (⟨(liftedCopyIdx (n := n) ℓ u j₂).val / c ℓ.castSucc.succ, Nat.div_lt_of_lt_mul (liftedCopyIdx (n := n) ℓ u j₂).isLt⟩ :
+          Fin (n ℓ.castSucc.succ)) = u := Fin.ext hd2
+      constructor
+      · simp only [liftStage, mixedKroneckerEmbed]; rw [hu1, hu2]
+      · simp only [liftStage, mixedKroneckerEmbed]; rw [hu1, hu2]
+
+/-! ## Section 8: Stage Rate Duality and Exact Rescaled-SGD Step Commutativity (Corollary A.1(2)) -/
+
+/-- Single-active-copy corner allocation `e_m ∈ 𝒜_k` (`a_m = 1`, `a_j = 0` for `j ≠ m`). -/
+def cornerAlloc {k : ℕ} (m : Fin k) : Fin k → ℝ :=
+  fun j => if j = m then 1 else 0
+
+/-- Effective outgoing learning rate `η_eff(V) = k η` of a `k`-copy lifted stage. -/
+def stageOutgoingEffRate (k : ℕ) (η : ℝ) : ℝ := (k : ℝ) * η
+
+/-- Effective incoming learning rate `η_eff(W) = τ_k(a) η` of a `k`-copy lifted stage. -/
+def stageIncomingEffRate {k : ℕ} (a : Fin k → ℝ) (η : ℝ) : ℝ :=
+  cancellationTension a * η
+
+/-- Layerwise learning-rate rescaled 1-step finite-`η` SGD update on a `k`-copy stage-lifted
+network (`η_V = η / k` on stage-`(ℓ+1)` outgoing weights, `η_W = (1 / τ_k(a^K)) η = k η` on
+stage-`ℓ` incoming weights & biases, and `η` on all remaining layers/biases). -/
+def stageRescaledSgdStep {L : ℕ} {n : Fin (L + 2) → ℕ}
+    (ℓ : Fin L) {k : ℕ} (_hk : 0 < k)
+    (σ σ' : ℝ → ℝ) (θ_lift : Params (stageWidths n ℓ k))
+    (x_lift : Fin (stageWidths n ℓ k 0) → ℝ)
+    (δ_lift : Fin (stageWidths n ℓ k (Fin.last (L + 1))) → ℝ) (η : ℝ) :
+    Params (stageWidths n ℓ k) :=
+  mlpRateSgdStep
+    (fun i => (kroneckerWeightRate (stageMult ℓ k) i)⁻¹)
+    (fun i => (kroneckerBiasRate (stageMult ℓ k) i)⁻¹)
+    σ σ' θ_lift x_lift δ_lift η
+
+/-- Right-derivative gate `1_{z > 0}` of `relu`. -/
+def reluRightDeriv (z : ℝ) : ℝ := if 0 < z then 1 else 0
+
+/-- Positive-homogeneity `(α, 1/α)` rescaling `(W₀, b₀, W₁, b₁) ↦ (α W₀, α b₀, α⁻¹ W₁, b₁)`
+on a 1-hidden-layer (`L = 1`) MLP. -/
+def reluAlphaRescale {n : Fin 3 → ℕ} (α : ℝ) (θ : Params n) : Params n :=
+  Fin.cases
+    { W := α • (θ 0).W, b := α • (θ 0).b }
+    (fun j => Fin.cases
+      { W := α⁻¹ • (θ 1).W, b := (θ 1).b }
+      (fun k => Fin.elim0 k) j)
+
+private lemma relu_pos_homog {α : ℝ} (hα : 0 < α) (z : ℝ) :
+    relu (α * z) = α * relu z := by
+  unfold relu
+  rcases le_total z 0 with hz | hz
+  · rw [max_eq_right (mul_nonpos_of_nonneg_of_nonpos hα.le hz), max_eq_right hz, mul_zero]
+  · rw [max_eq_left (mul_nonneg hα.le hz), max_eq_left hz]
+
+private lemma reluRightDeriv_pos_homog {α : ℝ} (hα : 0 < α) (z : ℝ) :
+    reluRightDeriv (α * z) = reluRightDeriv z := by
+  unfold reluRightDeriv
+  have hiff : 0 < α * z ↔ 0 < z := mul_pos_iff_of_pos_left hα
+  by_cases hz : 0 < z
+  · rw [ite_eq_left (hiff.mpr hz), ite_eq_left hz]
+  · rw [ite_eq_right (mt hiff.mp hz), ite_eq_right hz]
+
+private lemma reluAlphaRescale_eval {n : Fin 3 → ℕ} {α : ℝ} (hα : 0 < α)
+    (θ : Params n) (x : Fin (n 0) → ℝ) :
+    eval relu (reluAlphaRescale α θ) x = eval relu θ x := by
+  have hact1 : ∀ r : Fin (n 1),
+      activations relu (reluAlphaRescale α θ) x 1 r = α * activations relu θ x 1 r := by
+    intro r
+    change activations relu (reluAlphaRescale α θ) x (0 : Fin 2).succ r =
+      α * activations relu θ x (0 : Fin 2).succ r
+    rw [activations_succ, activations_succ]
+    simp only [show (0 : Fin 2).val < 1 by decide, ↓reduceIte]
+    have haff : ((reluAlphaRescale α θ 0).W r ⬝ᵥ x) + (reluAlphaRescale α θ 0).b r =
+        α * (((θ 0).W r ⬝ᵥ x) + (θ 0).b r) := by
+      unfold dotProduct
+      change (∑ j : Fin (n 0), (α * (θ 0).W r j) * x j) + α * (θ 0).b r =
+        α * ((∑ j : Fin (n 0), (θ 0).W r j * x j) + (θ 0).b r)
+      rw [mul_add, Finset.mul_sum]
+      congr 1; exact Finset.sum_congr rfl fun _ _ => by ring
+    change relu (((reluAlphaRescale α θ 0).W r ⬝ᵥ x) + (reluAlphaRescale α θ 0).b r) =
+      α * relu (((θ 0).W r ⬝ᵥ x) + (θ 0).b r)
+    rw [haff, relu_pos_homog hα]
+  ext o
+  change activations relu (reluAlphaRescale α θ) x (1 : Fin 2).succ o =
+    activations relu θ x (1 : Fin 2).succ o
+  rw [activations_succ, activations_succ]
+  simp only [show ¬ ((1 : Fin 2).val < 1) by decide, ↓reduceIte]
+  change ((α⁻¹ • (θ 1).W) o ⬝ᵥ activations relu (reluAlphaRescale α θ) x 1) + (θ 1).b o =
+    ((θ 1).W o ⬝ᵥ activations relu θ x 1) + (θ 1).b o
+  congr 1
+  unfold dotProduct
+  refine Finset.sum_congr rfl fun r _ => ?_
+  rw [hact1 r]
+  simp only [Matrix.smul_apply, smul_eq_mul]
+  field_simp [hα.ne']
+
+private lemma reluAlphaRescale_mlpSgdStep {n : Fin 3 → ℕ} {k : ℕ} (hk : 0 < k)
+    (θ : Params n) (x : Fin (n 0) → ℝ) (δ_out : Fin (n (Fin.last 2)) → ℝ) (η : ℝ) :
+    let α := Real.sqrt (k : ℝ)
+    mlpSgdStep relu reluRightDeriv (reluAlphaRescale α θ) x δ_out η =
+      reluAlphaRescale α
+        (mlpRateSgdStep (kroneckerWeightRate ![1, k, 1]) (kroneckerBiasRate ![1, k, 1])
+          relu reluRightDeriv θ x δ_out η) := by
+  intro α
+  have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk
+  have hα : 0 < α := Real.sqrt_pos.mpr hk_pos
+  have hα_sq : α ^ 2 = (k : ℝ) := Real.sq_sqrt hk_pos.le
+  have hpre0 : ∀ r : Fin (n 1),
+      preactivations relu (reluAlphaRescale α θ) x 0 r = α * preactivations relu θ x 0 r := by
+    intro r
+    unfold preactivations dotProduct
+    change (∑ j : Fin (n 0), (α * (θ 0).W r j) * x j) + α * (θ 0).b r =
+      α * ((∑ j : Fin (n 0), (θ 0).W r j * x j) + (θ 0).b r)
+    rw [mul_add, Finset.mul_sum]
+    congr 1; exact Finset.sum_congr rfl fun _ _ => by ring
+  have hact1 : ∀ r : Fin (n 1),
+      activations relu (reluAlphaRescale α θ) x 1 r = α * activations relu θ x 1 r := by
+    intro r
+    change activations relu (reluAlphaRescale α θ) x (0 : Fin 2).succ r =
+      α * activations relu θ x (0 : Fin 2).succ r
+    rw [activations_succ, activations_succ]
+    simp only [show (0 : Fin 2).val < 1 by decide, ↓reduceIte]
+    exact (congrArg relu (hpre0 r)).trans (relu_pos_homog hα _)
+  have hsens0 : ∀ r : Fin (n 1),
+      backpropSensitivities relu reluRightDeriv (reluAlphaRescale α θ) x δ_out 0 r =
+        α⁻¹ * backpropSensitivities relu reluRightDeriv θ x δ_out 0 r := by
+    intro r
+    change backpropSensitivities relu reluRightDeriv (reluAlphaRescale α θ) x δ_out
+      (0 : Fin 1).castSucc r =
+      α⁻¹ * backpropSensitivities relu reluRightDeriv θ x δ_out (0 : Fin 1).castSucc r
+    rw [backpropSensitivities_castSucc, backpropSensitivities_castSucc]
+    have hlast1 : backpropSensitivities relu reluRightDeriv (reluAlphaRescale α θ) x δ_out
+        (0 : Fin 1).succ = δ_out := backpropSensitivities_last _ _ _ _ _
+    have hlast2 : backpropSensitivities relu reluRightDeriv θ x δ_out (0 : Fin 1).succ = δ_out :=
+      backpropSensitivities_last _ _ _ _ _
+    rw [hlast1, hlast2]
+    have hpre_eq : preactivations relu (reluAlphaRescale α θ) x (0 : Fin 1).castSucc r =
+        α * preactivations relu θ x (0 : Fin 1).castSucc r := hpre0 r
+    rw [hpre_eq, reluRightDeriv_pos_homog hα]
+    have hW1 : (((reluAlphaRescale α θ (0 : Fin 1).succ).Wᵀ *ᵥ δ_out) r) =
+        α⁻¹ * (((θ (0 : Fin 1).succ).Wᵀ *ᵥ δ_out) r) := by
+      unfold Matrix.mulVec dotProduct
+      change ∑ o : Fin (n 2), (α⁻¹ * (θ 1).W o r) * δ_out o =
+        α⁻¹ * ∑ o : Fin (n 2), (θ 1).W o r * δ_out o
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun _ _ => by ring
+    rw [hW1]; ring
+  funext i; apply Layer.ext
+  · ext r col
+    fin_cases i
+    · have hr0 : kroneckerWeightRate ![1, k, 1] 0 = (1 : ℝ) / (k : ℝ) := by
+        simp [kroneckerWeightRate]
+      change (α * (θ 0).W r col) -
+          η * (backpropSensitivities relu reluRightDeriv (reluAlphaRescale α θ) x δ_out 0 r * x col) =
+        α * ((θ 0).W r col - (kroneckerWeightRate ![1, k, 1] 0 * η) *
+          (backpropSensitivities relu reluRightDeriv θ x δ_out 0 r * x col))
+      rw [hsens0 r, hr0, ← hα_sq]
+      field_simp [hα.ne']
+    · have hr1 : kroneckerWeightRate ![1, k, 1] 1 = (k : ℝ) / (1 : ℝ) := by
+        simp [kroneckerWeightRate]
+      change (α⁻¹ * (θ 1).W r col) -
+          η * (δ_out r * activations relu (reluAlphaRescale α θ) x 1 col) =
+        α⁻¹ * ((θ 1).W r col - (kroneckerWeightRate ![1, k, 1] 1 * η) *
+          (δ_out r * activations relu θ x 1 col))
+      rw [hact1 col, hr1, ← hα_sq]
+      field_simp [hα.ne']
+  · ext r
+    fin_cases i
+    · have hb0 : kroneckerBiasRate ![1, k, 1] 0 = (1 : ℝ) / (k : ℝ) := by
+        simp [kroneckerBiasRate]
+      change (α * (θ 0).b r) -
+          η * backpropSensitivities relu reluRightDeriv (reluAlphaRescale α θ) x δ_out 0 r =
+        α * ((θ 0).b r - (kroneckerBiasRate ![1, k, 1] 0 * η) *
+          backpropSensitivities relu reluRightDeriv θ x δ_out 0 r)
+      rw [hsens0 r, hb0, ← hα_sq]
+      field_simp [hα.ne']
+    · change (θ 1).b r - η * δ_out r =
+        (θ 1).b r - (kroneckerBiasRate ![1, k, 1] 1 * η) * δ_out r
+      simp [kroneckerBiasRate]
+
+/-- **Corollary A.1(2) (`corollary_A_1_2_stage_rate_duality_and_exact_step_preservation`)**:
+1. **Effective learning-rate anisotropy ratio**: At any `k`-copy lifted stage with `a ∈ 𝒜_k`
+   (`τ_k(a) = cancellationTension a = ∑ j, (a j)²`), the outgoing-to-incoming effective
+   learning-rate ratio satisfies `η_eff(V) / η_eff(W) = k / τ_k(a)` (equivalently
+   `k² / (k τ_k(a))` in normalized tension `k τ_k(a) ∈ [1, ∞)`), attaining its unique global
+   maximum `k²` on `𝒜_k` at the uniform Kronecker point `a = a^K` (`τ_k(a^K) = 1/k`) and
+   reducing to `k` at every single-active-copy corner `a = e_m` (`τ_k(e_m) = 1`).
+2. **Exact 1-step rescaled-SGD commutativity with `k`-copy stage lifting**: Rescaling layerwise
+   learning rates by `(η_V, η_W) = (η / k, (1 / τ_k(a^K)) η) = (η / k, k η)` at uniform
+   `a_j = 1/k` makes finite-`η` SGD commute **identically** with `liftStage` (both at the
+   parameter level and in `eval σ` for all inputs `x`, all activations `σ`, and all `η ∈ ℝ`),
+   and for `relu` at `L = 1` matches `α = √k` positive-homogeneity rescaling across all `t : ℕ`. -/
+theorem corollary_A_1_2_stage_rate_duality_and_exact_step_preservation
+    {k : ℕ} (hk : 0 < k) :
+    -- (1) Effective learning-rate anisotropy ratio on 𝒜_k: maximum k² at a^K, value k at corners
+    ((∀ {a : Fin k → ℝ}, IsCCAlloc a → ∀ {η : ℝ}, η ≠ 0 →
+        stageOutgoingEffRate k η / stageIncomingEffRate a η =
+          (k : ℝ) / cancellationTension a ∧
+        (k : ℝ) / cancellationTension a ≤ (k : ℝ) ^ 2 ∧
+        ((k : ℝ) / cancellationTension a = (k : ℝ) ^ 2 ↔ a = kroneckerAlloc k)) ∧
+     cancellationTension (kroneckerAlloc k) = (1 : ℝ) / (k : ℝ) ∧
+     (k : ℝ) / cancellationTension (kroneckerAlloc k) = (k : ℝ) ^ 2 ∧
+     (∀ m : Fin k,
+        IsCCAlloc (cornerAlloc m) ∧
+        cancellationTension (cornerAlloc m) = 1 ∧
+        (k : ℝ) / cancellationTension (cornerAlloc m) = (k : ℝ))) ∧
+    -- (2a) Layerwise LR rescaling (η_V, η_W) = (η / k, k η) makes 1-step finite-η SGD commute
+    --      identically with arbitrary-depth k-copy stage lifting for ALL inputs x and ALL η ∈ ℝ
+    (∀ {L : ℕ} {n : Fin (L + 2) → ℕ} (ℓ : Fin L) (σ σ' : ℝ → ℝ)
+      (θ : ArbitraryDepthNet n) (x_grad x_eval : Fin (n 0) → ℝ)
+      (δ_out : Fin (n (Fin.last (L + 1))) → ℝ) (η : ℝ),
+      have hL_ne : Fin.last (L + 1) ≠ ℓ.castSucc.succ := by
+        intro h; have hv := congrArg Fin.val h; simp [Fin.last] at hv; omega
+      (kroneckerWeightRate (stageMult ℓ k) ℓ.succ)⁻¹ * η = η / (k : ℝ) ∧
+      (kroneckerWeightRate (stageMult ℓ k) ℓ.castSucc)⁻¹ * η =
+        (1 / cancellationTension (kroneckerAlloc k)) * η ∧
+      (1 / cancellationTension (kroneckerAlloc k)) * η = (k : ℝ) * η ∧
+      stageRescaledSgdStep ℓ hk σ σ'
+        (liftStage θ ℓ hk (kroneckerAlloc k))
+        (stageInputLift ℓ k x_grad) (stageOutputLift ℓ k δ_out) η =
+        liftStage (mlpSgdStep σ σ' θ x_grad δ_out η) ℓ hk (kroneckerAlloc k) ∧
+      ∀ o : Fin (n (Fin.last (L + 1))),
+        eval σ (stageRescaledSgdStep ℓ hk σ σ'
+            (liftStage θ ℓ hk (kroneckerAlloc k))
+            (stageInputLift ℓ k x_grad) (stageOutputLift ℓ k δ_out) η)
+          (stageInputLift ℓ k x_eval) (unliftedIdx hL_ne o) =
+          eval σ (mlpSgdStep σ σ' θ x_grad δ_out η) x_eval o) ∧
+    -- (2b) All-step (∀ t ∈ ℕ) equivalence between k-fold Kronecker copying and ReLU α = √k rescaling
+    (∀ {n : Fin 3 → ℕ} (θ₀ : Params n) (x_seq : ℕ → Fin (n 0) → ℝ)
+      (δ_seq : ℕ → Fin (n (Fin.last 2)) → ℝ) (η_seq : ℕ → ℝ) (t : ℕ)
+      (x_eval : Fin (n 0) → ℝ) (o : Fin (n (Fin.last 2))),
+      have hc1 : ∀ i : Fin 3, 0 < (![1, k, 1] : Fin 3 → ℕ) i := by
+        intro i; fin_cases i <;> simp [hk]
+      let φ_t := mlpRateSgdTraj (kroneckerWeightRate ![1, k, 1]) (kroneckerBiasRate ![1, k, 1])
+        relu reluRightDeriv x_seq δ_seq η_seq θ₀ t
+      mlpSgdTraj relu reluRightDeriv x_seq δ_seq η_seq
+        (reluAlphaRescale (Real.sqrt (k : ℝ)) θ₀) t =
+        reluAlphaRescale (Real.sqrt (k : ℝ)) φ_t ∧
+      eval relu (mlpSgdTraj relu reluRightDeriv x_seq δ_seq η_seq
+          (reluAlphaRescale (Real.sqrt (k : ℝ)) θ₀) t) x_eval o =
+        eval relu (mlpSgdTraj (m := fun i => (![1, k, 1] : Fin 3 → ℕ) i * n i) relu reluRightDeriv
+          (fun s j => x_seq s ⟨j.val, by have hj := j.isLt; simp at hj; exact hj⟩)
+          (fun s r => δ_seq s ⟨r.val, by have hr := r.isLt; simp [Fin.last] at hr; exact hr⟩)
+          η_seq (kroneckerEmbed ![1, k, 1] hc1 θ₀) t)
+          (fun j => x_eval ⟨j.val, by have hj := j.isLt; simp at hj; exact hj⟩)
+          ⟨o.val, by have ho := o.isLt; simp [Fin.last] at ho ⊢⟩) := by
+  have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk
+  have hk_ne : (k : ℝ) ≠ 0 := hk_pos.ne'
+  have hK_alloc : IsCCAlloc (kroneckerAlloc k) := by
+    unfold IsCCAlloc kroneckerAlloc
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    field_simp [hk_ne]
+  have hτK : cancellationTension (kroneckerAlloc k) = (1 : ℝ) / (k : ℝ) := by
+    rw [cc_pythagorean hk hK_alloc]
+    have h0 : allocDev (kroneckerAlloc k) = 0 := by ext j; simp [allocDev, kroneckerAlloc]
+    rw [h0, sqNorm_zero, add_zero]
+  refine ⟨⟨?_, hτK, by rw [hτK]; field_simp [hk_ne], ?_⟩, ?_, ?_⟩
+  · -- (1a) Ratio identity, upper bound k², and equality iff a = a^K
+    intro a ha η hη
+    have hpyth := cc_pythagorean hk ha
+    have hτ_ge : (1 : ℝ) / (k : ℝ) ≤ cancellationTension a := by
+      rw [hpyth]; linarith [sqNorm_nonneg (allocDev a)]
+    have hτ_pos : 0 < cancellationTension a :=
+      lt_of_lt_of_le (div_pos zero_lt_one hk_pos) hτ_ge
+    refine ⟨?_, ?_, ?_⟩
+    · unfold stageOutgoingEffRate stageIncomingEffRate
+      field_simp [hη, hτ_pos.ne']
+    · rw [div_le_iff₀ hτ_pos]
+      have hmul := mul_le_mul_of_nonneg_left hτ_ge (sq_nonneg (k : ℝ))
+      have hsimp : (k : ℝ) ^ 2 * ((1 : ℝ) / (k : ℝ)) = (k : ℝ) := by field_simp [hk_ne]
+      linarith
+    · constructor
+      · intro heq
+        have hτ_eq : cancellationTension a = (1 : ℝ) / (k : ℝ) := by
+          have h1 : (k : ℝ) = (k : ℝ) ^ 2 * cancellationTension a :=
+            (div_eq_iff hτ_pos.ne').mp heq
+          field_simp [hk_ne] at h1 ⊢
+          nlinarith
+        have hdev0 : sqNorm (allocDev a) = 0 := by linarith
+        have ha0 : allocDev a = 0 := (sqNorm_eq_zero_iff _).mp hdev0
+        ext j
+        have hj := congrFun ha0 j
+        simp only [allocDev, kroneckerAlloc, Pi.zero_apply] at hj ⊢
+        linarith
+      · rintro rfl
+        rw [hτK]; field_simp [hk_ne]
+  · -- (1b) Single-active-copy corner e_m
+    intro m
+    have hcc : IsCCAlloc (cornerAlloc m) := by
+      unfold IsCCAlloc cornerAlloc; simp
+    have hτ1 : cancellationTension (cornerAlloc m) = 1 := by
+      unfold cancellationTension sqNorm cornerAlloc
+      rw [Finset.sum_eq_single m]
+      · simp
+      · intro j _ hjm; simp [hjm]
+      · intro hm; exact absurd (Finset.mem_univ m) hm
+    exact ⟨hcc, hτ1, by rw [hτ1, div_one]⟩
+  · -- (2a) Layerwise LR rescaling commutes identically with liftStage and eval
+    intro L n ℓ σ σ' θ x_grad x_eval δ_out η hL_ne
+    let c := stageMult ℓ k
+    have hc : ∀ t, 0 < c t := fun t => by unfold c stageMult; split_ifs; exact hk; exact Nat.zero_lt_one
+    have hc0 : c 0 = 1 := by
+      have h0 : (0 : Fin (L + 2)) ≠ ℓ.castSucc.succ := (Fin.succ_ne_zero _).symm
+      simp [c, stageMult, h0]
+    have hcL : c (Fin.last (L + 1)) = 1 := by simp [c, stageMult, hL_ne]
+    have hℓ_in_ne : ℓ.castSucc.castSucc ≠ ℓ.castSucc.succ := by
+      intro h; have hv := congrArg Fin.val h; simp at hv
+    have hℓ_out_ne : ℓ.succ.succ ≠ ℓ.castSucc.succ := by
+      intro h; have hv := congrArg Fin.val h; simp at hv
+    have hrate_V : (kroneckerWeightRate c ℓ.succ)⁻¹ * η = η / (k : ℝ) := by
+      unfold kroneckerWeightRate
+      have h1 : c ℓ.succ.castSucc = k := by change c ℓ.castSucc.succ = k; simp [c, stageMult]
+      have h2 : c ℓ.succ.succ = 1 := by simp [c, stageMult, hℓ_out_ne]
+      rw [h1, h2]; simp [div_eq_inv_mul]
+    have hrate_W : (kroneckerWeightRate c ℓ.castSucc)⁻¹ * η =
+        (1 / cancellationTension (kroneckerAlloc k)) * η := by
+      unfold kroneckerWeightRate
+      have h1 : c ℓ.castSucc.castSucc = 1 := by simp [c, stageMult, hℓ_in_ne]
+      have h2 : c ℓ.castSucc.succ = k := by simp [c, stageMult]
+      rw [h1, h2, hτK]; simp
+    have hτK_inv : (1 / cancellationTension (kroneckerAlloc k)) * η = (k : ℝ) * η := by
+      rw [hτK]; field_simp [hk_ne]
+    have hcomm : stageRescaledSgdStep ℓ hk σ σ'
+        (liftStage θ ℓ hk (kroneckerAlloc k))
+        (stageInputLift ℓ k x_grad) (stageOutputLift ℓ k δ_out) η =
+        liftStage (mlpSgdStep σ σ' θ x_grad δ_out η) ℓ hk (kroneckerAlloc k) := by
+      rw [liftStage_kroneckerAlloc_eq, liftStage_kroneckerAlloc_eq]
+      have ha_inv : ∀ t, ∑ _q : Fin (c t), (c t : ℝ)⁻¹ = 1 := by
+        intro t
+        have hne : (c t : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hc t).ne'
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_inv_cancel₀ hne]
+      funext i; apply Layer.ext
+      · ext r col
+        have hW := (mixedKroneckerEmbed_grad c hc hc0 hcL (fun t _ => (c t : ℝ)⁻¹) ha_inv
+          σ σ' θ x_grad δ_out i).1 r col
+        rw [← kroneckerEmbed_eq_mixed] at hW
+        have hci : (c i.castSucc : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hc i.castSucc).ne'
+        have hcs : (c i.succ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hc i.succ).ne'
+        simp only [stageRescaledSgdStep, mlpRateSgdStep, mlpSgdStep, kroneckerEmbed,
+          kroneckerWeightRate, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+        have hW' : (backpropGrad σ σ' (kroneckerEmbed c hc θ)
+            (stageInputLift ℓ k x_grad) (stageOutputLift ℓ k δ_out) i).W r col =
+            (c i.succ : ℝ)⁻¹ * (backpropGrad σ σ' θ x_grad δ_out i).W
+              ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩
+              ⟨col.val / c i.castSucc, Nat.div_lt_of_lt_mul col.isLt⟩ := hW
+        change (c i.castSucc : ℝ)⁻¹ * (θ i).W _ _ -
+            (((c i.castSucc : ℝ) / (c i.succ : ℝ))⁻¹ * η) *
+              (backpropGrad σ σ' (kroneckerEmbed c hc θ)
+                (stageInputLift ℓ k x_grad) (stageOutputLift ℓ k δ_out) i).W r col =
+          (c i.castSucc : ℝ)⁻¹ * ((θ i).W _ _ - η * (backpropGrad σ σ' θ x_grad δ_out i).W _ _)
+        rw [hW']
+        dsimp only [c] at hci hcs ⊢
+        field_simp [hci, hcs]
+      · ext r
+        have hb := (mixedKroneckerEmbed_grad c hc hc0 hcL (fun t _ => (c t : ℝ)⁻¹) ha_inv
+          σ σ' θ x_grad δ_out i).2 r
+        rw [← kroneckerEmbed_eq_mixed] at hb
+        have hcs : (c i.succ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (hc i.succ).ne'
+        simp only [stageRescaledSgdStep, mlpRateSgdStep, mlpSgdStep, kroneckerEmbed,
+          kroneckerBiasRate, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+        have hb' : (backpropGrad σ σ' (kroneckerEmbed c hc θ)
+            (stageInputLift ℓ k x_grad) (stageOutputLift ℓ k δ_out) i).b r =
+            (c i.succ : ℝ)⁻¹ * (backpropGrad σ σ' θ x_grad δ_out i).b
+              ⟨r.val / c i.succ, Nat.div_lt_of_lt_mul r.isLt⟩ := hb
+        change (θ i).b _ - (((1 : ℝ) / (c i.succ : ℝ))⁻¹ * η) *
+            (backpropGrad σ σ' (kroneckerEmbed c hc θ)
+              (stageInputLift ℓ k x_grad) (stageOutputLift ℓ k δ_out) i).b r =
+          (θ i).b _ - η * (backpropGrad σ σ' θ x_grad δ_out i).b _
+        rw [hb']
+        dsimp only [c] at hcs ⊢
+        field_simp [hcs]
+    refine ⟨hrate_V, hrate_W, hτK_inv, hcomm, ?_⟩
+    intro o
+    rw [hcomm]
+    exact (theorem_1_4_arbitrary_depth_backprop_and_sgd_rates σ σ'
+      (mlpSgdStep σ σ' θ x_grad δ_out η) ℓ hk hK_alloc x_eval δ_out η).1 o
+  · -- (2b) All-step ReLU α = √k equivalence
+    intro n θ₀ x_seq δ_seq η_seq t x_eval o hc1 φ_t
+    have hα_pos : 0 < Real.sqrt (k : ℝ) := Real.sqrt_pos.mpr hk_pos
+    have htraj_α : mlpSgdTraj relu reluRightDeriv x_seq δ_seq η_seq
+        (reluAlphaRescale (Real.sqrt (k : ℝ)) θ₀) t =
+        reluAlphaRescale (Real.sqrt (k : ℝ)) φ_t := by
+      dsimp only [φ_t]
+      induction t with
+      | zero => rfl
+      | succ s ih =>
+        simp only [mlpSgdTraj, mlpRateSgdTraj, ih]
+        exact reluAlphaRescale_mlpSgdStep hk _ (x_seq s) (δ_seq s) (η_seq s)
+    refine ⟨htraj_α, ?_⟩
+    rw [htraj_α, congrFun (reluAlphaRescale_eval hα_pos φ_t x_eval) o]
+    have htraj_k := kroneckerEmbed_mlpSgdTraj (![1, k, 1] : Fin 3 → ℕ) hc1 rfl rfl
+      relu reluRightDeriv x_seq δ_seq η_seq θ₀ t
+    rw [htraj_k]
+    exact (theorem_1_4_rational_effective_rate_law.1 (![1, k, 1] : Fin 3 → ℕ) hc1 rfl rfl
+      relu φ_t x_eval ⟨o.val, by have ho := o.isLt; simp [Fin.last] at ho ⊢⟩).symm
+
+/-! ## Section 9: Multi-Stage K-FAC Invariance and Isotropic Damping Converse (Proposition 1.10) -/
+
+/-- Kronecker product `A ⊗ B` of two real matrices indexed by product types. -/
+def kronMat {m₁ n₁ m₂ n₂ : Type*}
+    (A : Matrix m₁ n₁ ℝ) (B : Matrix m₂ n₂ ℝ) :
+    Matrix (m₁ × m₂) (n₁ × n₂) ℝ :=
+  fun p q => A p.1 q.1 * B p.2 q.2
+
+/-- All-ones `k × k` rank-1 matrix `J_k = 1_k 1_kᵀ`. -/
+def onesMat (k : ℕ) : Matrix (Fin k) (Fin k) ℝ :=
+  fun _ _ => 1
+
+/-- Exact Moore–Penrose pseudoinverse `J_k⁺ = k⁻² J_k` of `J_k = 1_k 1_kᵀ` (`k ≥ 1`). -/
+def onesMatPseudoinv (k : ℕ) : Matrix (Fin k) (Fin k) ℝ :=
+  (((k : ℝ) ^ 2)⁻¹) • onesMat k
+
+/-- Rank-1 mixing outer-product matrix `a aᵀ ∈ ℝ^{k × k}`. -/
+def outerAllocMat {k : ℕ} (a : Fin k → ℝ) : Matrix (Fin k) (Fin k) ℝ :=
+  fun j l => a j * a l
+
+/-- Exact Moore–Penrose pseudoinverse `(a aᵀ)⁺ = ‖a‖₂⁻⁴ (a aᵀ)` (`a ≠ 0`). -/
+def outerAllocPseudoinv {k : ℕ} (a : Fin k → ℝ) : Matrix (Fin k) (Fin k) ℝ :=
+  ((sqNorm a ^ 2)⁻¹) • outerAllocMat a
+
+/-- Closed-form Sherman–Morrison inverse `(a aᵀ + γ I_k)⁻¹ = γ⁻¹ I_k - (γ (‖a‖₂² + γ))⁻¹ a aᵀ`. -/
+def dampedAllocInv {k : ℕ} (a : Fin k → ℝ) (γ : ℝ) : Matrix (Fin k) (Fin k) ℝ :=
+  γ⁻¹ • (1 : Matrix (Fin k) (Fin k) ℝ) - (γ * (sqNorm a + γ))⁻¹ • outerAllocMat a
+
+/-- Closed-form Sherman–Morrison inverse `(J_k + γ I_k)⁻¹ = γ⁻¹ I_k - (γ (k + γ))⁻¹ J_k`. -/
+def dampedOnesInv (k : ℕ) (γ : ℝ) : Matrix (Fin k) (Fin k) ℝ :=
+  dampedAllocInv (fun _ : Fin k => (1 : ℝ)) γ
+
+/-- The four Moore–Penrose pseudoinverse axioms for a square real matrix `A`. -/
+structure IsMoorePenroseMat {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A A_pinv : Matrix ι ι ℝ) : Prop where
+  apa : A * A_pinv * A = A
+  pap : A_pinv * A * A_pinv = A_pinv
+  sym_aa : (A * A_pinv)ᵀ = A * A_pinv
+  sym_pa : (A_pinv * A)ᵀ = A_pinv * A
+
+/-- `k`-copy synchronized incoming weight matrix `W̃_{(j, r), i} = W_{r, i}`. -/
+def kfacLiftW (k : ℕ) {d_h d_in : ℕ} (W : Matrix (Fin d_h) (Fin d_in) ℝ) :
+    Matrix (Fin k × Fin d_h) (Fin d_in) ℝ :=
+  fun p i => W p.2 i
+
+/-- `k`-copy `a`-mixed outgoing weight matrix `Ṽ_{o, (j, r)} = a_j V_{o, r}`. -/
+def kfacLiftV {k d_out d_h : ℕ} (a : Fin k → ℝ) (V : Matrix (Fin d_out) (Fin d_h) ℝ) :
+    Matrix (Fin d_out) (Fin k × Fin d_h) ℝ :=
+  fun o p => a p.1 * V o p.2
+
+/-- Hidden activation vector `h(x)_r = σ((W x)_r)` of a 2-layer block `(V, W)`. -/
+def layerAct {ι : Type*} {d_in : ℕ} (σ : ℝ → ℝ)
+    (W : Matrix ι (Fin d_in) ℝ) (x : Fin d_in → ℝ) : ι → ℝ :=
+  fun r => σ ((W *ᵥ x) r)
+
+/-- Forward evaluation `f_{(V, W)}(x) = V σ(W x)` of a 2-layer block `(V, W)`. -/
+def twoLayerEval {ι : Type*} [Fintype ι] {d_out d_in : ℕ} (σ : ℝ → ℝ)
+    (V : Matrix (Fin d_out) ι ℝ) (W : Matrix ι (Fin d_in) ℝ)
+    (x : Fin d_in → ℝ) : Fin d_out → ℝ :=
+  V *ᵥ layerAct σ W x
+
+/-- Backpropagated pre-activation sensitivity `δ(x)_r = σ'((W x)_r) (Vᵀ δ_out)_r`. -/
+def layerSens {ι : Type*} [Fintype ι] {d_out d_in : ℕ} (σ' : ℝ → ℝ)
+    (V : Matrix (Fin d_out) ι ℝ) (W : Matrix ι (Fin d_in) ℝ)
+    (x : Fin d_in → ℝ) (δ_out : Fin d_out → ℝ) : ι → ℝ :=
+  fun r => σ' ((W *ᵥ x) r) * ((Vᵀ *ᵥ δ_out) r)
+
+/-- Weighted empirical/expected incoming gradient `∇_W L = ∑_s p_s δ_s x_sᵀ`. -/
+def batchGradW {m d_in : ℕ} {ι : Type*}
+    (p : Fin m → ℝ) (δ : Fin m → ι → ℝ) (X : Fin m → Fin d_in → ℝ) :
+    Matrix ι (Fin d_in) ℝ :=
+  fun r i => ∑ s : Fin m, p s * δ s r * X s i
+
+/-- Weighted empirical/expected outgoing gradient `∇_V L = ∑_s p_s δ_{out, s} h_sᵀ`. -/
+def batchGradV {m d_out : ℕ} {ι : Type*}
+    (p : Fin m → ℝ) (δ_out : Fin m → Fin d_out → ℝ) (h : Fin m → ι → ℝ) :
+    Matrix (Fin d_out) ι ℝ :=
+  fun o r => ∑ s : Fin m, p s * δ_out s o * h s r
+
+/-- Weighted empirical/expected second-moment (K-FAC factor) matrix `∑_s p_s u_s u_sᵀ`. -/
+def batchCov {m : ℕ} {ι : Type*} (p : Fin m → ℝ) (u : Fin m → ι → ℝ) :
+    Matrix ι ι ℝ :=
+  fun r₁ r₂ => ∑ s : Fin m, p s * u s r₁ * u s r₂
+
+/-- 1-step K-FAC preconditioned incoming weight update `W - η (G_W⁻¹ ∇_W L A_in⁻¹)`. -/
+def kfacStepW {ι : Type*} [Fintype ι] {d_in : ℕ}
+    (W : Matrix ι (Fin d_in) ℝ) (G_inv : Matrix ι ι ℝ)
+    (gradW : Matrix ι (Fin d_in) ℝ) (A_in_inv : Matrix (Fin d_in) (Fin d_in) ℝ)
+    (η : ℝ) : Matrix ι (Fin d_in) ℝ :=
+  W - η • (G_inv * gradW * A_in_inv)
+
+/-- 1-step K-FAC preconditioned outgoing weight update `V - η (G_out⁻¹ ∇_V L A_V⁻¹)`. -/
+def kfacStepV {ι : Type*} [Fintype ι] {d_out : ℕ}
+    (V : Matrix (Fin d_out) ι ℝ) (G_out_inv : Matrix (Fin d_out) (Fin d_out) ℝ)
+    (gradV : Matrix (Fin d_out) ι ℝ) (A_V_inv : Matrix ι ι ℝ)
+    (η : ℝ) : Matrix (Fin d_out) ι ℝ :=
+  V - η • (G_out_inv * gradV * A_V_inv)
+
+private lemma kronMat_mul {m₁ n₁ p₁ m₂ n₂ p₂ : Type*}
+    [Fintype n₁] [Fintype n₂]
+    (A : Matrix m₁ n₁ ℝ) (B : Matrix m₂ n₂ ℝ)
+    (C : Matrix n₁ p₁ ℝ) (D : Matrix n₂ p₂ ℝ) :
+    kronMat A B * kronMat C D = kronMat (A * C) (B * D) := by
+  ext ⟨i₁, i₂⟩ ⟨k₁, k₂⟩
+  simp only [Matrix.mul_apply, kronMat]
+  rw [Fintype.sum_prod_type]
+  calc ∑ j₁ : n₁, ∑ j₂ : n₂, A i₁ j₁ * B i₂ j₂ * (C j₁ k₁ * D j₂ k₂)
+      = ∑ j₁ : n₁, (A i₁ j₁ * C j₁ k₁) * ∑ j₂ : n₂, (B i₂ j₂ * D j₂ k₂) := by
+        refine Finset.sum_congr rfl fun j₁ _ => ?_
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun j₂ _ => by ring
+    _ = (∑ j₁ : n₁, A i₁ j₁ * C j₁ k₁) * (∑ j₂ : n₂, B i₂ j₂ * D j₂ k₂) := by
+        rw [← Finset.sum_mul]
+
+private lemma kronMat_transpose {m₁ n₁ m₂ n₂ : Type*}
+    (A : Matrix m₁ n₁ ℝ) (B : Matrix m₂ n₂ ℝ) :
+    (kronMat A B)ᵀ = kronMat Aᵀ Bᵀ := by
+  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; rfl
+
+private lemma outerAllocMat_mul_self {k : ℕ} (a : Fin k → ℝ) :
+    outerAllocMat a * outerAllocMat a = sqNorm a • outerAllocMat a := by
+  ext j l
+  simp only [Matrix.mul_apply, outerAllocMat, Matrix.smul_apply, smul_eq_mul, sqNorm]
+  calc ∑ r : Fin k, a j * a r * (a r * a l)
+      = (∑ r : Fin k, (a r) ^ 2) * (a j * a l) := by
+        rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun r _ => by ring
+    _ = _ := rfl
+
+private lemma outerAllocMat_transpose {k : ℕ} (a : Fin k → ℝ) :
+    (outerAllocMat a)ᵀ = outerAllocMat a := by
+  ext j l; simp [outerAllocMat, mul_comm]
+
+private lemma outerAllocMat_moorePenrose {k : ℕ} {a : Fin k → ℝ} (ha : a ≠ 0) :
+    IsMoorePenroseMat (outerAllocMat a) (outerAllocPseudoinv a) := by
+  have hs_pos : 0 < sqNorm a := (sqNorm_pos_iff a).mpr ha
+  have hs_ne : sqNorm a ≠ 0 := hs_pos.ne'
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · unfold outerAllocPseudoinv
+    rw [Matrix.mul_smul, outerAllocMat_mul_self, Matrix.smul_mul, Matrix.smul_mul,
+      outerAllocMat_mul_self, smul_smul, smul_smul]
+    have hc : (sqNorm a ^ 2)⁻¹ * sqNorm a * sqNorm a = 1 := by field_simp [hs_ne]
+    rw [hc, one_smul]
+  · unfold outerAllocPseudoinv
+    rw [Matrix.smul_mul, Matrix.mul_smul, outerAllocMat_mul_self, Matrix.smul_mul,
+      Matrix.smul_mul, outerAllocMat_mul_self, smul_smul, smul_smul, smul_smul]
+    have hc : (sqNorm a ^ 2)⁻¹ * (sqNorm a ^ 2)⁻¹ * sqNorm a * sqNorm a =
+        (sqNorm a ^ 2)⁻¹ := by field_simp [hs_ne]
+    rw [hc]
+  · unfold outerAllocPseudoinv
+    rw [Matrix.mul_smul, outerAllocMat_mul_self, Matrix.transpose_smul, Matrix.transpose_smul,
+      outerAllocMat_transpose]
+  · unfold outerAllocPseudoinv
+    rw [Matrix.smul_mul, outerAllocMat_mul_self, Matrix.transpose_smul, Matrix.transpose_smul,
+      outerAllocMat_transpose]
+
+private lemma onesMat_eq_outer {k : ℕ} :
+    onesMat k = outerAllocMat (fun _ : Fin k => (1 : ℝ)) := by
+  ext _ _; simp [onesMat, outerAllocMat]
+
+private lemma sqNorm_ones (k : ℕ) :
+    sqNorm (fun _ : Fin k => (1 : ℝ)) = (k : ℝ) := by
+  unfold sqNorm; simp
+
+private lemma onesMat_moorePenrose {k : ℕ} (hk : 0 < k) :
+    IsMoorePenroseMat (onesMat k) (onesMatPseudoinv k) := by
+  have hne : (fun _ : Fin k => (1 : ℝ)) ≠ 0 := by
+    intro h
+    have h0 : (1 : ℝ) = 0 := congrFun h ⟨0, hk⟩
+    norm_num at h0
+  have hmp := outerAllocMat_moorePenrose hne
+  have heq : outerAllocPseudoinv (fun _ : Fin k => (1 : ℝ)) = onesMatPseudoinv k := by
+    unfold outerAllocPseudoinv onesMatPseudoinv
+    rw [sqNorm_ones, onesMat_eq_outer]
+  rwa [← onesMat_eq_outer, heq] at hmp
+
+private lemma kronMat_moorePenrose {ι₁ ι₂ : Type*}
+    [Fintype ι₁] [DecidableEq ι₁] [Fintype ι₂] [DecidableEq ι₂]
+    {A A_pinv : Matrix ι₁ ι₁ ℝ} {B B_pinv : Matrix ι₂ ι₂ ℝ}
+    (hA : IsMoorePenroseMat A A_pinv) (hB : IsMoorePenroseMat B B_pinv) :
+    IsMoorePenroseMat (kronMat A B) (kronMat A_pinv B_pinv) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [kronMat_mul, kronMat_mul, hA.apa, hB.apa]
+  · rw [kronMat_mul, kronMat_mul, hA.pap, hB.pap]
+  · rw [kronMat_mul, kronMat_transpose, hA.sym_aa, hB.sym_aa]
+  · rw [kronMat_mul, kronMat_transpose, hA.sym_pa, hB.sym_pa]
+
+private lemma dampedAllocInv_mul {k : ℕ} (a : Fin k → ℝ) {γ : ℝ} (hγ : 0 < γ) :
+    (outerAllocMat a + γ • (1 : Matrix (Fin k) (Fin k) ℝ)) * dampedAllocInv a γ = 1 ∧
+    dampedAllocInv a γ * (outerAllocMat a + γ • (1 : Matrix (Fin k) (Fin k) ℝ)) = 1 ∧
+    dampedAllocInv a γ *ᵥ a = (sqNorm a + γ)⁻¹ • a := by
+  have hγ_ne : γ ≠ 0 := hγ.ne'
+  have hsγ_pos : 0 < sqNorm a + γ := add_pos_of_nonneg_of_pos (sqNorm_nonneg a) hγ
+  have hsγ_ne : sqNorm a + γ ≠ 0 := hsγ_pos.ne'
+  have hleft : (outerAllocMat a + γ • (1 : Matrix (Fin k) (Fin k) ℝ)) * dampedAllocInv a γ = 1 := by
+    unfold dampedAllocInv
+    rw [Matrix.add_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one,
+      Matrix.mul_smul, outerAllocMat_mul_self, Matrix.smul_mul, Matrix.one_mul,
+      Matrix.smul_mul, Matrix.one_mul, smul_smul, smul_smul, smul_smul,
+      mul_inv_cancel₀ hγ_ne, one_smul]
+    ext j l
+    simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+    have hcoeff : γ⁻¹ - (γ * (sqNorm a + γ))⁻¹ * sqNorm a - γ * (γ * (sqNorm a + γ))⁻¹ = 0 := by
+      field_simp [hγ_ne, hsγ_ne]; ring
+    have hrew : γ⁻¹ * outerAllocMat a j l -
+        (γ * (sqNorm a + γ))⁻¹ * sqNorm a * outerAllocMat a j l +
+        ((1 : Matrix (Fin k) (Fin k) ℝ) j l - γ * (γ * (sqNorm a + γ))⁻¹ * outerAllocMat a j l) =
+      (1 : Matrix (Fin k) (Fin k) ℝ) j l +
+        (γ⁻¹ - (γ * (sqNorm a + γ))⁻¹ * sqNorm a - γ * (γ * (sqNorm a + γ))⁻¹) *
+          outerAllocMat a j l := by ring
+    rw [hrew, hcoeff, zero_mul, add_zero]
+  have hright : dampedAllocInv a γ *
+      (outerAllocMat a + γ • (1 : Matrix (Fin k) (Fin k) ℝ)) = 1 := by
+    have hsym1 : (outerAllocMat a + γ • (1 : Matrix (Fin k) (Fin k) ℝ))ᵀ =
+        outerAllocMat a + γ • (1 : Matrix (Fin k) (Fin k) ℝ) := by
+      rw [Matrix.transpose_add, outerAllocMat_transpose, Matrix.transpose_smul, Matrix.transpose_one]
+    have hsym2 : (dampedAllocInv a γ)ᵀ = dampedAllocInv a γ := by
+      unfold dampedAllocInv
+      rw [Matrix.transpose_sub, Matrix.transpose_smul, Matrix.transpose_one,
+        Matrix.transpose_smul, outerAllocMat_transpose]
+    calc dampedAllocInv a γ * (outerAllocMat a + γ • 1)
+        = ((outerAllocMat a + γ • 1)ᵀ * (dampedAllocInv a γ)ᵀ)ᵀ := by
+          rw [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_transpose]
+      _ = ((outerAllocMat a + γ • 1) * dampedAllocInv a γ)ᵀ := by rw [hsym1, hsym2]
+      _ = 1 := by rw [hleft, Matrix.transpose_one]
+  have hvec : dampedAllocInv a γ *ᵥ a = (sqNorm a + γ)⁻¹ • a := by
+    have h1 : (outerAllocMat a + γ • (1 : Matrix (Fin k) (Fin k) ℝ)) *ᵥ
+        ((sqNorm a + γ)⁻¹ • a) = a := by
+      rw [Matrix.mulVec_smul, Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
+      have hPa : outerAllocMat a *ᵥ a = sqNorm a • a := by
+        ext j
+        simp only [Matrix.mulVec, dotProduct, outerAllocMat, Pi.smul_apply, smul_eq_mul, sqNorm]
+        rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun l _ => by ring
+      rw [hPa, ← add_smul, smul_smul, inv_mul_cancel₀ hsγ_ne, one_smul]
+    calc dampedAllocInv a γ *ᵥ a
+        = dampedAllocInv a γ *ᵥ
+            ((outerAllocMat a + γ • (1 : Matrix (Fin k) (Fin k) ℝ)) *ᵥ ((sqNorm a + γ)⁻¹ • a)) := by
+          rw [h1]
+      _ = (dampedAllocInv a γ * (outerAllocMat a + γ • 1)) *ᵥ ((sqNorm a + γ)⁻¹ • a) := by
+          rw [Matrix.mulVec_mulVec]
+      _ = (sqNorm a + γ)⁻¹ • a := by rw [hright, Matrix.one_mulVec]
+  exact ⟨hleft, hright, hvec⟩
+
+private lemma twoLayerEval_lift_eq {k d_out d_h d_in : ℕ}
+    {a : Fin k → ℝ} (ha : IsCCAlloc a) (σ : ℝ → ℝ)
+    (V : Matrix (Fin d_out) (Fin d_h) ℝ) (W : Matrix (Fin d_h) (Fin d_in) ℝ)
+    (x : Fin d_in → ℝ) :
+    twoLayerEval σ (kfacLiftV a V) (kfacLiftW k W) x = twoLayerEval σ V W x := by
+  ext o
+  simp only [twoLayerEval, Matrix.mulVec, dotProduct, kfacLiftV, layerAct, kfacLiftW]
+  rw [Fintype.sum_prod_type]
+  have hact_eq : ∀ j : Fin k, ∀ r : Fin d_h,
+      σ ((∑ i : Fin d_in, W r i * x i)) = (layerAct σ W x) r := fun _ _ => rfl
+  calc ∑ j : Fin k, ∑ r : Fin d_h, a j * V o r * σ (∑ i : Fin d_in, W r i * x i)
+      = (∑ j : Fin k, a j) * ∑ r : Fin d_h, V o r * σ (∑ i : Fin d_in, W r i * x i) := by
+        rw [Finset.sum_mul]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun r _ => by ring
+    _ = ∑ r : Fin d_h, V o r * σ (∑ i : Fin d_in, W r i * x i) := by
+        have ha1 : ∑ j : Fin k, a j = 1 := ha
+        rw [ha1, one_mul]
+
+/-- **Proposition 1.10 (`proposition_1_10_multistage_kfac_invariance` — Multi-Stage K-FAC Invariance)**:
+Consider a `k`-copy Kronecker-lifted 2-layer block `(Ṽ(a), W̃(a)) = (kfacLiftV a V, kfacLiftW k W)`
+with mixing vector `a ∈ 𝒜_k` (`IsCCAlloc a`, `∑ j, a j = 1`, `τ_k(a) = cancellationTension a = ‖a‖₂²`):
+- **(a) Exact Kronecker Block Factorization & Copy-Factor Pseudoinverses**:
+  - Replicated activations `h^{(k)}_s(j, r) = h_s(r)`, scaled sensitivities `δ^{(k)}_s(j, r) = a_j δ_s(r)`,
+    and lifted batch gradients `∇_{W̃_j} L = a_j ∇_W L`, `∇_{Ṽ_j} L = ∇_V L`.
+  - Unchanged `A_in` and `G_out`, while `A_V^{(k)} = J_k ⊗ A_h` (`J_k 1_k = k 1_k`) and
+    `G_W^{(k)} = (a aᵀ) ⊗ G_δ` (`(a aᵀ) a = ‖a‖₂² a`), with exact 4-axiom Moore–Penrose
+    pseudoinverses `J_k⁺ = k⁻² J_k`, `(a aᵀ)⁺ = ‖a‖₂⁻⁴ (a aᵀ)`, `(A_V^{(k)})⁺ = J_k⁺ ⊗ A_h⁺`,
+    and `(G_W^{(k)})⁺ = (a aᵀ)⁺ ⊗ G_δ⁺`.
+- **(b) Exact K-FAC Preconditioned Step Invariance (Pseudoinverse & Stage-Covariant Damping)**:
+  - Undamped block-pseudoinverse K-FAC updates `W̃_j` by `ΔW̃_j = -η (a_j / ‖a‖₂²) (G_δ⁺ ∇_W L A_in⁺)`
+    and `Ṽ_j` by `ΔṼ_j = -η (1 / k) (G_out⁺ ∇_V L A_h⁺)`. At uniform `a = a^K` (`a_j = 1/k`,
+    `a_j / ‖a‖₂² = 1`), `ΔW̃_j = -η (G_δ⁺ ∇_W L A_in⁺)` identically for all `j`, preserving exact
+    row synchronization `W̃'_j = W̃'_l = W'` and exact 1-step functional evaluation equality
+    `f_{(Ṽ', W̃')}(x) = f_{(V', W')}(x)` for all `x` and `η`.
+  - Stage-covariantly damped K-FAC (`γ_G^{(k)} = ‖a‖₂² γ_G`, `γ_A^{(k)} = k γ_A`) likewise preserves
+    exact row synchronization and exact 1-step functional evaluation equality at `a = a^K` for all
+    `x` and `η`.
+- **(c) Honest Converse (Non-Uniform Allocation & Unscaled Isotropic Euclidean Damping Escape)**:
+  - Whenever `k ≥ 2` and `a_{j₁} ≠ a_{j₂}` (`a ≠ 0`, `η ≠ 0`, nonzero base update), K-FAC breaks
+    copy row synchronization on step 1 (`W̃'_{j₁} ≠ W̃'_{j₂}`).
+  - Whenever `k ≥ 2`, `γ > 0` is unscaled isotropic Euclidean damping, and `η ≠ 0`,
+    `(a^K (a^K)ᵀ + γ I_k)⁻¹ a^K ≠ (1 + γ)⁻¹ a^K`, `(J_k + γ I_k)⁻¹ 1_k ≠ (k (1 + γ))⁻¹ 1_k`,
+    and 1-step unscaled isotropically damped K-FAC on the uniform `k`-copy lift strictly breaks
+    functional evaluation equality for every `σ` with `σ 1 ≠ 0` (including both `Real.tanh` and `relu`). -/
+theorem proposition_1_10_multistage_kfac_invariance
+    {k m d_out d_h d_in : ℕ} (hk : 0 < k) :
+    -- (a) Exact forward/backward lifting, Kronecker Fisher factorization, and MP pseudoinverses
+    ((∀ {a : Fin k → ℝ}, IsCCAlloc a → ∀ (σ σ' : ℝ → ℝ)
+        (V : Matrix (Fin d_out) (Fin d_h) ℝ) (W : Matrix (Fin d_h) (Fin d_in) ℝ)
+        (p : Fin m → ℝ) (X : Fin m → Fin d_in → ℝ) (δ_out : Fin m → Fin d_out → ℝ),
+        let W_lift := kfacLiftW k W
+        let V_lift := kfacLiftV a V
+        let h_base := fun s => layerAct σ W (X s)
+        let h_lift := fun s => layerAct σ W_lift (X s)
+        let δ_base := fun s => layerSens σ' V W (X s) (δ_out s)
+        let δ_lift := fun s => layerSens σ' V_lift W_lift (X s) (δ_out s)
+        (∀ x, twoLayerEval σ V_lift W_lift x = twoLayerEval σ V W x) ∧
+        (∀ s j r, h_lift s (j, r) = h_base s r) ∧
+        (∀ s j r, δ_lift s (j, r) = a j * δ_base s r) ∧
+        (∀ j r i, batchGradW p δ_lift X (j, r) i = a j * batchGradW p δ_base X r i) ∧
+        (∀ o j r, batchGradV p δ_out h_lift o (j, r) = batchGradV p δ_out h_base o r) ∧
+        batchCov p h_lift = kronMat (onesMat k) (batchCov p h_base) ∧
+        batchCov p δ_lift = kronMat (outerAllocMat a) (batchCov p δ_base)) ∧
+     onesMat k *ᵥ (fun _ : Fin k => (1 : ℝ)) = (k : ℝ) • (fun _ : Fin k => (1 : ℝ)) ∧
+     IsMoorePenroseMat (onesMat k) (onesMatPseudoinv k) ∧
+     (∀ {a : Fin k → ℝ}, a ≠ 0 →
+        outerAllocMat a *ᵥ a = cancellationTension a • a ∧
+        IsMoorePenroseMat (outerAllocMat a) (outerAllocPseudoinv a)) ∧
+     (∀ {a : Fin k → ℝ} (_ha : a ≠ 0)
+        {A_h A_h_pinv G_δ G_δ_pinv : Matrix (Fin d_h) (Fin d_h) ℝ},
+        IsMoorePenroseMat A_h A_h_pinv → IsMoorePenroseMat G_δ G_δ_pinv →
+        IsMoorePenroseMat (kronMat (onesMat k) A_h) (kronMat (onesMatPseudoinv k) A_h_pinv) ∧
+        IsMoorePenroseMat (kronMat (outerAllocMat a) G_δ)
+          (kronMat (outerAllocPseudoinv a) G_δ_pinv))) ∧
+    -- (b1) Undamped block-pseudoinverse K-FAC step formula & exact invariance at uniform a = a^K
+    (∀ {a : Fin k → ℝ} (_ha_cc : IsCCAlloc a) (_ha_ne : a ≠ 0)
+      (σ : ℝ → ℝ) (V : Matrix (Fin d_out) (Fin d_h) ℝ) (W : Matrix (Fin d_h) (Fin d_in) ℝ)
+      (gradV : Matrix (Fin d_out) (Fin d_h) ℝ) (gradW : Matrix (Fin d_h) (Fin d_in) ℝ)
+      (G_δ_pinv A_h_pinv : Matrix (Fin d_h) (Fin d_h) ℝ)
+      (A_in_pinv : Matrix (Fin d_in) (Fin d_in) ℝ)
+      (G_out_pinv : Matrix (Fin d_out) (Fin d_out) ℝ) (η : ℝ),
+      let gradW_lift : Matrix (Fin k × Fin d_h) (Fin d_in) ℝ := fun p i => a p.1 * gradW p.2 i
+      let gradV_lift : Matrix (Fin d_out) (Fin k × Fin d_h) ℝ := fun o p => gradV o p.2
+      let W'_lift := kfacStepW (kfacLiftW k W)
+        (kronMat (outerAllocPseudoinv a) G_δ_pinv) gradW_lift A_in_pinv η
+      let V'_lift := kfacStepV (kfacLiftV a V)
+        G_out_pinv gradV_lift (kronMat (onesMatPseudoinv k) A_h_pinv) η
+      let W'_base := kfacStepW W G_δ_pinv gradW A_in_pinv η
+      let V'_base := kfacStepV V G_out_pinv gradV A_h_pinv η
+      (∀ j r i, W'_lift (j, r) i - W r i =
+          -(η * (a j / cancellationTension a)) * ((G_δ_pinv * gradW * A_in_pinv) r i)) ∧
+      (∀ o j r, V'_lift o (j, r) - a j * V o r =
+          -(η / (k : ℝ)) * ((G_out_pinv * gradV * A_h_pinv) o r)) ∧
+      (a = kroneckerAlloc k →
+        (∀ j l r i, W'_lift (j, r) i = W'_lift (l, r) i ∧ W'_lift (j, r) i = W'_base r i) ∧
+        V'_lift = kfacLiftV (kroneckerAlloc k) V'_base ∧
+        ∀ x, twoLayerEval σ V'_lift W'_lift x = twoLayerEval σ V'_base W'_base x)) ∧
+    -- (b2) Stage-covariant damped K-FAC (γ_G^(k) = ‖a‖₂² γ_G, γ_A^(k) = k γ_A) exact step invariance
+    (∀ (σ : ℝ → ℝ) (V : Matrix (Fin d_out) (Fin d_h) ℝ) (W : Matrix (Fin d_h) (Fin d_in) ℝ)
+      (gradV : Matrix (Fin d_out) (Fin d_h) ℝ) (gradW : Matrix (Fin d_h) (Fin d_in) ℝ)
+      (G_δ A_h G_δ_inv A_h_inv : Matrix (Fin d_h) (Fin d_h) ℝ)
+      (A_in_inv : Matrix (Fin d_in) (Fin d_in) ℝ)
+      (G_out_inv : Matrix (Fin d_out) (Fin d_out) ℝ)
+      (G_W_lift_inv A_V_lift_inv : Matrix (Fin k × Fin d_h) (Fin k × Fin d_h) ℝ)
+      {γ_G γ_A : ℝ} (_hγG : 0 < γ_G) (_hγA : 0 < γ_A) (η : ℝ),
+      let aK := kroneckerAlloc k
+      (G_δ + γ_G • (1 : Matrix (Fin d_h) (Fin d_h) ℝ)) * G_δ_inv = 1 →
+      A_h_inv * (A_h + γ_A • (1 : Matrix (Fin d_h) (Fin d_h) ℝ)) = 1 →
+      G_W_lift_inv * (kronMat (outerAllocMat aK) G_δ +
+        (cancellationTension aK * γ_G) • (1 : Matrix (Fin k × Fin d_h) (Fin k × Fin d_h) ℝ)) = 1 →
+      (kronMat (onesMat k) A_h +
+        ((k : ℝ) * γ_A) • (1 : Matrix (Fin k × Fin d_h) (Fin k × Fin d_h) ℝ)) * A_V_lift_inv = 1 →
+      let gradW_lift : Matrix (Fin k × Fin d_h) (Fin d_in) ℝ := fun p i => aK p.1 * gradW p.2 i
+      let gradV_lift : Matrix (Fin d_out) (Fin k × Fin d_h) ℝ := fun o p => gradV o p.2
+      let W'_lift := kfacStepW (kfacLiftW k W) G_W_lift_inv gradW_lift A_in_inv η
+      let V'_lift := kfacStepV (kfacLiftV aK V) G_out_inv gradV_lift A_V_lift_inv η
+      let W'_base := kfacStepW W G_δ_inv gradW A_in_inv η
+      let V'_base := kfacStepV V G_out_inv gradV A_h_inv η
+      (∀ j l r i, W'_lift (j, r) i = W'_lift (l, r) i ∧ W'_lift (j, r) i = W'_base r i) ∧
+      V'_lift = kfacLiftV aK V'_base ∧
+      ∀ x, twoLayerEval σ V'_lift W'_lift x = twoLayerEval σ V'_base W'_base x) ∧
+    -- (c) Honest Converses: non-uniform allocation escape & unscaled isotropic damping escape
+    ((∀ {a : Fin k → ℝ} (_ha : a ≠ 0) {j₁ j₂ : Fin k} (_hne : a j₁ ≠ a j₂)
+        (W : Matrix (Fin d_h) (Fin d_in) ℝ)
+        (gradW : Matrix (Fin d_h) (Fin d_in) ℝ)
+        (G_δ_pinv : Matrix (Fin d_h) (Fin d_h) ℝ)
+        (A_in_pinv : Matrix (Fin d_in) (Fin d_in) ℝ) {η : ℝ} (_hη : η ≠ 0),
+        G_δ_pinv * gradW * A_in_pinv ≠ 0 →
+        let gradW_lift : Matrix (Fin k × Fin d_h) (Fin d_in) ℝ := fun p i => a p.1 * gradW p.2 i
+        let W'_lift := kfacStepW (kfacLiftW k W)
+          (kronMat (outerAllocPseudoinv a) G_δ_pinv) gradW_lift A_in_pinv η
+        (fun r i => W'_lift (j₁, r) i) ≠ (fun r i => W'_lift (j₂, r) i)) ∧
+     (2 ≤ k → ∀ {γ : ℝ} (_hγ : 0 < γ),
+        (outerAllocMat (kroneckerAlloc k) + γ • (1 : Matrix (Fin k) (Fin k) ℝ)) *
+          dampedAllocInv (kroneckerAlloc k) γ = 1 ∧
+        (onesMat k + γ • (1 : Matrix (Fin k) (Fin k) ℝ)) * dampedOnesInv k γ = 1 ∧
+        dampedAllocInv (kroneckerAlloc k) γ *ᵥ kroneckerAlloc k ≠
+          (1 + γ)⁻¹ • kroneckerAlloc k ∧
+        dampedOnesInv k γ *ᵥ (fun _ : Fin k => (1 : ℝ)) ≠
+          ((k : ℝ) * (1 + γ))⁻¹ • (fun _ : Fin k => (1 : ℝ)) ∧
+        Real.tanh 1 ≠ 0 ∧ relu 1 ≠ 0 ∧
+        ∀ (σ : ℝ → ℝ), σ 1 ≠ 0 → ∀ {η : ℝ}, η ≠ 0 →
+          let W1 : Matrix (Fin 1) (Fin 1) ℝ := fun _ _ => 1
+          let V0 : Matrix (Fin 1) (Fin 1) ℝ := 0
+          let x1 : Fin 1 → ℝ := fun _ => 1
+          let δ1 : Fin 1 → ℝ := fun _ => 1
+          let h1 := layerAct σ W1 x1
+          let h1_lift := layerAct σ (kfacLiftW k W1) x1
+          let gradV_b := batchGradV (fun _ : Fin 1 => (1 : ℝ)) (fun _ => δ1) (fun _ => h1)
+          let gradV_l := batchGradV (fun _ : Fin 1 => (1 : ℝ)) (fun _ => δ1) (fun _ => h1_lift)
+          let G_out_inv : Matrix (Fin 1) (Fin 1) ℝ := fun _ _ => (1 + γ)⁻¹
+          let A_b_inv : Matrix (Fin 1) (Fin 1) ℝ := fun _ _ => ((σ 1) ^ 2 + γ)⁻¹
+          let A_l_iso_inv : Matrix (Fin k × Fin 1) (Fin k × Fin 1) ℝ :=
+            kronMat (γ⁻¹ • (1 : Matrix (Fin k) (Fin k) ℝ) -
+              ((σ 1) ^ 2 * (γ * ((k : ℝ) * (σ 1) ^ 2 + γ))⁻¹) • onesMat k)
+              (1 : Matrix (Fin 1) (Fin 1) ℝ)
+          (batchCov (fun _ : Fin 1 => (1 : ℝ)) (fun _ => h1_lift) +
+            γ • (1 : Matrix (Fin k × Fin 1) (Fin k × Fin 1) ℝ)) * A_l_iso_inv = 1 ∧
+          twoLayerEval σ (kfacStepV (kfacLiftV (kroneckerAlloc k) V0)
+              G_out_inv gradV_l A_l_iso_inv η) (kfacLiftW k W1) x1 ≠
+            twoLayerEval σ (kfacStepV V0 G_out_inv gradV_b A_b_inv η) W1 x1)) := by
+  have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk
+  have hk_ne : (k : ℝ) ≠ 0 := hk_pos.ne'
+  have hK_alloc : IsCCAlloc (kroneckerAlloc k) := by
+    unfold IsCCAlloc kroneckerAlloc
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    field_simp [hk_ne]
+  have hτK : cancellationTension (kroneckerAlloc k) = (1 : ℝ) / (k : ℝ) := by
+    rw [cc_pythagorean hk hK_alloc]
+    have h0 : allocDev (kroneckerAlloc k) = 0 := by ext j; simp [allocDev, kroneckerAlloc]
+    rw [h0, sqNorm_zero, add_zero]
+  refine ⟨⟨?_, ?_, onesMat_moorePenrose hk, ?_, ?_⟩, ?_, ?_, ⟨?_, ?_⟩⟩
+  · -- (a1) Forward, activation, sensitivity, gradient, and Kronecker Fisher block identities
+    intro a ha σ σ' V W p X δ_out W_lift V_lift h_base h_lift δ_base δ_lift
+    have hh : ∀ s j r, h_lift s (j, r) = h_base s r := fun _ _ _ => rfl
+    have hδ : ∀ s j r, δ_lift s (j, r) = a j * δ_base s r := by
+      intro s j r
+      dsimp only [δ_lift, δ_base, layerSens, W_lift, V_lift, kfacLiftW, kfacLiftV,
+        Matrix.mulVec, dotProduct, Matrix.transpose_apply]
+      have hpull : ∑ o : Fin d_out, a j * V o r * δ_out s o =
+          a j * ∑ o : Fin d_out, V o r * δ_out s o := by
+        rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun o _ => by ring
+      rw [hpull]; ring
+    refine ⟨fun x => twoLayerEval_lift_eq ha σ V W x, hh, hδ, ?_, ?_, ?_, ?_⟩
+    · intro j r i
+      simp only [batchGradW, hδ]
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun s _ => by ring
+    · intro o j r
+      simp only [batchGradV, hh]
+    · ext ⟨j₁, r₁⟩ ⟨j₂, r₂⟩
+      simp [batchCov, kronMat, onesMat, hh]
+    · ext ⟨j₁, r₁⟩ ⟨j₂, r₂⟩
+      simp only [batchCov, kronMat, outerAllocMat, hδ]
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun s _ => by ring
+  · -- (a2) J_k * 1_k = k * 1_k
+    ext j
+    simp [Matrix.mulVec, dotProduct, onesMat]
+  · -- (a3) (a aᵀ) a = τ_k(a) a & Moore–Penrose of a aᵀ
+    intro a ha
+    refine ⟨?_, outerAllocMat_moorePenrose ha⟩
+    ext j
+    simp only [Matrix.mulVec, dotProduct, outerAllocMat, Pi.smul_apply, smul_eq_mul,
+      cancellationTension, sqNorm]
+    rw [Finset.sum_mul]
+    exact Finset.sum_congr rfl fun l _ => by ring
+  · -- (a4) Kronecker block Moore–Penrose pseudoinverses
+    intro a ha A_h A_h_pinv G_δ G_δ_pinv hAh hGδ
+    exact ⟨kronMat_moorePenrose (onesMat_moorePenrose hk) hAh,
+      kronMat_moorePenrose (outerAllocMat_moorePenrose ha) hGδ⟩
+  · -- (b1) Undamped block-pseudoinverse K-FAC step & invariance at a = a^K
+    intro a ha_cc ha_ne σ V W gradV gradW G_δ_pinv A_h_pinv A_in_pinv G_out_pinv η
+      gradW_lift gradV_lift W'_lift V'_lift W'_base V'_base
+    have hs_pos : 0 < sqNorm a := (sqNorm_pos_iff a).mpr ha_ne
+    have hs_ne : sqNorm a ≠ 0 := hs_pos.ne'
+    have hGW_prod : ∀ j r i,
+        ((kronMat (outerAllocPseudoinv a) G_δ_pinv * gradW_lift * A_in_pinv) (j, r) i) =
+          (a j / cancellationTension a) * ((G_δ_pinv * gradW * A_in_pinv) r i) := by
+      intro j r i
+      let gP : Fin d_h → Fin d_h → ℝ := G_δ_pinv
+      let gW : Fin d_h → Fin d_in → ℝ := gradW
+      let aP : Fin d_in → Fin d_in → ℝ := A_in_pinv
+      have h1 : ∀ j' r' m',
+          (kronMat (outerAllocPseudoinv a) G_δ_pinv * gradW_lift) (j', r') m' =
+            (a j' / cancellationTension a) * ((G_δ_pinv * gradW) r' m') := by
+        intro j' r' m'
+        change (∑ p : Fin k × Fin d_h,
+            ((sqNorm a ^ 2)⁻¹ * (a j' * a p.1) * gP r' p.2) * (a p.1 * gW p.2 m')) =
+          (a j' / sqNorm a) * ∑ q : Fin d_h, gP r' q * gW q m'
+        rw [Fintype.sum_prod_type]
+        calc ∑ l : Fin k, ∑ q : Fin d_h,
+                ((sqNorm a ^ 2)⁻¹ * (a j' * a l) * gP r' q) * (a l * gW q m')
+            = (∑ l : Fin k, ((sqNorm a ^ 2)⁻¹ * a j' * (a l) ^ 2)) *
+                ∑ q : Fin d_h, gP r' q * gW q m' := by
+              rw [Finset.sum_mul]
+              refine Finset.sum_congr rfl fun l _ => ?_
+              rw [Finset.mul_sum]
+              exact Finset.sum_congr rfl fun q _ => by ring
+          _ = ((sqNorm a ^ 2)⁻¹ * a j' * ∑ l : Fin k, (a l) ^ 2) *
+                ∑ q : Fin d_h, gP r' q * gW q m' := by
+              rw [← Finset.mul_sum]
+          _ = (a j' / sqNorm a) * ∑ q : Fin d_h, gP r' q * gW q m' := by
+              change ((sqNorm a ^ 2)⁻¹ * a j' * sqNorm a) * _ = _
+              congr 1; field_simp [hs_ne]
+      let m1 : Fin k × Fin d_h → Fin d_in → ℝ :=
+        kronMat (outerAllocPseudoinv a) G_δ_pinv * gradW_lift
+      let m2 : Fin d_h → Fin d_in → ℝ := G_δ_pinv * gradW
+      change (∑ m' : Fin d_in, m1 (j, r) m' * aP m' i) =
+        (a j / cancellationTension a) * ∑ m' : Fin d_in, m2 r m' * aP m' i
+      calc ∑ m' : Fin d_in, m1 (j, r) m' * aP m' i
+          = ∑ m' : Fin d_in,
+              (a j / cancellationTension a) * m2 r m' * aP m' i :=
+            Finset.sum_congr rfl fun m' _ => by
+              have hm' : m1 (j, r) m' = (a j / cancellationTension a) * m2 r m' := h1 j r m'
+              rw [hm']
+        _ = (a j / cancellationTension a) *
+              ∑ m' : Fin d_in, m2 r m' * aP m' i := by
+            rw [Finset.mul_sum]
+            exact Finset.sum_congr rfl fun m' _ => by ring
+    have hAV_prod : ∀ o j r,
+        ((G_out_pinv * gradV_lift * kronMat (onesMatPseudoinv k) A_h_pinv) o (j, r)) =
+          (1 / (k : ℝ)) * ((G_out_pinv * gradV * A_h_pinv) o r) := by
+      intro o j r
+      let N1 := G_out_pinv * gradV_lift
+      let N2 := G_out_pinv * gradV
+      have h1 : ∀ l q, N1 o (l, q) = N2 o q := fun _ _ => rfl
+      change (∑ p : Fin k × Fin d_h, N1 o p * ((((k : ℝ) ^ 2)⁻¹ * 1) * A_h_pinv p.2 r)) =
+        (1 / (k : ℝ)) * ∑ q : Fin d_h, N2 o q * A_h_pinv q r
+      rw [Fintype.sum_prod_type]
+      calc ∑ l : Fin k, ∑ q : Fin d_h,
+              N1 o (l, q) * ((((k : ℝ) ^ 2)⁻¹ * 1) * A_h_pinv q r)
+          = ∑ _l : Fin k, (((k : ℝ) ^ 2)⁻¹ * ∑ q : Fin d_h, N2 o q * A_h_pinv q r) := by
+            refine Finset.sum_congr rfl fun l _ => ?_
+            rw [Finset.mul_sum]
+            exact Finset.sum_congr rfl fun q _ => by rw [h1 l q]; ring
+        _ = (1 / (k : ℝ)) * ∑ q : Fin d_h, N2 o q * A_h_pinv q r := by
+            rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+            field_simp [hk_ne]
+    refine ⟨?_, ?_, ?_⟩
+    · intro j r i
+      change (W r i - η * ((kronMat (outerAllocPseudoinv a) G_δ_pinv * gradW_lift * A_in_pinv) (j, r) i)) -
+          W r i = _
+      rw [hGW_prod j r i]; ring
+    · intro o j r
+      change (a j * V o r - η * ((G_out_pinv * gradV_lift * kronMat (onesMatPseudoinv k) A_h_pinv) o (j, r))) -
+          a j * V o r = _
+      rw [hAV_prod o j r]; ring
+    · intro haK
+      subst haK
+      have hratio : ∀ j : Fin k, kroneckerAlloc k j / cancellationTension (kroneckerAlloc k) = 1 := by
+        intro j; rw [hτK]; unfold kroneckerAlloc; exact div_self (div_ne_zero one_ne_zero hk_ne)
+      have hW_eq : W'_lift = kfacLiftW k W'_base := by
+        ext ⟨j, r⟩ i
+        change W r i - η * ((kronMat (outerAllocPseudoinv (kroneckerAlloc k)) G_δ_pinv * gradW_lift * A_in_pinv) (j, r) i) =
+          W r i - η * ((G_δ_pinv * gradW * A_in_pinv) r i)
+        rw [hGW_prod j r i, hratio j, one_mul]
+      have hV_eq : V'_lift = kfacLiftV (kroneckerAlloc k) V'_base := by
+        ext o ⟨j, r⟩
+        change kroneckerAlloc k j * V o r -
+            η * ((G_out_pinv * gradV_lift * kronMat (onesMatPseudoinv k) A_h_pinv) o (j, r)) =
+          kroneckerAlloc k j * (V o r - η * ((G_out_pinv * gradV * A_h_pinv) o r))
+        rw [hAV_prod o j r]; unfold kroneckerAlloc; ring
+      refine ⟨?_, hV_eq, ?_⟩
+      · intro j l r i
+        rw [hW_eq]; exact ⟨rfl, rfl⟩
+      · intro x
+        rw [hW_eq, hV_eq]
+        exact twoLayerEval_lift_eq hK_alloc σ V'_base W'_base x
+  · -- (b2) Stage-covariant damped K-FAC exact step invariance
+    intro σ V W gradV gradW G_δ A_h G_δ_inv A_h_inv A_in_inv G_out_inv
+      G_W_lift_inv A_V_lift_inv γ_G γ_A _ _ η aK hGδ_inv hAh_inv hGW_inv hAV_inv
+      gradW_lift gradV_lift W'_lift V'_lift W'_base V'_base
+    have hGW_solve : G_W_lift_inv * gradW_lift = kfacLiftW k (G_δ_inv * gradW) := by
+      have hfwd : (kronMat (outerAllocMat aK) G_δ +
+            (cancellationTension aK * γ_G) • (1 : Matrix (Fin k × Fin d_h) (Fin k × Fin d_h) ℝ)) *
+          kfacLiftW k (G_δ_inv * gradW) = gradW_lift := by
+        ext ⟨j, r⟩ i
+        let U_G := G_δ_inv * gradW
+        change (∑ p : Fin k × Fin d_h,
+            (aK j * aK p.1 * G_δ r p.2 +
+              cancellationTension aK * γ_G *
+                (1 : Matrix (Fin k × Fin d_h) (Fin k × Fin d_h) ℝ) (j, r) p) *
+              U_G p.2 i) = aK j * gradW r i
+        rw [Fintype.sum_prod_type]
+        have h1 : ∑ l : Fin k, ∑ q : Fin d_h,
+            (aK j * aK l * G_δ r q +
+              cancellationTension aK * γ_G *
+                (1 : Matrix (Fin k × Fin d_h) (Fin k × Fin d_h) ℝ) (j, r) (l, q)) *
+              U_G q i =
+            (∑ l : Fin k, aK j * aK l) * (∑ q : Fin d_h, G_δ r q * U_G q i) +
+              cancellationTension aK * γ_G * U_G r i := by
+          have hsplit : ∀ l : Fin k, ∀ q : Fin d_h,
+              (aK j * aK l * G_δ r q +
+                cancellationTension aK * γ_G *
+                  (1 : Matrix (Fin k × Fin d_h) (Fin k × Fin d_h) ℝ) (j, r) (l, q)) *
+                U_G q i =
+              (aK j * aK l) * (G_δ r q * U_G q i) +
+                (if j = l ∧ r = q then cancellationTension aK * γ_G * U_G r i else 0) := by
+            intro l q
+            by_cases hl : j = l <;> by_cases hq : r = q
+            · subst hl; subst hq; simp; ring
+            · simp [Prod.ext_iff, hl, hq]; ring
+            · simp [Prod.ext_iff, hl, hq]; ring
+            · simp [Prod.ext_iff, hl, hq]; ring
+          simp_rw [hsplit, Finset.sum_add_distrib]
+          congr 1
+          · rw [Finset.sum_mul]
+            exact Finset.sum_congr rfl fun l _ => (Finset.mul_sum _ _ _).symm
+          · rw [Finset.sum_eq_single j]
+            · rw [Finset.sum_eq_single r]
+              · simp
+              · intro q _ hqr; simp [Ne.symm hqr]
+              · intro hr; exact absurd (Finset.mem_univ r) hr
+            · intro l _ hlj
+              exact Finset.sum_eq_zero fun q _ => by simp [Ne.symm hlj]
+            · intro hj; exact absurd (Finset.mem_univ j) hj
+        rw [h1]
+        have hsum_aK : ∑ l : Fin k, aK j * aK l = aK j := by
+          rw [← Finset.mul_sum]; change aK j * ∑ l, kroneckerAlloc k l = _
+          have ha1 : ∑ l : Fin k, kroneckerAlloc k l = 1 := hK_alloc
+          rw [ha1, mul_one]
+        have hτ_aK : cancellationTension aK = aK j := by
+          change cancellationTension (kroneckerAlloc k) = kroneckerAlloc k j
+          rw [hτK]; rfl
+        rw [hsum_aK, hτ_aK]
+        have hbase_row : (∑ q : Fin d_h, G_δ r q * (G_δ_inv * gradW) q i) +
+            γ_G * (G_δ_inv * gradW) r i = gradW r i := by
+          have hmul : ((G_δ + γ_G • (1 : Matrix (Fin d_h) (Fin d_h) ℝ)) * (G_δ_inv * gradW)) r i =
+              gradW r i := by
+            rw [← Matrix.mul_assoc, hGδ_inv, Matrix.one_mul]
+          rw [Matrix.add_mul, Matrix.smul_mul, Matrix.one_mul] at hmul
+          simpa [Matrix.add_apply, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul] using hmul
+        calc aK j * ∑ q : Fin d_h, G_δ r q * (G_δ_inv * gradW) q i +
+              aK j * γ_G * (G_δ_inv * gradW) r i
+            = aK j * ((∑ q : Fin d_h, G_δ r q * (G_δ_inv * gradW) q i) +
+                γ_G * (G_δ_inv * gradW) r i) := by ring
+          _ = aK j * gradW r i := by rw [hbase_row]
+      calc G_W_lift_inv * gradW_lift
+          = G_W_lift_inv * ((kronMat (outerAllocMat aK) G_δ +
+              (cancellationTension aK * γ_G) • 1) * kfacLiftW k (G_δ_inv * gradW)) := by
+            rw [hfwd]
+        _ = (G_W_lift_inv * (kronMat (outerAllocMat aK) G_δ +
+              (cancellationTension aK * γ_G) • 1)) * kfacLiftW k (G_δ_inv * gradW) := by
+            rw [Matrix.mul_assoc]
+        _ = kfacLiftW k (G_δ_inv * gradW) := by rw [hGW_inv, Matrix.one_mul]
+    have hAV_solve : gradV_lift * A_V_lift_inv = kfacLiftV aK (gradV * A_h_inv) := by
+      have hfwd : kfacLiftV aK (gradV * A_h_inv) *
+          (kronMat (onesMat k) A_h +
+            ((k : ℝ) * γ_A) • (1 : Matrix (Fin k × Fin d_h) (Fin k × Fin d_h) ℝ)) =
+          gradV_lift := by
+        ext o ⟨j, r⟩
+        let U_A := gradV * A_h_inv
+        change (∑ p : Fin k × Fin d_h,
+            (aK p.1 * U_A o p.2) *
+              (1 * A_h p.2 r + (k : ℝ) * γ_A *
+                (1 : Matrix (Fin k × Fin d_h) (Fin k × Fin d_h) ℝ) p (j, r))) = gradV o r
+        rw [Fintype.sum_prod_type]
+        have h1 : ∑ l : Fin k, ∑ q : Fin d_h,
+            (aK l * U_A o q) *
+              (1 * A_h q r + (k : ℝ) * γ_A *
+                (1 : Matrix (Fin k × Fin d_h) (Fin k × Fin d_h) ℝ) (l, q) (j, r)) =
+            (∑ l : Fin k, aK l) * (∑ q : Fin d_h, U_A o q * A_h q r) +
+              aK j * (k : ℝ) * γ_A * U_A o r := by
+          have hsplit : ∀ l : Fin k, ∀ q : Fin d_h,
+              (aK l * U_A o q) *
+                (1 * A_h q r + (k : ℝ) * γ_A *
+                  (1 : Matrix (Fin k × Fin d_h) (Fin k × Fin d_h) ℝ) (l, q) (j, r)) =
+              aK l * (U_A o q * A_h q r) +
+                (if l = j ∧ q = r then aK j * (k : ℝ) * γ_A * U_A o r else 0) := by
+            intro l q
+            by_cases hl : l = j <;> by_cases hq : q = r
+            · subst hl; subst hq; simp; ring
+            · simp [Prod.ext_iff, hl, hq]; ring
+            · simp [Prod.ext_iff, hl, hq]; ring
+            · simp [Prod.ext_iff, hl, hq]; ring
+          simp_rw [hsplit, Finset.sum_add_distrib]
+          congr 1
+          · rw [Finset.sum_mul]
+            exact Finset.sum_congr rfl fun l _ => (Finset.mul_sum _ _ _).symm
+          · rw [Finset.sum_eq_single j]
+            · rw [Finset.sum_eq_single r]
+              · simp
+              · intro q _ hqr; simp [hqr]
+              · intro hr; exact absurd (Finset.mem_univ r) hr
+            · intro l _ hlj
+              exact Finset.sum_eq_zero fun q _ => by simp [hlj]
+            · intro hj; exact absurd (Finset.mem_univ j) hj
+        rw [h1]
+        have ha1 : ∑ l : Fin k, aK l = 1 := hK_alloc
+        have haK_k : aK j * (k : ℝ) = 1 := by
+          change ((1 : ℝ) / (k : ℝ)) * (k : ℝ) = 1; exact div_mul_cancel₀ 1 hk_ne
+        rw [ha1, one_mul, haK_k, one_mul]
+        have hbase_col : (∑ q : Fin d_h, (gradV * A_h_inv) o q * A_h q r) +
+            γ_A * (gradV * A_h_inv) o r = gradV o r := by
+          have hmul : ((gradV * A_h_inv) * (A_h + γ_A • (1 : Matrix (Fin d_h) (Fin d_h) ℝ))) o r =
+              gradV o r := by
+            rw [Matrix.mul_assoc, hAh_inv, Matrix.mul_one]
+          rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one] at hmul
+          simpa [Matrix.add_apply, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul] using hmul
+        exact hbase_col
+      calc gradV_lift * A_V_lift_inv
+          = (kfacLiftV aK (gradV * A_h_inv) *
+              (kronMat (onesMat k) A_h + ((k : ℝ) * γ_A) • 1)) * A_V_lift_inv := by
+            rw [hfwd]
+        _ = kfacLiftV aK (gradV * A_h_inv) *
+              ((kronMat (onesMat k) A_h + ((k : ℝ) * γ_A) • 1) * A_V_lift_inv) := by
+            rw [Matrix.mul_assoc]
+        _ = kfacLiftV aK (gradV * A_h_inv) := by rw [hAV_inv, Matrix.mul_one]
+    have hW_eq : W'_lift = kfacLiftW k W'_base := by
+      ext ⟨j, r⟩ i
+      dsimp only [W'_lift, W'_base, kfacStepW]
+      rw [hGW_solve]
+      simp [kfacLiftW, Matrix.mul_apply]
+    have hV_eq : V'_lift = kfacLiftV aK V'_base := by
+      ext o ⟨j, r⟩
+      dsimp only [V'_lift, V'_base, kfacStepV]
+      have hassoc1 : G_out_inv * gradV_lift * A_V_lift_inv =
+          G_out_inv * (gradV_lift * A_V_lift_inv) := Matrix.mul_assoc _ _ _
+      have hassoc2 : G_out_inv * gradV * A_h_inv =
+          G_out_inv * (gradV * A_h_inv) := Matrix.mul_assoc _ _ _
+      rw [hassoc1, hAV_solve, hassoc2]
+      let U_A := gradV * A_h_inv
+      change aK j * V o r - η * (∑ o' : Fin d_out, G_out_inv o o' * (aK j * U_A o' r)) =
+        aK j * (V o r - η * (∑ o' : Fin d_out, G_out_inv o o' * U_A o' r))
+      have hpull : ∑ o' : Fin d_out, G_out_inv o o' * (aK j * U_A o' r) =
+          aK j * ∑ o' : Fin d_out, G_out_inv o o' * U_A o' r := by
+        rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun o' _ => by ring
+      rw [hpull]; ring
+    refine ⟨?_, hV_eq, ?_⟩
+    · intro j l r i; rw [hW_eq]; exact ⟨rfl, rfl⟩
+    · intro x; rw [hW_eq, hV_eq]; exact twoLayerEval_lift_eq hK_alloc σ V'_base W'_base x
+  · -- (c1) Honest converse 1: non-uniform a breaks copy row synchronization on step 1
+    intro a ha j₁ j₂ hne W gradW G_δ_pinv A_in_pinv η hη hU_ne gradW_lift W'_lift heq
+    have hs_pos : 0 < sqNorm a := (sqNorm_pos_iff a).mpr ha
+    have hs_ne : sqNorm a ≠ 0 := hs_pos.ne'
+    apply hU_ne
+    ext r i
+    have hrow : W'_lift (j₁, r) i = W'_lift (j₂, r) i := congrFun (congrFun heq r) i
+    let gP : Fin d_h → Fin d_h → ℝ := G_δ_pinv
+    let gW : Fin d_h → Fin d_in → ℝ := gradW
+    let aP : Fin d_in → Fin d_in → ℝ := A_in_pinv
+    have hstep : ∀ j : Fin k,
+        W'_lift (j, r) i = W r i -
+          (η * (a j / sqNorm a)) * ((G_δ_pinv * gradW * A_in_pinv) r i) := by
+      intro j
+      change W r i - η * (∑ m' : Fin d_in,
+          (∑ p : Fin k × Fin d_h,
+            ((sqNorm a ^ 2)⁻¹ * (a j * a p.1) * gP r p.2) * (a p.1 * gW p.2 m')) *
+          aP m' i) =
+        W r i - (η * (a j / sqNorm a)) *
+          (∑ m' : Fin d_in, (∑ q : Fin d_h, gP r q * gW q m') * aP m' i)
+      congr 1
+      calc η * ∑ m' : Fin d_in,
+              (∑ p : Fin k × Fin d_h,
+                ((sqNorm a ^ 2)⁻¹ * (a j * a p.1) * gP r p.2) * (a p.1 * gW p.2 m')) *
+              aP m' i
+          = η * ∑ m' : Fin d_in,
+              ((a j / sqNorm a) * ∑ q : Fin d_h, gP r q * gW q m') * aP m' i := by
+            congr 1; refine Finset.sum_congr rfl fun m' _ => ?_
+            congr 1
+            rw [Fintype.sum_prod_type]
+            calc ∑ l : Fin k, ∑ q : Fin d_h,
+                    ((sqNorm a ^ 2)⁻¹ * (a j * a l) * gP r q) * (a l * gW q m')
+                = (∑ l : Fin k, ((sqNorm a ^ 2)⁻¹ * a j * (a l) ^ 2)) *
+                    ∑ q : Fin d_h, gP r q * gW q m' := by
+                  rw [Finset.sum_mul]
+                  refine Finset.sum_congr rfl fun l _ => ?_
+                  rw [Finset.mul_sum]
+                  exact Finset.sum_congr rfl fun q _ => by ring
+              _ = ((sqNorm a ^ 2)⁻¹ * a j * sqNorm a) *
+                    ∑ q : Fin d_h, gP r q * gW q m' := by
+                  unfold sqNorm
+                  rw [← Finset.mul_sum]
+              _ = (a j / sqNorm a) * ∑ q : Fin d_h, gP r q * gW q m' := by
+                  congr 1; field_simp [hs_ne]
+        _ = (η * (a j / sqNorm a)) * ∑ m' : Fin d_in,
+              (∑ q : Fin d_h, gP r q * gW q m') * aP m' i := by
+            rw [Finset.mul_sum, Finset.mul_sum]
+            exact Finset.sum_congr rfl fun m' _ => by ring
+    rw [hstep j₁, hstep j₂] at hrow
+    have hcoeff_ne : η * ((a j₁ - a j₂) / sqNorm a) ≠ 0 :=
+      mul_ne_zero hη (div_ne_zero (sub_ne_zero.mpr hne) hs_ne)
+    have hprod0 : (η * ((a j₁ - a j₂) / sqNorm a)) * ((G_δ_pinv * gradW * A_in_pinv) r i) = 0 := by
+      have hring : (η * ((a j₁ - a j₂) / sqNorm a)) * ((G_δ_pinv * gradW * A_in_pinv) r i) =
+          (W r i - (η * (a j₂ / sqNorm a)) * ((G_δ_pinv * gradW * A_in_pinv) r i)) -
+          (W r i - (η * (a j₁ / sqNorm a)) * ((G_δ_pinv * gradW * A_in_pinv) r i)) := by ring
+      rw [hring, hrow, sub_self]
+    exact (mul_eq_zero.mp hprod0).resolve_left hcoeff_ne
+  · -- (c2) Honest converse 2: unscaled isotropic Euclidean damping escape (k ≥ 2, γ > 0)
+    intro hk2 γ hγ
+    have hk_gt1 : (1 : ℝ) < (k : ℝ) := by exact_mod_cast (show 1 < k by omega)
+    have hd1 := dampedAllocInv_mul (kroneckerAlloc k) hγ
+    have hd2 := dampedAllocInv_mul (fun _ : Fin k => (1 : ℝ)) hγ
+    have htanh1 : Real.tanh 1 ≠ 0 := by
+      rw [Real.tanh_eq_sinh_div_cosh]
+      have hs : 0 < Real.sinh 1 := by
+        rw [Real.sinh_eq]
+        have : Real.exp (-1) < Real.exp 1 := Real.exp_lt_exp.mpr (by norm_num)
+        linarith
+      exact (div_pos hs (Real.cosh_pos 1)).ne'
+    have hrelu1 : relu 1 ≠ 0 := by simp [relu]
+    refine ⟨hd1.1, ?_, ?_, ?_, htanh1, hrelu1, ?_⟩
+    · simpa only [dampedOnesInv, onesMat_eq_outer] using hd2.1
+    · intro heq
+      rw [hd1.2.2] at heq
+      have h0 := congrFun heq ⟨0, hk⟩
+      simp only [Pi.smul_apply, smul_eq_mul, kroneckerAlloc] at h0
+      have hsK : sqNorm (kroneckerAlloc k) = (1 : ℝ) / (k : ℝ) := hτK
+      rw [hsK] at h0
+      have h1k_ne : (1 : ℝ) / (k : ℝ) ≠ 0 := div_ne_zero one_ne_zero hk_ne
+      have hinv_eq : ((1 : ℝ) / (k : ℝ) + γ)⁻¹ = (1 + γ)⁻¹ := mul_right_cancel₀ h1k_ne h0
+      have hdenom_eq : (1 : ℝ) / (k : ℝ) + γ = 1 + γ := inv_injective hinv_eq
+      have h1k_eq1 : (1 : ℝ) / (k : ℝ) = 1 := by linarith
+      have hk_eq1 : (k : ℝ) = 1 := by field_simp [hk_ne] at h1k_eq1; linarith
+      linarith
+    · intro heq
+      change dampedAllocInv (fun _ : Fin k => (1 : ℝ)) γ *ᵥ (fun _ : Fin k => (1 : ℝ)) = _ at heq
+      rw [hd2.2.2, sqNorm_ones] at heq
+      have h0 := congrFun heq ⟨0, hk⟩
+      simp only [Pi.smul_apply, smul_eq_mul, mul_one] at h0
+      have hdenom_eq : (k : ℝ) + γ = (k : ℝ) * (1 + γ) := inv_injective h0
+      have hmul0 : ((k : ℝ) - 1) * γ = 0 := by linarith
+      have : (k : ℝ) - 1 = 0 := (mul_eq_zero.mp hmul0).resolve_right hγ.ne'
+      linarith
+    · intro σ hσ1 η hη W1 V0 x1 δ1 h1 h1_lift gradV_b gradV_l G_out_inv A_b_inv A_l_iso_inv
+      have hσ_sq_pos : 0 < (σ 1) ^ 2 := sq_pos_of_ne_zero hσ1
+      have hγ_ne : γ ≠ 0 := hγ.ne'
+      have hden1_pos : 0 < (σ 1) ^ 2 + γ := add_pos hσ_sq_pos hγ
+      have hdenk_pos : 0 < (k : ℝ) * (σ 1) ^ 2 + γ :=
+        add_pos (mul_pos hk_pos hσ_sq_pos) hγ
+      have hG_pos : 0 < 1 + γ := by linarith
+      have hh1_val : ∀ r : Fin 1, h1 r = σ 1 := by
+        intro r; fin_cases r; simp [h1, layerAct, W1, x1, Matrix.mulVec, dotProduct]
+      have hh1_lift_val : ∀ p : Fin k × Fin 1, h1_lift p = σ 1 := by
+        intro ⟨j, r⟩; fin_cases r; simp [h1_lift, layerAct, kfacLiftW, W1, x1, Matrix.mulVec, dotProduct]
+      have hcov_eq : batchCov (fun _ : Fin 1 => (1 : ℝ)) (fun _ => h1_lift) +
+            γ • (1 : Matrix (Fin k × Fin 1) (Fin k × Fin 1) ℝ) =
+          kronMat ((σ 1) ^ 2 • onesMat k + γ • (1 : Matrix (Fin k) (Fin k) ℝ))
+            (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
+        ext ⟨j₁, r₁⟩ ⟨j₂, r₂⟩
+        fin_cases r₁; fin_cases r₂
+        simp only [Matrix.add_apply, batchCov, Fin.sum_univ_one, one_mul, hh1_lift_val,
+          Matrix.smul_apply, smul_eq_mul, kronMat, onesMat, mul_one]
+        by_cases hj : j₁ = j₂
+        · subst hj; simp [sq]
+        · simp [Prod.ext_iff, hj, sq]
+      have hinv_ok : (batchCov (fun _ : Fin 1 => (1 : ℝ)) (fun _ => h1_lift) +
+            γ • (1 : Matrix (Fin k × Fin 1) (Fin k × Fin 1) ℝ)) * A_l_iso_inv = 1 := by
+        dsimp only [A_l_iso_inv]
+        rw [hcov_eq, kronMat_mul, Matrix.mul_one]
+        have hJ2 : onesMat k * onesMat k = (k : ℝ) • onesMat k := by
+          rw [onesMat_eq_outer, outerAllocMat_mul_self, sqNorm_ones]
+        have hk_inv : ((σ 1) ^ 2 • onesMat k + γ • (1 : Matrix (Fin k) (Fin k) ℝ)) *
+            (γ⁻¹ • (1 : Matrix (Fin k) (Fin k) ℝ) -
+              ((σ 1) ^ 2 * (γ * ((k : ℝ) * (σ 1) ^ 2 + γ))⁻¹) • onesMat k) = 1 := by
+          rw [Matrix.add_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one,
+            Matrix.mul_smul, Matrix.smul_mul, hJ2, Matrix.smul_mul, Matrix.one_mul,
+            Matrix.smul_mul, Matrix.one_mul, smul_smul, smul_smul, smul_smul, smul_smul,
+            mul_inv_cancel₀ hγ_ne, one_smul]
+          ext j₁ j₂
+          let oM : Fin k → Fin k → ℝ := onesMat k
+          let iM : Fin k → Fin k → ℝ := (1 : Matrix (Fin k) (Fin k) ℝ)
+          change (γ⁻¹ * (σ 1) ^ 2) * oM j₁ j₂ -
+              ((σ 1) ^ 2 * (γ * ((k : ℝ) * (σ 1) ^ 2 + γ))⁻¹ * (σ 1) ^ 2 * (k : ℝ)) * oM j₁ j₂ +
+              (iM j₁ j₂ -
+                γ * (((σ 1) ^ 2 * (γ * ((k : ℝ) * (σ 1) ^ 2 + γ))⁻¹) * oM j₁ j₂)) =
+            iM j₁ j₂
+          have hc0 : γ⁻¹ * (σ 1) ^ 2 -
+              ((σ 1) ^ 2 * (γ * ((k : ℝ) * (σ 1) ^ 2 + γ))⁻¹ * (σ 1) ^ 2 * (k : ℝ)) -
+              γ * ((σ 1) ^ 2 * (γ * ((k : ℝ) * (σ 1) ^ 2 + γ))⁻¹) = 0 := by
+            field_simp [hγ_ne, hdenk_pos.ne']; ring
+          have hid : (γ⁻¹ * (σ 1) ^ 2) * oM j₁ j₂ -
+              ((σ 1) ^ 2 * (γ * ((k : ℝ) * (σ 1) ^ 2 + γ))⁻¹ * (σ 1) ^ 2 * (k : ℝ)) * oM j₁ j₂ +
+              (iM j₁ j₂ -
+                γ * (((σ 1) ^ 2 * (γ * ((k : ℝ) * (σ 1) ^ 2 + γ))⁻¹) * oM j₁ j₂)) =
+            iM j₁ j₂ +
+              (γ⁻¹ * (σ 1) ^ 2 -
+                ((σ 1) ^ 2 * (γ * ((k : ℝ) * (σ 1) ^ 2 + γ))⁻¹ * (σ 1) ^ 2 * (k : ℝ)) -
+                γ * ((σ 1) ^ 2 * (γ * ((k : ℝ) * (σ 1) ^ 2 + γ))⁻¹)) * oM j₁ j₂ := by ring
+          rw [hid, hc0, zero_mul, add_zero]
+        rw [hk_inv]
+        ext ⟨j₁, r₁⟩ ⟨j₂, r₂⟩
+        fin_cases r₁; fin_cases r₂
+        simp [kronMat, Matrix.one_apply, Prod.ext_iff]
+      refine ⟨hinv_ok, ?_⟩
+      intro heval
+      have heval0 := congrFun heval 0
+      have hbase_val : twoLayerEval σ (kfacStepV V0 G_out_inv gradV_b A_b_inv η) W1 x1 0 =
+          -η * (1 + γ)⁻¹ * ((σ 1) ^ 2 + γ)⁻¹ * (σ 1) ^ 2 := by
+        change ∑ r : Fin 1,
+            (0 - η * (∑ u : Fin 1, (∑ v : Fin 1, G_out_inv 0 v * gradV_b v u) * A_b_inv u r)) *
+              h1 r = _
+        simp only [Fin.sum_univ_one, hh1_val 0, G_out_inv, A_b_inv, gradV_b, batchGradV, δ1]
+        ring
+      have hlift_entry : ∀ j : Fin k,
+          (kfacStepV (kfacLiftV (kroneckerAlloc k) V0) G_out_inv gradV_l A_l_iso_inv η) 0 (j, 0) =
+            -η * (1 + γ)⁻¹ * ((k : ℝ) * (σ 1) ^ 2 + γ)⁻¹ * σ 1 := by
+        intro j
+        have hgl : ∀ l : Fin k, (G_out_inv * gradV_l) 0 (l, 0) = (1 + γ)⁻¹ * σ 1 := by
+          intro l
+          change ∑ u : Fin 1, G_out_inv 0 u * gradV_l u (l, 0) = _
+          simp only [Fin.sum_univ_one, G_out_inv, gradV_l, batchGradV, δ1]
+          rw [hh1_lift_val (l, 0)]
+          ring
+        change kroneckerAlloc k j * 0 - η * (∑ p : Fin k × Fin 1,
+            (G_out_inv * gradV_l) 0 p * A_l_iso_inv p (j, 0)) = _
+        rw [Fintype.sum_prod_type]
+        simp only [Fin.sum_univ_one]
+        have hterm_l : ∀ l : Fin k,
+            (G_out_inv * gradV_l) 0 (l, 0) * A_l_iso_inv (l, 0) (j, 0) =
+              (1 + γ)⁻¹ * σ 1 *
+                (γ⁻¹ * (1 : Matrix (Fin k) (Fin k) ℝ) l j -
+                  (σ 1) ^ 2 * (γ * ((k : ℝ) * (σ 1) ^ 2 + γ))⁻¹) := by
+          intro l
+          rw [hgl l]
+          change (1 + γ)⁻¹ * σ 1 *
+              ((γ⁻¹ * (1 : Matrix (Fin k) (Fin k) ℝ) l j -
+                ((σ 1) ^ 2 * (γ * ((k : ℝ) * (σ 1) ^ 2 + γ))⁻¹) * 1) * 1) = _
+          ring
+        simp_rw [hterm_l]
+        have hsum_j : ∑ l : Fin k,
+            (1 + γ)⁻¹ * σ 1 *
+              (γ⁻¹ * (1 : Matrix (Fin k) (Fin k) ℝ) l j -
+                (σ 1) ^ 2 * (γ * ((k : ℝ) * (σ 1) ^ 2 + γ))⁻¹) =
+            (1 + γ)⁻¹ * σ 1 * ((k : ℝ) * (σ 1) ^ 2 + γ)⁻¹ := by
+          rw [← Finset.mul_sum, Finset.sum_sub_distrib]
+          have h1s : ∑ l : Fin k, γ⁻¹ * (1 : Matrix (Fin k) (Fin k) ℝ) l j = γ⁻¹ := by
+            rw [Finset.sum_eq_single j]
+            · simp
+            · intro l _ hlj; simp [hlj]
+            · intro hj; exact absurd (Finset.mem_univ j) hj
+          rw [h1s, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+          congr 1
+          field_simp [hγ_ne, hdenk_pos.ne']; ring
+        rw [hsum_j]; ring
+      have hlift_val : twoLayerEval σ (kfacStepV (kfacLiftV (kroneckerAlloc k) V0)
+            G_out_inv gradV_l A_l_iso_inv η) (kfacLiftW k W1) x1 0 =
+          -η * (1 + γ)⁻¹ * ((k : ℝ) * (σ 1) ^ 2 + γ)⁻¹ * ((k : ℝ) * (σ 1) ^ 2) := by
+        simp only [twoLayerEval, Matrix.mulVec, dotProduct]
+        rw [Fintype.sum_prod_type]
+        simp only [Fin.sum_univ_one]
+        have hterm : ∀ j : Fin k,
+            (kfacStepV (kfacLiftV (kroneckerAlloc k) V0) G_out_inv gradV_l A_l_iso_inv η) 0 (j, 0) *
+              layerAct σ (kfacLiftW k W1) x1 (j, 0) =
+            (-η * (1 + γ)⁻¹ * ((k : ℝ) * (σ 1) ^ 2 + γ)⁻¹ * σ 1) * σ 1 := by
+          intro j; rw [hlift_entry j]; exact congrArg _ (hh1_lift_val (j, 0))
+        simp_rw [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        ring
+      rw [hlift_val, hbase_val] at heval0
+      have hdiff0 : (-η * (1 + γ)⁻¹ * ((k : ℝ) * (σ 1) ^ 2 + γ)⁻¹ * ((k : ℝ) * (σ 1) ^ 2)) -
+          (-η * (1 + γ)⁻¹ * ((σ 1) ^ 2 + γ)⁻¹ * (σ 1) ^ 2) = 0 := sub_eq_zero.mpr heval0
+      have hfac : (-η * (1 + γ)⁻¹ * ((k : ℝ) * (σ 1) ^ 2 + γ)⁻¹ * ((k : ℝ) * (σ 1) ^ 2)) -
+          (-η * (1 + γ)⁻¹ * ((σ 1) ^ 2 + γ)⁻¹ * (σ 1) ^ 2) =
+          -η * (1 + γ)⁻¹ * (σ 1) ^ 2 *
+            (((k : ℝ) * ((k : ℝ) * (σ 1) ^ 2 + γ)⁻¹) - ((σ 1) ^ 2 + γ)⁻¹) := by ring
+      rw [hfac] at hdiff0
+      have hpre_ne : -η * (1 + γ)⁻¹ * (σ 1) ^ 2 ≠ 0 :=
+        mul_ne_zero (mul_ne_zero (neg_ne_zero.mpr hη) (inv_ne_zero hG_pos.ne')) hσ_sq_pos.ne'
+      have hfrac0 : (k : ℝ) * ((k : ℝ) * (σ 1) ^ 2 + γ)⁻¹ - ((σ 1) ^ 2 + γ)⁻¹ = 0 :=
+        (mul_eq_zero.mp hdiff0).resolve_left hpre_ne
+      have hnum : (k : ℝ) * ((σ 1) ^ 2 + γ) = (k : ℝ) * (σ 1) ^ 2 + γ := by
+        have h1 : (k : ℝ) / ((k : ℝ) * (σ 1) ^ 2 + γ) = 1 / ((σ 1) ^ 2 + γ) := by
+          simpa [div_eq_mul_inv] using sub_eq_zero.mp hfrac0
+        have := (div_eq_div_iff hdenk_pos.ne' hden1_pos.ne').mp h1
+        linarith
+      have hkm1 : ((k : ℝ) - 1) * γ = 0 := by linarith
+      have : (k : ℝ) - 1 = 0 := (mul_eq_zero.mp hkm1).resolve_right hγ_ne
+      linarith
+
 end
 end
 end Paper.Ch1

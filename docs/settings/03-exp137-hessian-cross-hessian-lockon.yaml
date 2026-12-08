@@ -1,5 +1,5 @@
 # 03-exp137-hessian-cross-hessian-lockon.yaml
-# Paper 00 (`series/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: 03-exp137-hessian-cross-hessian-lockon
 exp_id: exp137
 slug: hessian-cross-hessian-lockon

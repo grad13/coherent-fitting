@@ -1,0 +1,84 @@
+# 11-exp149-5seed-fulldata-large-bridge-eos-holonomy.yaml
+# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+setting_id: '11-exp149-5seed-fulldata-large-bridge-eos-holonomy'
+exp_id: exp149
+slug: 5seed-fulldata-large-bridge-eos-holonomy
+paper_id: 00-coherent
+paper_section: '2.2 & 2.4: Zero-WD Large-Model Bridge — Cross-Hessian Lock-On, EoS Glide & 5-Rung Holonomy (5-Seed Full-Dataset ReLU & tanh)'
+group: D_extra_thorough_scaleup
+run_status: 'completed (125/125 active runs across 4 shards; 15 non-CIFAR10 PlainCNN6_relu lr=0.03 runs superseded by companion exp150; 0/100 non-ReLU-CNN diverged, max S0 = 0.00e+00)'
+audit_verdict: H0_rejected
+intent:
+  positioning: Upgrades single-seed 16k-subset ReLU-only Bridge archives (exp136/exp137)
+    to a 5-seed, full-dataset (N=50k CIFAR-10/100, N=60k FashionMNIST, plus 96x96
+    STL-10), ReLU & tanh, strictly zero-WD (wd=0, mom=0) test of joint (H_theta,
+    M) EoS glide, v_1(H_theta)-u_1(M) lock-on, and 5-rung holonomy.
+  null_hypothesis_H0: Principal-subspace lock-on |<v_1(H_theta), u_1(M)>|, horizontal
+    sigma_1(M) EoS suppression, and S2 >= S3 boundary-competition holonomy were artifacts
+    of single-seed subsampling or ReLU piecewise linearity and vanish on full datasets
+    or smooth tanh networks.
+  falsifiable_prediction_H1: 'Across 5 seeds, full datasets (including 96x96 STL-10),
+    and both ReLU and tanh (PlainCNN6_relu/tanh, PlainMLP4_relu/tanh, ViT6_relu):
+    (1) S0 = 0 identically; (2) post-valley |<v_1(H_theta), u_1(M)>| >= 0.50 with
+    flat ~0.096 2D-FFT low-frequency null (under k_proj=8 diagnostic); (3) EoS step
+    sizes suppress sigma_1(M) horizontally at lambda_max(H_theta) ~ 2/eta; and (4)
+    S2 >= S3.'
+  rejection_criterion: Falsified if 5-seed mean |<v_1(H_theta), u_1(M)>| < 0.30 on
+    either ReLU or tanh, if EoS step sizes fail to suppress sigma_1(M) relative to
+    sub-EoS step sizes on tanh, or if S0 > 1e-10.
+script: experiments/scripts/exp149_5seed_fulldata_large_bridge_eos_holonomy.py
+scale:
+  seeds: [0, 1, 2, 3, 4]
+  epochs: 80
+  probe_epochs: [0, 1, 2, 5, 10, 20, 40, 60, 80]
+models:
+- name: PlainCNN6_relu / PlainCNN6_tanh
+  depth: 6_conv_maxpool_gap_linear
+  widths: [96, 192]
+  activation: [ReLU, tanh]
+  normalization: none
+  residual_skip: false
+- name: PlainMLP4_relu / PlainMLP4_tanh
+  depth: 4_hidden_plus_linear
+  widths: [1024]
+  activation: [ReLU, tanh]
+  normalization: none
+  residual_skip: false
+- name: ViT6_relu
+  depth: 6_pre_ln_transformer_blocks_patch4_or_patch8
+  widths: [192]
+  activation: [ReLU]
+  normalization: LayerNorm (sample-independent, no BatchNorm)
+  residual_skip: true
+data:
+  datasets: [CIFAR10, CIFAR100, FashionMNIST, STL10]
+  n_train_grid: [50000, 50000, 60000, 5000]
+  n_test: [10000, 10000, 10000, 8000]
+  preprocessing: 2*x - 1 (zero global stats)
+  regimes: [primary_holonomy_lr0p03, eos_glide_cifar10_lr_sweep, 5_holonomy_rungs_S0_to_S4]
+optimization:
+  loss: cross_entropy
+  optimizer: SGD
+  lr: '0.03 (Arm 1 primary_holonomy); [0.005, 0.02, 0.06, 0.12] (Arm 2 eos_glide CIFAR10 PlainCNN6)'
+  lr_schedule: constant
+  batch_size: 128
+  momentum: 0.0
+  weight_decay: 0.0
+controls:
+  equal_batch_commutator_S0: 0.0 (exact, < 1e-6)
+  strict_wd0_momentum0: true
+  zero_resnet_zero_batchnorm: true
+  five_rung_holonomy_S0_to_S4: true
+baseline_check:
+  uses_2x_minus_1_no_global_stats: true
+  uses_resnet: false
+  uses_batchnorm: false
+  uses_any_norm_layer: 'false (PlainCNN6/PlainMLP4); true on ViT6_relu (sample-independent LayerNorm)'
+  uses_residual_skip: 'false (PlainCNN6/PlainMLP4); true on ViT6_relu'
+  pure_zero_weight_decay: true
+persistence_and_resume:
+  drive_backup_root: MyDrive/10-chamber-results/exp149-5seed-fulldata-large-bridge-eos-holonomy/
+  env_var: DRIVE_RESULTS_DIR
+  pre_launch_hydration: Pull existing checkpoints/metrics/learning_curves and resume/*.pt from DRIVE_RESULTS_DIR before opening streams.
+  run_level_resume: Skip any run_key marked completed in checkpoints_exp149*.jsonl.
+  epoch_level_resume: Atomic .tmp + os.replace mid-run state to results/resume/<safe_run_key>.pt every 10 epochs.

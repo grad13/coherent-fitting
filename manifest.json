@@ -57,7 +57,9 @@
           "id": "Theorem 1.4",
           "title": "Arbitrary-Depth Rational Effective-Rate Law and Dense Q_{>0} Scale Group",
           "lean_theorems": [
-            "Paper.Ch1.theorem_1_4_rational_effective_rate_law"
+            "Paper.Ch1.theorem_1_4_rational_effective_rate_law",
+            "Paper.Ch1.theorem_1_4_arbitrary_depth_backprop_and_sgd_rates",
+            "Paper.Ch1.corollary_A_1_2_stage_rate_duality_and_exact_step_preservation"
           ],
           "experiments": [
             "exp139"
@@ -71,14 +73,16 @@
           ],
           "experiments": [
             "exp139",
-            "exp140"
+            "exp140",
+            "exp151"
           ]
         },
         {
           "id": "Theorem 1.6",
           "title": "Variational and Dynamical Derivation of K-Expansion from CC + Cancellation Tension",
           "lean_theorems": [
-            "Paper.Ch1.theorem_1_6_deriving_k_from_cancellation_tension"
+            "Paper.Ch1.theorem_1_6_deriving_k_from_cancellation_tension",
+            "Paper.Ch1.proposition_1_10_multistage_kfac_invariance"
           ],
           "experiments": [
             "exp139",
@@ -88,7 +92,8 @@
       ],
       "experiments": [
         "exp139",
-        "exp140"
+        "exp140",
+        "exp151"
       ]
     },
     {
@@ -106,19 +111,9 @@
           ],
           "experiments": [
             "exp137",
-            "exp149"
-          ]
-        },
-        {
-          "id": "Theorem 2.2",
-          "title": "Poincare-Cross-Hessian Inequality and Double Suppression",
-          "lean_theorems": [
-            "Paper.Ch2.theorem_2_2_poincare_cross_hessian_double_suppression"
-          ],
-          "experiments": [
-            "exp136",
-            "exp137",
-            "exp149"
+            "exp149",
+            "exp150",
+            "exp151"
           ]
         },
         {
@@ -129,14 +124,18 @@
           ],
           "experiments": [
             "exp137",
-            "exp149"
+            "exp151",
+            "exp149",
+            "exp150"
           ]
         }
       ],
       "experiments": [
         "exp136",
         "exp137",
-        "exp149"
+        "exp151",
+        "exp149",
+        "exp150"
       ]
     },
     {
@@ -155,18 +154,25 @@
           "experiments": [
             "exp136",
             "exp147",
-            "exp149"
+            "exp149",
+            "exp150"
           ]
         },
         {
           "id": "Theorem 3.2",
           "title": "Finite-Step SGD Helmholtz-Hodge Decomposition and Epoch Magnus Drift",
           "lean_theorems": [
-            "Paper.Ch3.theorem_3_2_helmholtz_hodge_and_magnus_drift"
+            "Paper.Ch3.theorem_3_2_helmholtz_hodge_and_magnus_drift",
+            "Paper.Ch3.sgdTwoStep_quadratic_bea_exact",
+            "Paper.Ch3.sgdTwoStep_c2_bea_remainder_bound",
+            "Paper.Ch3.no_scalar_potential_of_noncommuting_hessians_c3",
+            "Paper.Ch3.rectLoopWork_symZero_zero_and_curl_nonzero",
+            "Paper.Ch3.bce_tanh_and_relu_calculus_witnesses"
           ],
           "experiments": [
             "exp136",
-            "exp149"
+            "exp149",
+            "exp150"
           ]
         },
         {
@@ -178,7 +184,8 @@
           "experiments": [
             "exp136",
             "exp147",
-            "exp149"
+            "exp149",
+            "exp150"
           ]
         },
         {
@@ -195,7 +202,8 @@
       "experiments": [
         "exp136",
         "exp147",
-        "exp149"
+        "exp149",
+        "exp150"
       ]
     },
     {
@@ -209,7 +217,10 @@
           "id": "Theorem 4.1",
           "title": "Poincare-Cross-Hessian Inequality",
           "lean_theorems": [
-            "Paper.Ch4.theorem_4_1_poincare_cross_hessian"
+            "Paper.Ch4.theorem_4_1_poincare_cross_hessian",
+            "Paper.Ch4.theorem_4_1_laplacian_poincare_vector",
+            "Paper.Ch4.theorem_4_1_frechet_cross_hessian_variance_bound",
+            "Paper.Ch4.wittenLaplacian_divergence_and_frechet_frobNormSq"
           ],
           "experiments": [
             "exp142"
@@ -250,15 +261,17 @@
         },
         {
           "id": "Theorem 5.2",
-          "title": "Two-Timescale Separation, Cross-Hessian Rank Blowup, and Spontaneous Alignment",
+          "title": "Law I: Capacity Gating — Two-Timescale Separation, Cross-Hessian Rank Blowup, and Tubular Closure",
           "lean_theorems": [
-            "Paper.Ch5.theorem_5_2_two_timescale_separation_and_rank_blowup"
+            "Paper.Ch5.theorem_5_2_two_timescale_separation_and_rank_blowup",
+            "Paper.Ch5.theorem_5_5_tubular_e2e_coherent_fitting"
           ],
           "experiments": [
             "exp137",
             "exp143",
             "exp144",
-            "exp148"
+            "exp148",
+            "exp151"
           ]
         },
         {
@@ -270,19 +283,23 @@
           "experiments": [
             "exp143",
             "exp144",
-            "exp148"
+            "exp148",
+            "exp151"
           ]
         },
         {
           "id": "Theorem 5.4",
           "title": "Large-Step-Size Reinforcement: Continuous Limit vs. EoS vs. EoS + Discrete Holonomy",
           "lean_theorems": [
-            "Paper.Ch5.theorem_5_4_large_step_holonomy_reinforcement"
+            "Paper.Ch5.theorem_5_4_large_step_holonomy_reinforcement",
+            "Paper.Ch5.non_catapult_holonomy_eos_window"
           ],
           "experiments": [
             "exp139",
             "exp140",
-            "exp144"
+            "exp144",
+            "exp149",
+            "exp150"
           ]
         }
       ],
@@ -292,7 +309,96 @@
         "exp140",
         "exp143",
         "exp144",
-        "exp148"
+        "exp148",
+        "exp151",
+        "exp149",
+        "exp150"
+      ]
+    },
+    {
+      "id": "ch5a",
+      "title": "Section 2.4 (Bridge 5A). Finite-Pool Variance Compression & Multilayer Bootstrap",
+      "latex": "paper/chapters/ch5.tex",
+      "site_html": "ch5-coherent-fitting.html",
+      "lean_module": "lean/Paper/Ch5Bridge5A.lean",
+      "statements": [
+        {
+          "id": "Theorem 5.2 (Part 1 / Bridge 5A)",
+          "title": "Finite-Pool i.i.d. 1/m_s Variance Compression and Non-Circular Multilayer Bootstrap",
+          "lean_theorems": [
+            "Paper.Ch5Bridge5A.theorem_5_2_part1_expected_transverse_leakage_bound",
+            "Paper.Ch5Bridge5A.uniform_iid_pool_minibatch_variance_compression",
+            "Paper.Ch5Bridge5A.theorem_3_2_noncircular_closure"
+          ],
+          "experiments": [
+            "exp143",
+            "exp144"
+          ]
+        }
+      ],
+      "experiments": [
+        "exp143",
+        "exp144"
+      ]
+    },
+    {
+      "id": "ch5b",
+      "title": "Section 2.4 (Bridge 5B). Non-Catapult EoS vs. Bounded-Displacement Holonomy",
+      "latex": "paper/chapters/ch5.tex",
+      "site_html": "ch5-coherent-fitting.html",
+      "lean_module": "lean/Paper/Ch5Bridge5B.lean",
+      "statements": [
+        {
+          "id": "Theorem 5.2 (Part 2 / Bridge 5B)",
+          "title": "Non-Catapult Step-Size Window (0 < eta < eta_cat) and End-to-End Dynamic EoS + Holonomy",
+          "lean_theorems": [
+            "Paper.Ch5Bridge5B.dynamic_eos_vs_bounded_displacement_regime_dichotomy",
+            "Paper.Ch5Bridge5B.theorem_5B_6_end_to_end_dynamic_eos_holonomy_from_t0"
+          ],
+          "experiments": [
+            "exp136",
+            "exp144",
+            "exp149",
+            "exp150"
+          ]
+        }
+      ],
+      "experiments": [
+        "exp136",
+        "exp144",
+        "exp149",
+        "exp150"
+      ]
+    },
+    {
+      "id": "ch5c",
+      "title": "Section 2.4 (Bridge 5C). Dynamic Stage Splitting, CE Release & Sharp Converses",
+      "latex": "paper/chapters/ch5.tex",
+      "site_html": "ch5-coherent-fitting.html",
+      "lean_module": "lean/Paper/Ch5Bridge5C.lean",
+      "statements": [
+        {
+          "id": "Theorem 5.2 (Part 3) & Cor. 2.28 (Bridge 5C)",
+          "title": "CE Fisher Exponential Release, Inductive K-Stage Splitting & Canonical Hitting-Time Window",
+          "lean_theorems": [
+            "Paper.Ch5Bridge5C.ce_fisher_weight_le_four_exp_neg_mul_at_zero",
+            "Paper.Ch5Bridge5C.ce_saturation_releases_tau_ceiling",
+            "Paper.Ch5Bridge5C.k_stage_dynamic_splitting_chain",
+            "Paper.Ch5Bridge5C.k_stage_coherent_fitting_and_noisy_separation",
+            "Paper.Ch5Bridge5C.k_stage_coherent_fitting_canonical_window",
+            "Paper.Ch5Bridge5C.squared_loss_splitting_converse"
+          ],
+          "experiments": [
+            "exp143",
+            "exp144",
+            "exp151"
+          ]
+        }
+      ],
+      "experiments": [
+        "exp143",
+        "exp144",
+        "exp151"
       ]
     }
   ],
@@ -316,7 +422,7 @@
       "research_source_dir": ""
     },
     "exp137": {
-      "title": "Zero-WD Parameter-Hessian H_theta vs. Cross-Hessian M Lock-On & 2D-FFT Null",
+      "title": "Zero-WD Parameter-Hessian H_theta vs. Cross-Hessian M Principal-Subspace Lock-On",
       "paper_section": "Sections 2.2 & 2.4",
       "setting_yaml": "experiments/settings/03-exp137-hessian-cross-hessian-lockon.yaml",
       "script": "experiments/scripts/run_exp137.py",
@@ -378,13 +484,31 @@
       "result_json": "experiments/results/exp148/result.json",
       "research_source_dir": ""
     },
+    "exp151": {
+      "title": "5-Seed Unbiased Hutchinson Cross-Hessian Stable-Rank, Power-Iterated w_1(M) & Fixed-Quantile tau_2 Bridge",
+      "paper_section": "Sections 2.1-2.4",
+      "setting_yaml": "experiments/settings/10-exp151-unbiased-hutchinson-stablerank-and-power-w1-bridge.yaml",
+      "script": "experiments/scripts/exp151_unbiased_hutchinson_stablerank_and_power_w1_bridge.py",
+      "colab_notebook": "experiments/colab/exp151_colab.ipynb",
+      "result_json": "experiments/results/exp151/result.json",
+      "research_source_dir": ""
+    },
     "exp149": {
-      "title": "5-Seed Full-Dataset ReLU & tanh Large-Model Bridge (EoS Glide, Lock-On & Holonomy)",
-      "paper_section": "Section 2.2",
-      "setting_yaml": "experiments/settings/10-exp149-5seed-fulldata-large-bridge-eos-holonomy.yaml",
+      "title": "5-Seed Full-Dataset Large-Model Bridge Suite: Cross-Hessian Lock-On, EoS Glide & 5-Rung Holonomy (ReLU & tanh)",
+      "paper_section": "Sections 2.2 & 2.4",
+      "setting_yaml": "experiments/settings/11-exp149-5seed-fulldata-large-bridge-eos-holonomy.yaml",
       "script": "experiments/scripts/exp149_5seed_fulldata_large_bridge_eos_holonomy.py",
       "colab_notebook": "experiments/colab/exp149_colab.ipynb",
       "result_json": "experiments/results/exp149/result.json",
+      "research_source_dir": ""
+    },
+    "exp150": {
+      "title": "5-Seed Full-Dataset Sub-EoS PlainCNN6_relu Companion Bridge Suite (lr=0.01, wd=0, mom=0)",
+      "paper_section": "Sections 2.2 & 2.4",
+      "setting_yaml": "experiments/settings/12-exp150-5seed-fulldata-plaincnn6-relu-subeos-bridge.yaml",
+      "script": "experiments/scripts/exp150_5seed_fulldata_plaincnn6_relu_subeos_bridge.py",
+      "colab_notebook": "experiments/colab/exp150_colab.ipynb",
+      "result_json": "experiments/results/exp150/result.json",
       "research_source_dir": ""
     }
   }

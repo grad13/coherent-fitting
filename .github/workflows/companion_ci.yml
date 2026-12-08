@@ -26,7 +26,7 @@ jobs:
           html_files = sorted(docs.glob("*.html"))
           assert len(html_files) >= 1, f"Expected >= 1 HTML page in docs/, found {len(html_files)}"
 
-          expected_pages = {"index.html", "lean.html", "experiments.html"}
+          expected_pages = {"index.html", "lean.html", "experiments.html", "related.html", "faq.html"}
           for ch in manifest.get("chapters", []):
               if ch.get("site_html"):
                   expected_pages.add(Path(ch["site_html"]).name)

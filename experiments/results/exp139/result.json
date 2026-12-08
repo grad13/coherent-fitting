@@ -49760,5 +49760,11 @@
       ]
     }
   ],
-  "status": "done"
+  "status": "done",
+  "hypothesis_audit": {
+    "H_0_null": "Because every point a along the CC fiber represents the exact same input-output function at t=0, initial parameter-space curvature/gradient norms and subsequent finite-step SGD trajectories are invariant to a (or drift without contracting tau_2 toward the symmetric Kronecker floor 0.5).",
+    "H_1_prediction": "(1) At t=0, expanded-stage squared gradient norm and top Gauss-Newton / Cross-Hessian curvature scale linearly with tau_2(a) (log-log slope = 1.0 across ReLU and tanh); (2) at the symmetric Kronecker point a = 0.5 (tau_2 = 0.5), branch divergence remains identically 0 throughout SGD; (3) for 0.5 < tau_2(a) < 2/(eta * lambda_base), finite-step CE-SGD contracts empirical tau_2 toward 0.5, whereas exceeding the 2/eta EoS ceiling destabilizes updates.",
+    "rejection_criteria": "Falsified if t=0 curvature/gradient log-log slope vs. tau_2(a) deviates from 1.0 +/- 0.05 on either ReLU or tanh, if a = 0.5 breaks symmetry above float32 precision (> 1e-5), or if post-SGD empirical tau_2 fails to contract below initial tau_2(a) on non-divergent a > 0.5 runs.",
+    "verdict": "H0_rejected"
+  }
 }

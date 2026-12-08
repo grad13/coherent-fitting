@@ -1,5 +1,5 @@
 # 01-exp139-cc-fiber-tau-eos.yaml
-# Paper 00 (`series/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: 01-exp139-cc-fiber-tau-eos
 exp_id: exp139
 slug: cc-fiber-tau-eos

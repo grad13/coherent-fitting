@@ -333,14 +333,14 @@ button:focus-visible {
   margin-left: 6px;
 }
 
-.article-resources a {
+.article-resources a:not(.action-btn) {
   color: #27272a;
   text-decoration: none;
   border-bottom: 1px solid #d4d4d8;
   padding-bottom: 1px;
 }
 
-.article-resources a:hover {
+.article-resources a:not(.action-btn):hover {
   color: #000000;
   border-bottom-color: #000000;
 }
@@ -773,6 +773,8 @@ table {
   font-size: 15px;
   line-height: 1.54;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 thead th {
@@ -782,13 +784,21 @@ thead th {
   background: transparent;
   border-bottom: 1px solid #000000;
   padding: 10px 14px;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 tbody td {
   padding: 10px 14px;
   border-bottom: 1px solid var(--rule);
   vertical-align: top;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+tbody td code {
+  overflow-wrap: break-word;
 }
 
 tbody tr:last-child td {
@@ -816,14 +826,16 @@ tbody tr:hover {
 
 /* Honest Scope / Caveat Box */
 .caveat-box {
-  background: var(--surface-alt);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  padding: 15px 18px;
-  margin: 22px 0;
+  background: #ffffff;
+  border: 0;
+  border-top: 1.5px solid #000000;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 15px 2px;
+  margin: 24px 0;
   font-family: var(--sans);
-  font-size: 14px;
-  line-height: 1.62;
+  font-size: 14.5px;
+  line-height: 1.64;
   clear: right;
 }
 
@@ -858,27 +870,61 @@ tbody tr:hover {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
-  margin-top: 44px;
+  margin-top: 38px;
+  margin-bottom: 18px;
   padding-top: 22px;
-  border-top: 1px solid var(--rule);
+  border-top: 1.5px solid #000000;
   font-family: var(--sans);
   clear: right;
 }
 
 .pager-link {
   display: block;
-  padding: 13px 15px;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: var(--surface);
+  padding: 14px 16px;
+  border: 1.5px solid #000000;
+  border-radius: 4px;
+  background: #FFFFFF;
   text-decoration: none;
   color: var(--ink);
-  transition: border-color 0.15s ease;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
 }
 
 .pager-link:hover {
-  border-color: var(--accent);
+  border-color: #e41a1c;
+  color: #e41a1c;
 }
+
+.refs-collapsible {
+  margin-top: 22px;
+  border-top: 1px solid #d4d4d8;
+  border-bottom: 1px solid #d4d4d8;
+}
+.refs-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 2px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--serif);
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #111111;
+  user-select: none;
+}
+.refs-summary::-webkit-details-marker { display: none; }
+.refs-summary:hover { color: #e41a1c; }
+.refs-toggle-hint {
+  font-family: var(--ui-sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: #52525b;
+  border: 1px solid #d4d4d8;
+  padding: 2px 9px;
+  border-radius: 3px;
+}
+.refs-collapsible[open] .refs-toggle-hint { display: none; }
+.refs-body { padding: 4px 0 18px; }
 
 .pager-link.is-next {
   text-align: right;
@@ -918,11 +964,13 @@ tbody tr:hover {
 }
 
 .theorem-box {
-  background: #fafafa;
-  border: 1px solid #d4d4d8;
-  border-radius: 6px;
-  padding: 18px 22px;
-  margin: 20px 0 26px;
+  background: #ffffff;
+  border: 0;
+  border-top: 1.5px solid #000000;
+  border-bottom: 1.5px solid #000000;
+  border-radius: 0;
+  padding: 16px 2px 16px;
+  margin: 22px 0 28px;
 }
 
 .theorem-box-head {
@@ -1060,8 +1108,8 @@ tbody tr:hover {
   border-top: 2px solid #000000;
   border-bottom: 1.5px solid #000000;
   background: #FFFFFF;
-  padding: 18px 0 20px;
-  margin: 8px 0 28px;
+  padding: 18px 0 18px;
+  margin: 8px 0 0;
 }
 
 .resource-callout-title {
@@ -1362,4 +1410,314 @@ tbody tr:hover {
 
 .lean-str {
   color: #e41a1c;
+}
+
+
+/* ==========================================================================
+   Austere Academic Interactive Layer (Monochrome default, red on interaction)
+   ========================================================================== */
+
+.sym-token {
+  border-radius: 1px;
+  padding: 0 1px;
+  transition: color 0.12s ease, background-color 0.12s ease;
+  cursor: pointer;
+}
+.sym-token:hover,
+.sym-token.is-active {
+  color: #e41a1c !important;
+  background-color: rgba(228, 26, 28, 0.08);
+  border-bottom: 1px solid #e41a1c;
+}
+
+#sym-tooltip {
+  position: absolute;
+  z-index: 9999;
+  max-width: 310px;
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #000000;
+  border-top: 2px solid #e41a1c;
+  padding: 9px 11px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  line-height: 1.48;
+}
+.sym-tip-head {
+  font-weight: 700;
+  color: #e41a1c;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+}
+.sym-tip-body { color: #000000; margin-bottom: 6px; }
+.sym-tip-foot {
+  font-size: 11px;
+  color: #000000;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  padding-top: 4px;
+}
+.sym-tip-foot a { color: #000000; font-weight: 600; text-decoration: underline; }
+.sym-tip-foot a:hover { color: #e41a1c; }
+
+.sym-toggle-btn {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 9000;
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  padding: 4px 9px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+.sym-toggle-btn:hover { border-color: #e41a1c; color: #e41a1c; }
+.sym-toggle-btn.is-off { opacity: 0.55; }
+
+/* Austere 3-Column Mechanism Summary */
+.steps-1min-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 4px 0 42px;
+  border-top: 1.5px solid #000000;
+  border-bottom: 1.5px solid #000000;
+}
+@media (max-width: 820px) {
+  .steps-1min-grid { grid-template-columns: 1fr; }
+}
+.step-1min-card {
+  background: #ffffff;
+  padding: 14px 16px;
+  border-right: 1px solid rgba(0, 0, 0, 0.15);
+}
+.step-1min-card:last-child { border-right: none; }
+.step-1min-num {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000000;
+  opacity: 0.65;
+  margin-bottom: 4px;
+}
+.step-1min-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #000000;
+  margin-bottom: 6px;
+}
+.step-1min-card p { margin: 0; font-size: 13px; line-height: 1.52; }
+
+/* Chapter Summary (Austere hairline box) */
+.tldr-card {
+  background: #ffffff;
+  border-top: 1.5px solid #000000;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+  padding: 12px 2px 10px;
+  margin: 0 0 22px;
+}
+.tldr-card-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000000;
+  margin-bottom: 6px;
+}
+.tldr-card ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.tldr-card li { margin-bottom: 4px; }
+
+/* Monochrome Verification Links (Red accent on hover) */
+.trust-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+.trust-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  text-decoration: none;
+  color: #000000;
+  background: #ffffff;
+  transition: border-color 0.12s ease, color 0.12s ease;
+}
+.trust-badge:hover {
+  border-color: #e41a1c;
+  color: #e41a1c;
+}
+
+/* Austere Interactive Figure Widget */
+.sim-widget {
+  background: #ffffff;
+  border-top: 1.5px solid #000000;
+  border-bottom: 1.5px solid #000000;
+  padding: 14px 4px;
+  margin: 24px 0;
+}
+.sim-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.sim-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #000000;
+}
+.sim-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #000000;
+  border: 1px solid #000000;
+  padding: 1px 5px;
+  margin-right: 7px;
+}
+.sim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 10px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+.sim-control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.sim-control-group input[type="range"] {
+  width: 150px;
+  accent-color: #e41a1c;
+  cursor: pointer;
+}
+.sim-readout {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+@media (max-width: 720px) {
+  .sim-readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.sim-stat { font-size: 12px; }
+.sim-stat-k { color: #000000; opacity: 0.65; font-size: 11px; }
+.sim-stat-v { font-weight: 700; font-size: 13.5px; color: #000000; margin-top: 2px; }
+.sim-stat-v.is-red { color: #e41a1c; }
+.sim-stat-v.is-green { color: #059669; }
+.sim-stat-v.is-blue { color: #1e90ff; }
+
+/* Austere Search & Filter Bar */
+.search-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 0;
+  margin: 12px 0 18px;
+  border-top: 1px solid #000000;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+}
+.search-toolbar input[type="search"] {
+  flex: 1 1 220px;
+  padding: 5px 9px;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  font-size: 12.5px;
+  background: #ffffff;
+}
+.search-toolbar input[type="search"]:focus {
+  outline: none;
+  border-color: #e41a1c;
+}
+.filter-chip {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.filter-chip.is-active,
+.filter-chip:hover {
+  border-color: #e41a1c;
+  color: #e41a1c;
+}
+.filter-status {
+  font-size: 11.5px;
+  color: #000000;
+  opacity: 0.72;
+  margin-left: auto;
+}
+
+
+/* Compact Chapter Strip (nested inside sticky .site-header; visible at <=1079px) */
+.compact-chapter-strip {
+  display: none;
+}
+@media (max-width: 1079px) {
+  .site-header {
+    flex-direction: column;
+    align-items: stretch;
+    padding-bottom: 0;
+  }
+  .compact-chapter-strip {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    overflow-x: auto;
+    white-space: nowrap;
+    margin-top: 10px;
+    padding: 7px 0 6px;
+    border-top: 1px solid rgba(0, 0, 0, 0.14);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 12.5px;
+  }
+  .compact-strip-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #000000;
+    opacity: 0.55;
+    padding-right: 4px;
+    border-right: 1px solid rgba(0, 0, 0, 0.2);
+  }
+  .compact-chapter-strip a {
+    color: #000000;
+    text-decoration: none;
+    padding: 2px 2px;
+    border-bottom: 2px solid transparent;
+  }
+  .compact-chapter-strip a:hover {
+    color: #e41a1c;
+  }
+  .compact-chapter-strip a.is-current {
+    font-weight: 700;
+    color: #000000;
+    border-bottom-color: #e41a1c;
+  }
 }

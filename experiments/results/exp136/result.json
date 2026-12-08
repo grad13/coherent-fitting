@@ -532,5 +532,11 @@
         ]
       ]
     }
-  ]
+  ],
+  "hypothesis_audit": {
+    "H_0_null": "(a) Reaching the parameter-Hessian EoS ceiling lambda_max(H_theta) ~ 2/eta leaves Cross-Hessian input sensitivity sigma_1(M) unsuppressed; and (b) finite-step commutator magnitude ||C(theta; B_1, B_2)|| grows monotonically with raw input distance (S1 < S2 < S3).",
+    "H_1_prediction": "(a) Identical batches satisfy S0 = ||C(theta; B, B)|| = 0 identically; (b) upon hitting lambda_max(H_theta) ~ 2/eta at larger step sizes eta, trajectories glide horizontally leftward in (sigma_1(M), lambda_max(H_theta)) space (suppressing sigma_1(M)); and (c) superclass-sharing fine-class boundary competition (S2) generates holonomy >= cross-superclass pairs (S3), refuting naive input-distance monotonicity.",
+    "rejection_criteria": "Falsified if S0 > 1e-10, if EoS step sizes fail to suppress sigma_1(M) relative to sub-EoS step sizes at matched training loss, or if naive input-distance ordering S1 < S2 < S3 holds uniformly.",
+    "verdict": "H0_rejected"
+  }
 }

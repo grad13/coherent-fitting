@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """exp149: 5-Seed Full-Dataset Large-Model Bridge Suite — Cross-Hessian Lock-On, EoS Glide & 5-Rung Holonomy.
 
-Implements `series/00-coherent/experiments/settings/10-exp149-5seed-fulldata-large-bridge-eos-holonomy.yaml`:
+Implements `publish/00-coherent/experiments/settings/10-exp149-5seed-fulldata-large-bridge-eos-holonomy.yaml`:
 - Strictly plain Cross-Entropy SGD (`momentum = 0.0`, `weight_decay = 0.0`) with runtime assertions.
 - Fixed `2*x - 1` input scaling across all 4 full datasets (zero global dataset mean/std/covariance):
     * `CIFAR10`      (50,000 train / 10,000 test, 3x32x32, 10 classes)

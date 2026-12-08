@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """exp147: Pure wd=0, Normalization-Free, Skip-Free PlainCNN & PlainFNN (ReLU & tanh) Single-Example (|B|=1) vs. Mini-Batch (|B|=64) Commutator Suite.
 
-Eliminates the `wd = 1e-4` and ViT/LayerNorm confounds of `exp138` for Paper 00 (`series/00-coherent/`):
+Eliminates the `wd = 1e-4` and ViT/LayerNorm confounds of `exp138` for Paper 00 (`publish/00-coherent/`):
 - Strictly `wd = 0.0` and `momentum = 0.0` (plain mini-batch Cross-Entropy SGD across ALL runs).
 - Strictly pure sample-additive architectures with ZERO normalization layers (no BN/GN/LN/RMSNorm)
   and ZERO residual skip connections, covering BOTH accepted activation classes (`ReLU` and `tanh`):

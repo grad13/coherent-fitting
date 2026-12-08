@@ -1,0 +1,76 @@
+# 12-exp150-5seed-fulldata-plaincnn6-relu-subeos-bridge.yaml
+# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+setting_id: '12-exp150-5seed-fulldata-plaincnn6-relu-subeos-bridge'
+exp_id: exp150
+slug: 5seed-fulldata-plaincnn6-relu-subeos-bridge
+paper_id: 00-coherent
+paper_section: '2.2 & 2.4: Zero-WD Large-Model Sub-EoS PlainCNN6_relu Companion Bridge (5-Seed Full-Dataset lr=0.01)'
+group: D_extra_thorough_scaleup
+run_status: completed (20/20 runs, 0/20 diverged, max S0 = 0.00e+00, 4/4 controls PASS, H0_rejected)
+audit_verdict: H0_rejected
+intent:
+  positioning: Append-only companion to Trial 149 (exp149) isolating unnormalized
+    6-conv + Linear PlainCNN6_relu (degree-7 positively homogeneous, zero normalization,
+    zero residual skip, wd=0.0, mom=0.0) at sub-EoS/EoS learning rate lr=0.01 across
+    all 4 full datasets (CIFAR10, CIFAR100, FashionMNIST, 96x96 STL10, 5 seeds = 20
+    runs), after Trial 149 showed that lr=0.03 drives radial weight-norm growth past
+    eos_ratio > 3.0 and triggers late-epoch super-EoS catapult divergence on CIFAR-10.
+  null_hypothesis_H0: Lowering the zero-WD finite-step CE-SGD learning rate of unnormalized
+    degree-7 positively homogeneous PlainCNN6_relu from super-EoS lr=0.03 (eos_ratio
+    > 3.0 catapult in exp149) to lr=0.01 either still suffers late-epoch catapult divergence
+    (diverged > 0/20), fails to lock principal Hessian eigenvector v_1(H_theta) onto
+    Cross-Hessian singular vector u_1(M) across full datasets, concentrates w_1(M)
+    in trivial low-frequency 2D-FFT pixel modes (>> 0.096 isotropic disk baseline),
+    or violates the 5-rung discrete holonomy hierarchy (S0 = 0 < S1 << S2).
+  falsifiable_prediction_H1: Across all 4 full datasets (CIFAR10, CIFAR100, FashionMNIST,
+    96x96 STL10) and 5 seeds (20/20 runs, wd=0.0, mom=0.0, lr=0.01, 80 epochs), PlainCNN6_relu
+    completes all 80 epochs with 0/20 divergence, maintains strong |<v_1(H_theta),
+    u_1(M)>| lock-on while w_1(M) 2D-FFT low-frequency energy stays near the ~0.096
+    isotropic null, and satisfies S0 < 1e-6 with S1 << S2 active boundary holonomy.
+  rejection_criterion: Falsified if any run diverges (diverged > 0/20) at lr=0.01,
+    if max(S0_identical_control) >= 1e-6, if 5-seed mean |<v_1(H_theta), u_1(M)>|
+    fails to exceed random baseline, or if S1 >= S2 on full-data 5-seed averages.
+script: experiments/scripts/exp150_5seed_fulldata_plaincnn6_relu_subeos_bridge.py
+scale:
+  seeds: [0, 1, 2, 3, 4]
+  epochs: 80
+  probe_epochs: [0, 1, 2, 5, 10, 20, 40, 60, 80]
+models:
+- name: PlainCNN6_relu
+  depth: 6_conv_maxpool_gap_linear
+  widths: [96, 192]
+  activation: [ReLU]
+  normalization: none
+  residual_skip: false
+data:
+  datasets: [CIFAR10, CIFAR100, FashionMNIST, STL10]
+  n_train_grid: [50000, 50000, 60000, 5000]
+  n_test: [10000, 10000, 10000, 8000]
+  preprocessing: 2*x - 1 (zero global stats)
+  regimes: [clean_full_dataset, 5_holonomy_rungs_S0_to_S4]
+optimization:
+  loss: cross_entropy
+  optimizer: SGD
+  lr: 0.01
+  lr_schedule: constant
+  batch_size: 128
+  momentum: 0.0
+  weight_decay: 0.0
+controls:
+  no_divergence_at_lr0p01: 0/20 diverged
+  equal_batch_commutator_S0: 0.0 (exact, < 1e-6)
+  strict_wd0_momentum0: true
+  zero_resnet_zero_batchnorm: true
+baseline_check:
+  uses_2x_minus_1_no_global_stats: true
+  uses_resnet: false
+  uses_batchnorm: false
+  uses_any_norm_layer: false
+  uses_residual_skip: false
+  pure_zero_weight_decay: true
+persistence_and_resume:
+  drive_backup_root: MyDrive/10-chamber-results/exp150-5seed-fulldata-plaincnn6-relu-subeos-bridge/
+  env_var: DRIVE_RESULTS_DIR
+  pre_launch_hydration: Pull existing checkpoints/metrics/learning_curves and resume/*.pt from DRIVE_RESULTS_DIR before opening streams.
+  run_level_resume: Skip any run_key marked completed in checkpoints_exp150*.jsonl.
+  epoch_level_resume: Atomic .tmp + os.replace mid-run state to results/resume/<safe_run_key>.pt every 10 epochs.

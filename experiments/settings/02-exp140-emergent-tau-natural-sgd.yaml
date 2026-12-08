@@ -1,5 +1,5 @@
 # 02-exp140-emergent-tau-natural-sgd.yaml
-# Paper 00 (`series/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: 02-exp140-emergent-tau-natural-sgd
 exp_id: exp140
 slug: emergent-tau-natural-sgd

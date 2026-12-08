@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """exp148: Sample-Size Overfit Trend & Coherent-to-Memorisation Width-Expansion Crossover (5-Seed, Shardable).
 
-Implements `series/00-coherent/experiments/settings/09-exp148-sample-size-overfit-trend-5seed.yaml`:
+Implements `publish/00-coherent/experiments/settings/09-exp148-sample-size-overfit-trend-5seed.yaml`:
 - Matrix (600 runs = 1 dataset x 4 sample sizes x 10 pure models x 3 regimes x 5 seeds):
   * Dataset: `CIFAR10` (`N_TEST = 10000`, fixed `2*x - 1` scaling, ZERO global dataset mean/std/covariance).
   * Sample-size sweep: nested class-balanced `N_TRAINS = [500, 1000, 2000, 4000]`

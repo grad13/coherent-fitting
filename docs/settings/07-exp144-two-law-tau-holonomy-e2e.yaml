@@ -1,5 +1,5 @@
 # 07-exp144-two-law-tau-holonomy-e2e.yaml
-# Paper 00 (`series/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: 07-exp144-two-law-tau-holonomy-e2e
 exp_id: exp144
 slug: two-law-tau-holonomy-e2e

@@ -532,5 +532,11 @@
         ]
       ]
     }
-  ]
+  ],
+  "hypothesis_audit": {
+    "H_0_null": "(a) The top parameter-Hessian eigenvector v_1(H_theta) is unaligned with the top left singular vector u_1(M) of the Cross-Hessian M = nabla^2_{theta,x} ell (random high-dimensional cosine ~ 1e-3); OR (b) the data-side singular vector w_1(M) concentrates predominantly in low-frequency 2D spatial Fourier modes.",
+    "H_1_prediction": "After valley entry (epoch >= 5) at wd=0, |<v_1(H_theta), u_1(M)>| locks on at O(1) alignment (>= 0.50, two orders of magnitude above random), while the 2D-FFT low-frequency energy fraction of w_1(M) remains flat near the isotropic disk area baseline (~0.096).",
+    "rejection_criteria": "Falsified if post-epoch-5 mean |<v_1(H_theta), u_1(M)>| < 0.30 on wd=0 snapshots, or if the 2D-FFT low-frequency energy fraction rises systematically above 2x the isotropic geometric baseline.",
+    "verdict": "H0_rejected"
+  }
 }

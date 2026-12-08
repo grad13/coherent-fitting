@@ -28,9 +28,12 @@ Standalone Lean 4 formalisation of the exact Chapter 5 monograph statements:
    (a) Two-timescale coherent-fitting vs. label-noise memorisation separation `T_fit < T_mem`
        for `ρ ∈ (0, 1/2)` with non-empty generalization window `[T_fit, T_mem)`, and window
        collapse at pure random labels `ρ = 1/2`.
-   (b) Cross-Hessian rank and stable-rank blowup: width-independent cap `rank(M), stableRank(M) ≤ p_k`
-       on a `p_k`-dimensional coherent stratum `F_{π_k}` vs. memorisation jump to
-       `rank(M) = n` and `stableRank(M) ≥ (2/3) * n`.
+   (b) Coherent Cross-Hessian cap vs. sample-gradient memorisation rank blowup:
+       width-independent cap `rank(M), stableRank(M) ≤ p_k` on a `p_k`-dimensional coherent
+       stratum `F_{π_k}` (`v_coh`), contrasted with the `P × n` sample-indexed memorisation
+       gradient matrix `V_mem` (`v_mem : Fin n → E`), whose rank jumps to `n` and
+       `stableRank(V_mem) ≥ (2/3) * n` whenever ambient parameter dimension `P ≥ n`
+       (even when sample count `n > d_in`).
 3. `theorem_5_3_formal_coherent_fitting_main_theorem`:
    Sufficiency (ordered finite crossing times `0 < T_0 < ... < T_{K-1} < T_mem`, Kron harmonic
    lift = conditional expectation, non-frozen lower-stage retention inside nested Kronecker strata
@@ -606,7 +609,13 @@ private lemma stableRank_le_finrank {n : ℕ} {E : Type*}
     rw [div_le_iff₀ hpos]
     simpa [mul_comm] using hfrob
 
-private lemma rank_and_stableRank_blowup_of_priv_shared {n : ℕ} (hn : 0 < n) {E : Type*}
+/-- Rank and stable-rank blowup of the `P × n` sample-indexed memorisation gradient matrix
+`V_mem` (`v : Fin n → E`, one parameter-gradient column in `E` per training sample):
+when each sample column decomposes into mutually orthogonal private memorisation directions
+`p k` plus bounded shared overlap `s k` with `D_max + n * B_s² ≤ (3/2) * D_min`, `V_mem`
+has full column rank `n` and `stableRank(V_mem) ≥ (2/3) * n` whenever `dim E = P ≥ n`
+(even if `n` exceeds input dimension `d_in`). -/
+private lemma sample_grad_matrix_rank_and_stableRank_blowup {n : ℕ} (hn : 0 < n) {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (v p s : Fin n → E) (hdecomp : ∀ k, v k = p k + s k)
     (hpriv_orth : ∀ k l, k ≠ l → @inner ℝ E _ (p k) (p l) = 0)
@@ -743,17 +752,20 @@ private lemma rank_and_stableRank_blowup_of_priv_shared {n : ℕ} (hn : 0 < n) {
     exact h2.trans h1
   exact ⟨hfinrank, hsr⟩
 
-/-- **Theorem 5.2 (Two-Timescale Separation and Cross-Hessian Rank Blowup)**:
+/-- **Theorem 5.2 (Two-Timescale Separation, Coherent Stratum Cap, and `V_mem` Rank Blowup)**:
 1. **Two-timescale separation (`T_fit < T_mem`)**: under label-flip noise `ρ ∈ (0, 1/2)` with
    scale separation `g_m < g_c` and step resolution `η * g_c * g_m ≤ M₀ * (g_c - g_m)`,
    plain finite-step CE-SGD satisfies `T_fit < T_mem` and opens a non-empty generalization window
    `[T_fit, T_mem)` on which `m_c t ≥ M₀`, `m_mem t < M₀`, `m_c t - m_mem t > 0`,
    `ceFisherWeight (m_c t) ≤ exp (-M₀)`, and `1/2 < ceProb (m_c t - m_mem t)`.
    At pure random labels `ρ = 1/2`, net clean drift vanishes (`noisyCoarseResidual (1/2) 0 0 = 0`).
-2. **Cross-Hessian rank blowup**: on a `p_k`-dimensional coherent stratum `S`, both algebraic
-   rank and stable rank of `M` remain `≤ p_k` independently of `n` and width `W`; upon entering
-   memorisation with almost-orthogonal private/shared columns (`D_max + n * B_s² ≤ (3/2) D_min`),
-   algebraic rank jumps to `n` and `stableRank ≥ (2/3) * n`. -/
+2. **Coherent Cross-Hessian cap vs. `P × n` sample-gradient memorisation blowup**:
+   on a `p_k`-dimensional coherent stratum `S`, both algebraic rank and stable rank of `v_coh`
+   remain `≤ p_k` independently of `n` and width `W`; upon entering memorisation, the `P × n`
+   sample-indexed memorisation gradient matrix `V_mem` (`v_mem : Fin n → E`, with `n` per-sample
+   columns in parameter space `E` of dimension `P ≥ n`, even when `n > d_in`) with almost-orthogonal
+   private/shared columns (`D_max + n * B_s² ≤ (3/2) D_min`) achieves full algebraic rank `n`
+   and `stableRank(V_mem) ≥ (2/3) * n`. -/
 theorem theorem_5_2_two_timescale_separation_and_rank_blowup
     -- (1) Two-timescale separation
     {m_c m_mem : ℕ → ℝ} {M₀ η c_c c_m rho s_c s_mem : ℝ}
@@ -767,7 +779,7 @@ theorem theorem_5_2_two_timescale_separation_and_rank_blowup
     (hcmp : c_m * rho * s_mem ^ 2 < c_c * (1 - 2 * rho) * s_c ^ 2)
     (hsep : η * (c_c * (1 - 2 * rho) * s_c ^ 2) * (c_m * rho * s_mem ^ 2) ≤
       M₀ * (c_c * (1 - 2 * rho) * s_c ^ 2 - c_m * rho * s_mem ^ 2))
-    -- (2) Cross-Hessian coherent cap vs. memorisation rank blowup
+    -- (2) Coherent Cross-Hessian cap vs. P × n sample-indexed memorisation matrix V_mem (v_mem)
     {n : ℕ} (hn : 0 < n) {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (S : Submodule ℝ E) [FiniteDimensional ℝ S]
     (v_coh : Fin n → E) (hv_coh : ∀ k : Fin n, v_coh k ∈ S)
@@ -787,7 +799,7 @@ theorem theorem_5_2_two_timescale_separation_and_rank_blowup
            ceFisherWeight (m_c t) ≤ Real.exp (-M₀) ∧
            1 / 2 < ceProb (m_c t - m_mem t)) ∧
        noisyCoarseResidual (1 / 2) 0 0 = 0) ∧
-    -- (2) Coherent rank cap (≤ p_k) vs. memorisation rank blowup (= n, stableRank ≥ (2/3) n)
+    -- (2) Coherent rank cap (≤ p_k) vs. P × n sample-gradient matrix V_mem blowup (= n, ≥ (2/3) n)
     ((Module.finrank ℝ (Submodule.span ℝ (Set.range v_coh)) ≤ Module.finrank ℝ S ∧
         stableRank v_coh ≤ (Module.finrank ℝ S : ℝ)) ∧
       (Module.finrank ℝ (Submodule.span ℝ (Set.range v_mem)) = n ∧
@@ -857,7 +869,7 @@ theorem theorem_5_2_two_timescale_separation_and_rank_blowup
     rw [sub_zero, ceProb_zero]
     norm_num
   have hcap := stableRank_le_finrank v_coh S hv_coh
-  have hblow := rank_and_stableRank_blowup_of_priv_shared hn v_mem p_priv s_sh
+  have hblow := sample_grad_matrix_rank_and_stableRank_blowup hn v_mem p_priv s_sh
     hdecomp hpriv_orth hpriv_shared hD_pos hpriv_lb hpriv_ub hshared_ub hdom
   exact ⟨⟨hstrict, hwindow, hrand⟩, ⟨hcap, hblow⟩⟩
 
@@ -1202,12 +1214,14 @@ private lemma ccTension_pythagorean {k : ℕ} (hk : 0 < k) (a : Fin k → ℝ)
   ring
 
 /-- **Theorem 5.4 (Large-Step-Size Reinforcement: Continuous Limit vs. EoS vs. EoS + Discrete Holonomy)**
-Formalizes Table 4 and Remark 5.3.2 of Chapter 5:
+Formalizes Table 4 and Remark 5.3.2 of Chapter 5 within the non-catapult local tubular stability
+step-size envelope `0 < η < η_cat` (so holonomy tightening holds on the bounded finite-step EoS
+window `η ∈ (η_cross, η_cat)` rather than `η → ∞`):
 1. **Continuous limit (`η = 0`)**: curl energy vanishes identically.
-2. **EoS only (`η > 0`)**: `τ_k(a) * λ_w ≤ 2 / η ↔ τ_k(a) ≤ 2 / (η * λ_w)`, with linear
+2. **EoS only (`0 < η < η_cat`)**: `τ_k(a) * λ_w ≤ 2 / η ↔ τ_k(a) ≤ 2 / (η * λ_w)`, with linear
    sharpness ratio `k * τ_k(a) ≥ 1` over the Kronecker point `a^K` (equality iff `a = a^K`).
-3. **EoS + Noise + Discrete Holonomy (`η > 0`)**: combined bound
-   `τ_k(a) ≤ min (2 / (η * λ_w)) (B_noise / (v_sq * t_min))` and exact cubic curl-energy
+3. **EoS + Noise + Discrete Holonomy (`η ∈ (η_cross, η_cat)`)**: combined bound
+   `τ_k(a) ≤ min (2 / (η * λ_w)) ((C_max / (η⁴ * E₀))^(1/3))` and exact cubic curl-energy
    amplification ratio `(k * τ_k(a)) ^ 3 ≥ k * τ_k(a) ≥ 1` over `a^K`, with concrete
    witnesses `8×` at 2-way zero-padding `![1, 0]` and `1000×` at `![2, -1]`. -/
 theorem theorem_5_4_large_step_holonomy_reinforcement
@@ -1562,9 +1576,71 @@ lemma bridge5_theorem_AL_alignment_and_case3_converse
   exact ⟨⟨htube_j, htube_j', hcos⟩, hcase3, hsmall⟩
 
 /-- Joint EoS + Discrete Holonomy pinch radius
-`Δ_τ(η) := min(2 / (η * λ_w), (C_max / (η⁴ * E₀))^(1/3)) - 1 / k`. -/
+`Δ_τ(η) := min(2 / (η * λ_w), (C_max / (η⁴ * E₀))^(1/3)) - 1 / k`,
+evaluated inside the non-catapult local tubular stability envelope `0 < η < η_cat` (with
+`η_cat⁴ * E₀ ≤ k³ * C_max` ensuring `Δ_τ(η) > 0` on the finite-step window `(η_cross, η_cat)`
+rather than sending `η → ∞`). -/
 def pinchRadius (k : ℕ) (η lam_w C_max E0 : ℝ) : ℝ :=
   min (2 / (η * lam_w)) ((C_max / (η ^ 4 * E0)) ^ ((1 : ℝ) / 3)) - 1 / (k : ℝ)
+
+/-- **Non-Catapult Finite-Step EoS–Holonomy Window (`non_catapult_holonomy_eos_window`)**:
+Explicitly bounds the step size `η` inside the non-divergent finite-step EoS–holonomy window
+`η ∈ (η_cross, η_cat)` where `η_cross = C_max * λ_w³ / (8 * E₀)` is the EoS–holonomy crossover
+and `η_cat` (`η_cat⁴ * E₀ ≤ k³ * C_max`) is the non-catapult local tubular stability cutoff:
+for every `η ∈ (η_cross, η_cat)`:
+1. Discrete holonomy strictly tightens EoS: `(C_max / (η⁴ * E₀))^(1/3) < 2 / (η * λ_w)`;
+2. The Kronecker floor remains strictly admissible: `1 / k < (C_max / (η⁴ * E₀))^(1/3)`;
+3. Hence `0 < pinchRadius k η lam_w C_max E0` and
+   `pinchRadius k η lam_w C_max E0 = (C_max / (η⁴ * E₀))^(1/3) - 1 / k`. -/
+theorem non_catapult_holonomy_eos_window
+    {k : ℕ} (hk : 0 < k)
+    {η η_cat lam_w C_max E0 : ℝ}
+    (hη : 0 < η) (hη_cat : η < η_cat)
+    (hlam_w : 0 < lam_w) (hC_max : 0 < C_max) (hE0 : 0 < E0)
+    (hcross : C_max * lam_w ^ 3 / (8 * E0) < η)
+    (hcat_tubular : η_cat ^ 4 * E0 ≤ (k : ℝ) ^ 3 * C_max) :
+    (C_max / (η ^ 4 * E0)) ^ ((1 : ℝ) / 3) < 2 / (η * lam_w) ∧
+    1 / (k : ℝ) < (C_max / (η ^ 4 * E0)) ^ ((1 : ℝ) / 3) ∧
+    0 < pinchRadius k η lam_w C_max E0 ∧
+    pinchRadius k η lam_w C_max E0 =
+      (C_max / (η ^ 4 * E0)) ^ ((1 : ℝ) / 3) - 1 / (k : ℝ) := by
+  have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk
+  have hden_hol : 0 < η ^ 4 * E0 := mul_pos (pow_pos hη 4) hE0
+  have hhol_lt_eos : (C_max / (η ^ 4 * E0)) ^ ((1 : ℝ) / 3) < 2 / (η * lam_w) := by
+    have hmul : C_max * lam_w ^ 3 < η * (8 * E0) :=
+      (div_lt_iff₀ (by positivity : (0 : ℝ) < 8 * E0)).mp hcross
+    have hcube : C_max / (η ^ 4 * E0) < (2 / (η * lam_w)) ^ (3 : ℕ) := by
+      rw [div_pow, div_lt_div_iff₀ hden_hol (pow_pos (mul_pos hη hlam_w) 3)]
+      have hη3_pos : 0 < η ^ 3 := pow_pos hη 3
+      have hstep := mul_lt_mul_of_pos_left hmul hη3_pos
+      nlinarith
+    have hrpow := Real.rpow_lt_rpow (div_pos hC_max hden_hol).le hcube
+      (by norm_num : (0 : ℝ) < (1 : ℝ) / 3)
+    have hrhs : ((2 / (η * lam_w)) ^ (3 : ℕ)) ^ ((1 : ℝ) / 3) = 2 / (η * lam_w) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (div_pos (by norm_num) (mul_pos hη hlam_w)).le]
+      norm_num
+    rwa [hrhs] at hrpow
+  have hfloor_lt_hol : 1 / (k : ℝ) < (C_max / (η ^ 4 * E0)) ^ ((1 : ℝ) / 3) := by
+    have hp4 : η ^ 4 < η_cat ^ 4 := pow_lt_pow_left₀ hη_cat hη.le (by norm_num)
+    have hη4_lt : η ^ 4 * E0 < (k : ℝ) ^ 3 * C_max :=
+      lt_of_lt_of_le (mul_lt_mul_of_pos_right hp4 hE0) hcat_tubular
+    have hcube : (1 / (k : ℝ)) ^ (3 : ℕ) < C_max / (η ^ 4 * E0) := by
+      rw [div_pow, one_pow, div_lt_div_iff₀ (pow_pos hk_pos 3) hden_hol, one_mul, mul_comm C_max]
+      exact hη4_lt
+    have hrpow := Real.rpow_lt_rpow (pow_nonneg (one_div_pos.mpr hk_pos).le 3) hcube
+      (by norm_num : (0 : ℝ) < (1 : ℝ) / 3)
+    have hlhs : ((1 / (k : ℝ)) ^ (3 : ℕ)) ^ ((1 : ℝ) / 3) = 1 / (k : ℝ) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul (one_div_pos.mpr hk_pos).le]
+      norm_num
+    rwa [hlhs] at hrpow
+  have hpinch_eq : pinchRadius k η lam_w C_max E0 =
+      (C_max / (η ^ 4 * E0)) ^ ((1 : ℝ) / 3) - 1 / (k : ℝ) := by
+    unfold pinchRadius
+    rw [min_eq_right hhol_lt_eos.le]
+  have hpinch_pos : 0 < pinchRadius k η lam_w C_max E0 := by
+    rw [hpinch_eq]
+    linarith
+  exact ⟨hhol_lt_eos, hfloor_lt_hol, hpinch_pos, hpinch_eq⟩
 
 /-- **Lemma 1 (Layer-`ℓ` Tubular Holonomy `τ_k³` Lower Bound & Joint EoS + Holonomy Pinching)**:
 1. Whenever the tubular holonomy perturbation around the aligned reference vector `v_base`

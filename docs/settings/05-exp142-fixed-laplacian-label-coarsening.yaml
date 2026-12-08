@@ -1,5 +1,5 @@
 # 05-exp142-fixed-laplacian-label-coarsening.yaml
-# Paper 00 (`series/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: 05-exp142-fixed-laplacian-label-coarsening
 exp_id: exp142
 slug: fixed-laplacian-label-coarsening

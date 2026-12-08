@@ -17,14 +17,17 @@ Every experiment in Series Paper 00 (`publish/00-coherent/manifest.json`) strict
 | `07` | `07-exp144-two-law-tau-holonomy-e2e.yaml` | `exp144_colab.ipynb` | Sec. 2.4 | 5-seed 3-level CIFAR-100 coarse-to-fine wavefront + norm-matched squared-loss & small-$\eta$ converses |
 | `08` | `08-exp147-wd0-single-vs-minibatch-commutator.yaml` | `exp147_colab.ipynb` | Sec. 2.2 | 5-seed zero-WD single-example ($|B|=1$) vs. mini-batch ($|B|=64$) commutator variance-cancellation law |
 | `09` | `09-exp148-sample-size-overfit-trend-5seed.yaml` | `exp148_colab.ipynb` | Sec. 2.4 | 5-seed `ReLU` & `tanh` sample-size sweep $N_{\mathrm{train}} \in \{500,1000,2000,4000\}$ overfit trend & `M_stable_rank` width crossover |
-| `10` | `10-exp149-5seed-fulldata-large-bridge-eos-holonomy.yaml` | `exp149_colab.ipynb` | Sec. 2.2 | 5-seed full-dataset `ReLU` & `tanh` large-model Bridge upgrade (joint EoS glide, lock-on, & 5-rung holonomy) |
+| `10` | `10-exp151-unbiased-hutchinson-stablerank-and-power-w1-bridge.yaml` | `exp151_colab.ipynb` | Secs. 2.1–2.4 | Unbiased Hutchinson $\mathrm{stableRank}(M)$, exact sample-Gram $V_{\mathrm{sample}}$, 14-step power $w_1(M)$ & top-5% $\tau_2$ bridge |
+| `11` | `11-exp149-5seed-fulldata-large-bridge-eos-holonomy.yaml` | `exp149_colab.ipynb` | Secs. 2.2 & 2.4 | 5-seed full-dataset `ReLU` & `tanh` large-model Bridge upgrade (125 active runs: joint EoS glide, lock-on, & 5-rung holonomy) |
+| `12` | `12-exp150-5seed-fulldata-plaincnn6-relu-subeos-bridge.yaml` | `exp150_colab.ipynb` | Secs. 2.2 & 2.4 | 5-seed full-dataset sub-EoS `PlainCNN6_relu` companion ($\eta = 0.01$, $0/20$ diverged, lock-on & 5-rung holonomy) |
 
 *(Single-stream gradient staleness and asynchronous swarm experiments live in Series Paper 01 under `publish/01-asgd/experiments/`.)*
 
 ## Rebuild & Audit Commands
 
 ```bash
-python3 publish/00-coherent/experiments/build_colab_notebooks.py --github-repo grad13/coherent-fitting
-python3 publish/00-coherent/sync_assets.py
-python3 publish/00-coherent/verify.py --write-checklist
+python3 publish/00-coherent/scripts/sync.py
+python3 publish/00-coherent/scripts/build_colab.py --github-repo grad13/coherent-fitting
+python3 publish/00-coherent/scripts/build.py --build-only
+python3 publish/00-coherent/scripts/verify.py --write-checklist
 ```

@@ -6,10 +6,11 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic
 
 /-!
-# Chapter 5 — Bridge 5A: Self-Consistent Multi-Layer Spectral Bounds and Non-Circular Closure
+# Chapter 5 — Bridge 5A: Self-Consistent Multi-Layer Spectral Bounds, Non-Circular Closure, and Stochastic Mini-Batch Variance Suppression
 
-Standalone Lean 4 formalisation of Bridge 5A (Sections 0–4 of
-`research/theory/derivations/2026-12-07-bridge5a-multilayer-selfconsistent-bounds.md`):
+Standalone Lean 4 formalisation (importing only `Paper.Shared` and Mathlib) of the
+self-consistent multi-layer spectral bootstrap, non-circular alignment horizon closure,
+and stochastic mini-batch expectation variance bound:
 
 1. **Elementary Primitives**:
    - `softmax_hessian_quad_le_half` (Proposition 0.1: `L_CE = 1/2`).
@@ -30,9 +31,18 @@ Standalone Lean 4 formalisation of Bridge 5A (Sections 0–4 of
    `η * t ≤ H_coh`.
 5. **Lemma 3.1 & Theorem 3.2 (`lemma_3_1_horizon_feasibility`,
    `bridge5a_bootstrap_window_closure`, `theorem_3_2_noncircular_closure`)**:
-   Non-circular closure `1 ≤ t_0 < T_coh` linking Bridge 4 alignment time `t_0` strictly inside
-   the self-consistent horizon `T_coh`, together with the self-consistent spectral/signal
-   invariants on `[0, T_coh]` and the three-term alignment budget `γ̄ ≤ γ_* < 1`.
+   Non-circular closure `1 ≤ t_0 < T_coh` placing the layer-`ℓ` tubular alignment time `t_0`
+   strictly inside the self-consistent horizon `T_coh`, together with the self-consistent
+   spectral/signal invariants on `[0, T_coh]` and the three-term alignment budget `γ̄ ≤ γ_* < 1`.
+6. **Stochastic Mini-Batch Expectation Variance Bound (`vecExpect`, `expectNormSq`,
+   `stochastic_minibatch_variance_reduction`, `iid_minibatch_pairwise_uncorrelated`,
+   `uniform_iid_pool_minibatch_variance_compression`,
+   `theorem_5_2_part1_expected_transverse_leakage_bound`)**:
+   Exact finite-probability mini-batch variance reduction `E[‖Ā_s‖₂²] = (1 / m²) ∑_i E[‖ξ_i‖₂²]`
+   under pairwise uncorrelated draws in expectation (including an explicit first-principles proof
+   on the uniform product sample space `Ω = Fin m → Fin N` for any zero-sum `N`-point pool
+   `∑ u, ξ u = 0` with zero assumption on `U(x)`), yielding
+   `E[‖Ā_s‖₂²] ≤ (1 / (λ_in * m)) * E[‖M_b‖_F²]`.
 -/
 
 namespace Paper.Ch5Bridge5A
@@ -1320,6 +1330,326 @@ theorem theorem_3_2_noncircular_closure {L : ℕ} (hL : 1 ≤ L) (ℓ : Fin (L +
       dsimp [γ_bar]
       linarith only [hterm1, hterm2, hterm3]
     exact ⟨hγ_le, lt_of_le_of_lt hγ_le hγ_star⟩
+
+/-! ## Section 5: Genuine Stochastic Mini-Batch Expectation Variance Bound
+
+Formalises a finite-probability expectation model over an arbitrary finite sample space `(Ω, prob)`
+to establish the stochastic mini-batch transverse leakage bound
+`E[‖Ā_s‖₂²] ≤ (1 / (λ_in * m)) * E[‖M_b‖_F²]` under pairwise uncorrelated draws in expectation,
+avoiding deterministic Euclidean orthogonality and holding for arbitrary batch sizes `m`
+independently of parameter or stratum dimension `P`. -/
+
+/-- Vector expectation `E[X] = ∑ ω, prob ω • X ω` over a finite probability space `(Ω, prob)`. -/
+def vecExpect {Ω : Type*} [Fintype Ω] {P : ℕ}
+    (prob : Ω → ℝ) (X : Ω → EuclideanSpace ℝ (Fin P)) : EuclideanSpace ℝ (Fin P) :=
+  ∑ ω : Ω, prob ω • X ω
+
+/-- Expected squared Euclidean norm `E[‖X‖₂²] = ∑ ω, prob ω * ‖X ω‖²`. -/
+def expectNormSq {Ω : Type*} [Fintype Ω] {P : ℕ}
+    (prob : Ω → ℝ) (X : Ω → EuclideanSpace ℝ (Fin P)) : ℝ :=
+  ∑ ω : Ω, prob ω * ‖X ω‖ ^ 2
+
+/-- Linearity of `vecExpect` over finite sums and scalar multiplication:
+if every draw `ξ i` has zero expectation, then the mini-batch average has zero expectation. -/
+lemma vecExpect_minibatch_eq_zero
+    {Ω : Type*} [Fintype Ω] {P m : ℕ}
+    (prob : Ω → ℝ) (ξ : Fin m → Ω → EuclideanSpace ℝ (Fin P))
+    (hzero : ∀ i : Fin m, vecExpect prob (ξ i) = 0) :
+    vecExpect prob (fun ω => (1 / (m : ℝ)) • ∑ i : Fin m, ξ i ω) = 0 := by
+  unfold vecExpect at hzero ⊢
+  calc ∑ ω : Ω, prob ω • ((1 / (m : ℝ)) • ∑ i : Fin m, ξ i ω)
+      = (1 / (m : ℝ)) • ∑ ω : Ω, ∑ i : Fin m, prob ω • ξ i ω := by
+        rw [Finset.smul_sum]
+        refine Finset.sum_congr rfl fun ω _ => ?_
+        rw [smul_comm, Finset.smul_sum]
+    _ = (1 / (m : ℝ)) • ∑ i : Fin m, ∑ ω : Ω, prob ω • ξ i ω := by
+        rw [Finset.sum_comm]
+    _ = 0 := by
+        simp [hzero]
+
+/-- Exact stochastic mini-batch variance reduction identity:
+for `m > 0` random transverse gradient residuals `ξ : Fin m → Ω → EuclideanSpace ℝ (Fin P)`
+that are pairwise uncorrelated in expectation (`∑ ω, prob ω * ⟪ξ_i(ω), ξ_j(ω)⟫ = 0` for `i ≠ j`),
+`expectNormSq prob (fun ω => (1 / m) • ∑ i, ξ i ω) = (1 / m²) * ∑ i, expectNormSq prob (ξ i)`. -/
+theorem stochastic_minibatch_variance_reduction
+    {Ω : Type*} [Fintype Ω] {P m : ℕ} (hm : 0 < m)
+    (prob : Ω → ℝ)
+    (ξ : Fin m → Ω → EuclideanSpace ℝ (Fin P))
+    (huncorr : ∀ i j : Fin m, i ≠ j →
+      ∑ ω : Ω, prob ω * @inner ℝ (EuclideanSpace ℝ (Fin P)) _ (ξ i ω) (ξ j ω) = 0) :
+    expectNormSq prob (fun ω => (1 / (m : ℝ)) • ∑ i : Fin m, ξ i ω) =
+      (1 / (m : ℝ) ^ 2) * ∑ i : Fin m, expectNormSq prob (ξ i) := by
+  have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hm
+  have hinv_pos : (0 : ℝ) < 1 / (m : ℝ) := one_div_pos.mpr hm_pos
+  unfold expectNormSq
+  have hpt : ∀ ω : Ω,
+      prob ω * ‖(1 / (m : ℝ)) • ∑ i : Fin m, ξ i ω‖ ^ 2 =
+        (1 / (m : ℝ) ^ 2) *
+          ∑ i : Fin m, ∑ j : Fin m,
+            prob ω * @inner ℝ (EuclideanSpace ℝ (Fin P)) _ (ξ i ω) (ξ j ω) := by
+    intro ω
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos hinv_pos, mul_pow, div_pow, one_pow]
+    have hinner : ‖∑ i : Fin m, ξ i ω‖ ^ 2 =
+        ∑ i : Fin m, ∑ j : Fin m,
+          @inner ℝ (EuclideanSpace ℝ (Fin P)) _ (ξ i ω) (ξ j ω) := by
+      rw [← real_inner_self_eq_norm_sq, sum_inner]
+      exact Finset.sum_congr rfl fun i _ => inner_sum _ _ _
+    have hscale : prob ω * ((1 / (m : ℝ) ^ 2) * ‖∑ i : Fin m, ξ i ω‖ ^ 2) =
+        (1 / (m : ℝ) ^ 2) * (prob ω * ‖∑ i : Fin m, ξ i ω‖ ^ 2) := by ring
+    rw [hscale, hinner, Finset.mul_sum]
+    congr 1
+    exact Finset.sum_congr rfl fun i _ => Finset.mul_sum _ _ _
+  simp_rw [hpt]
+  rw [← Finset.mul_sum]
+  congr 1
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.sum_comm, Finset.sum_eq_single i]
+  · refine Finset.sum_congr rfl fun ω _ => ?_
+    rw [real_inner_self_eq_norm_sq]
+  · intro j _ hji
+    exact huncorr i j (Ne.symm hji)
+  · intro hi
+    exact absurd (Finset.mem_univ i) hi
+
+/-- Independent mean-zero mini-batch draws over the `m`-fold product space `Fin m → Fin n`
+are automatically pairwise uncorrelated in expectation for arbitrary batch size `m` and
+arbitrary ambient dimension `P` (including `m > P`). -/
+lemma iid_minibatch_pairwise_uncorrelated
+    {n P m : ℕ} (p : Fin n → ℝ) (hp_sum : ∑ s : Fin n, p s = 1)
+    (ξ₀ : Fin n → EuclideanSpace ℝ (Fin P)) (hmean0 : vecExpect p ξ₀ = 0) :
+    let prob : (Fin m → Fin n) → ℝ := fun ω => ∏ k : Fin m, p (ω k)
+    let ξ : Fin m → (Fin m → Fin n) → EuclideanSpace ℝ (Fin P) := fun i ω => ξ₀ (ω i)
+    (∑ ω : Fin m → Fin n, prob ω = 1) ∧
+    (∀ i j : Fin m, i ≠ j →
+      ∑ ω : Fin m → Fin n,
+        prob ω * @inner ℝ (EuclideanSpace ℝ (Fin P)) _ (ξ i ω) (ξ j ω) = 0) := by
+  intro prob ξ
+  have hprod_sum : ∑ ω : Fin m → Fin n, prob ω = 1 := by
+    dsimp [prob]
+    rw [← Fintype.prod_sum]
+    simp [hp_sum]
+  refine ⟨hprod_sum, fun i j hij => ?_⟩
+  have hcoord0 : ∀ r : Fin P, ∑ s : Fin n, p s * ξ₀ s r = 0 := by
+    intro r
+    have hr := congrArg (fun v : EuclideanSpace ℝ (Fin P) => v r) hmean0
+    simpa [vecExpect, Finset.sum_apply] using hr
+  have hinner_expand : ∀ ω : Fin m → Fin n,
+      prob ω * @inner ℝ (EuclideanSpace ℝ (Fin P)) _ (ξ i ω) (ξ j ω) =
+        ∑ r : Fin P, prob ω * (ξ₀ (ω i) r * ξ₀ (ω j) r) := by
+    intro ω
+    rw [PiLp.inner_apply, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun r _ => ?_
+    dsimp [ξ]
+    change prob ω * (ξ₀ (ω j) r * ξ₀ (ω i) r) = prob ω * (ξ₀ (ω i) r * ξ₀ (ω j) r)
+    ring
+  simp_rw [hinner_expand]
+  rw [Finset.sum_comm]
+  refine Finset.sum_eq_zero fun r _ => ?_
+  let f : Fin m → Fin n → ℝ := fun k s =>
+    if k = i then p s * ξ₀ s r else if k = j then p s * ξ₀ s r else p s
+  have hfactor : ∀ ω : Fin m → Fin n,
+      prob ω * (ξ₀ (ω i) r * ξ₀ (ω j) r) = ∏ k : Fin m, f k (ω k) := by
+    intro ω
+    dsimp [prob, f]
+    rw [← Finset.mul_prod_erase Finset.univ (fun k => if k = i then p (ω k) * ξ₀ (ω k) r
+      else if k = j then p (ω k) * ξ₀ (ω k) r else p (ω k)) (Finset.mem_univ i)]
+    have hj_mem : j ∈ Finset.univ.erase i := Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩
+    rw [← Finset.mul_prod_erase (Finset.univ.erase i) _ hj_mem]
+    have hrest : ∏ k ∈ (Finset.univ.erase i).erase j,
+        (if k = i then p (ω k) * ξ₀ (ω k) r else if k = j then p (ω k) * ξ₀ (ω k) r else p (ω k)) =
+        ∏ k ∈ (Finset.univ.erase i).erase j, p (ω k) := by
+      refine Finset.prod_congr rfl fun k hk => ?_
+      have hkj : k ≠ j := (Finset.mem_erase.mp hk).1
+      have hki : k ≠ i := (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).1
+      simp [hki, hkj]
+    rw [hrest]
+    simp only [↓reduceIte, hij.symm]
+    have hp_split : (∏ k : Fin m, p (ω k)) =
+        p (ω i) * (p (ω j) * ∏ k ∈ (Finset.univ.erase i).erase j, p (ω k)) := by
+      rw [← Finset.mul_prod_erase Finset.univ (fun k => p (ω k)) (Finset.mem_univ i),
+        ← Finset.mul_prod_erase (Finset.univ.erase i) (fun k => p (ω k)) hj_mem]
+    rw [hp_split]
+    ring
+  simp_rw [hfactor]
+  rw [← Fintype.prod_sum]
+  refine Finset.prod_eq_zero (Finset.mem_univ i) ?_
+  simpa [f] using hcoord0 r
+
+/-- Uniform probability weight `1 / N^m` on the `m`-sample i.i.d. product space `Fin m → Fin N`
+drawn with replacement from an `N`-point data pool. -/
+def unifPoolProb (N m : ℕ) : (Fin m → Fin N) → ℝ :=
+  fun _ => 1 / ((N : ℝ) ^ m)
+
+/-- **First-Principles Uniform `N`-Point Pool Mini-Batch Variance Compression
+(`uniform_iid_pool_minibatch_variance_compression`)**:
+On the finite product sample space `Ω = Fin m → Fin N` of uniform i.i.d. mini-batches `b` drawn
+from an `N`-point data pool (`N > 0`, `m > 0`) whose centered transverse residuals satisfy
+`∑ u : Fin N, ξ u = 0` (making **zero assumption on the potential `U(x)`**):
+1. `unifPoolProb N m` is a normalized probability distribution on `Fin m → Fin N`;
+2. Every off-diagonal pair `i ≠ j` vanishes in expectation:
+   `∑ b, unifPoolProb N m b * ⟪ξ (b i), ξ (b j)⟫ = 0` (even when `m > P` or `m > N`);
+3. The expected squared norm of the mini-batch average `(1 / m) • ∑ i, ξ (b i)` equals exactly
+   `(1 / m)` times the single-draw pool variance `(1 / N) * ∑ u, ‖ξ u‖²`;
+4. Applying a `1 / λ_in` Poincaré–Cross-Hessian bound to the single-draw variance yields
+   `E[‖(1 / m) • ∑ i, ξ (b i)‖²] ≤ (1 / (λ_in * m)) * poolCrossHessianFrobSq`. -/
+theorem uniform_iid_pool_minibatch_variance_compression
+    {N P m : ℕ} (hN : 0 < N) (hm : 0 < m)
+    (ξ : Fin N → EuclideanSpace ℝ (Fin P))
+    (hsum_zero : ∑ u : Fin N, ξ u = 0)
+    {lam_in poolCrossHessianFrobSq : ℝ} (hlam_in : 0 < lam_in)
+    (hpoinc_pool : (1 / (N : ℝ)) * ∑ u : Fin N, ‖ξ u‖ ^ 2 ≤
+      (1 / lam_in) * poolCrossHessianFrobSq) :
+    ((∀ b : Fin m → Fin N, 0 ≤ unifPoolProb N m b) ∧
+      ∑ b : Fin m → Fin N, unifPoolProb N m b = 1) ∧
+    (∀ i j : Fin m, i ≠ j →
+      ∑ b : Fin m → Fin N,
+        unifPoolProb N m b * @inner ℝ (EuclideanSpace ℝ (Fin P)) _ (ξ (b i)) (ξ (b j)) = 0) ∧
+    (expectNormSq (unifPoolProb N m) (fun b => (1 / (m : ℝ)) • ∑ i : Fin m, ξ (b i)) =
+      (1 / (m : ℝ)) * ((1 / (N : ℝ)) * ∑ u : Fin N, ‖ξ u‖ ^ 2)) ∧
+    (expectNormSq (unifPoolProb N m) (fun b => (1 / (m : ℝ)) • ∑ i : Fin m, ξ (b i)) ≤
+      (1 / (lam_in * (m : ℝ))) * poolCrossHessianFrobSq) := by
+  have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
+  have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hm
+  let p : Fin N → ℝ := fun _ => 1 / (N : ℝ)
+  have hp_sum : ∑ u : Fin N, p u = 1 := by
+    dsimp [p]
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    field_simp [hN_pos.ne']
+  have hprob_eq : unifPoolProb N m = fun b : Fin m → Fin N => ∏ k : Fin m, p (b k) := by
+    funext b
+    unfold unifPoolProb
+    dsimp [p]
+    rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, div_pow, one_pow]
+  have hmean0 : vecExpect p ξ = 0 := by
+    unfold vecExpect
+    dsimp [p]
+    rw [← Finset.smul_sum, hsum_zero, smul_zero]
+  have hiid := iid_minibatch_pairwise_uncorrelated (m := m) p hp_sum ξ hmean0
+  rw [← hprob_eq] at hiid
+  have hprob_nn : ∀ b : Fin m → Fin N, 0 ≤ unifPoolProb N m b := fun _ => by
+    unfold unifPoolProb; positivity
+  have hmarg : ∀ i : Fin m,
+      expectNormSq (unifPoolProb N m) (fun b => ξ (b i)) =
+        (1 / (N : ℝ)) * ∑ u : Fin N, ‖ξ u‖ ^ 2 := by
+    intro i
+    unfold expectNormSq
+    let g : Fin m → Fin N → ℝ := fun k u =>
+      if k = i then p u * ‖ξ u‖ ^ 2 else p u
+    have hfactor : ∀ b : Fin m → Fin N,
+        unifPoolProb N m b * ‖ξ (b i)‖ ^ 2 = ∏ k : Fin m, g k (b k) := by
+      intro b
+      rw [hprob_eq]
+      dsimp [g]
+      rw [← Finset.mul_prod_erase Finset.univ
+        (fun k => if k = i then p (b k) * ‖ξ (b k)‖ ^ 2 else p (b k)) (Finset.mem_univ i)]
+      have hrest : ∏ k ∈ Finset.univ.erase i,
+          (if k = i then p (b k) * ‖ξ (b k)‖ ^ 2 else p (b k)) =
+          ∏ k ∈ Finset.univ.erase i, p (b k) := by
+        refine Finset.prod_congr rfl fun k hk => ?_
+        have hki : k ≠ i := (Finset.mem_erase.mp hk).1
+        simp [hki]
+      rw [hrest]
+      simp only [↓reduceIte]
+      have hp_split : (∏ k : Fin m, p (b k)) = p (b i) * ∏ k ∈ Finset.univ.erase i, p (b k) := by
+        rw [← Finset.mul_prod_erase Finset.univ (fun k => p (b k)) (Finset.mem_univ i)]
+      rw [hp_split]
+      ring
+    simp_rw [hfactor]
+    rw [← Fintype.prod_sum]
+    rw [← Finset.mul_prod_erase Finset.univ (fun k => ∑ u : Fin N, g k u) (Finset.mem_univ i)]
+    have hrest_one : ∏ k ∈ Finset.univ.erase i, (∑ u : Fin N, g k u) = 1 := by
+      refine Finset.prod_eq_one fun k hk => ?_
+      have hki : k ≠ i := (Finset.mem_erase.mp hk).1
+      simpa [g, hki] using hp_sum
+    rw [hrest_one, mul_one]
+    dsimp [g, p]
+    simp only [↓reduceIte, ← Finset.mul_sum]
+  have hcomp : expectNormSq (unifPoolProb N m)
+      (fun b => (1 / (m : ℝ)) • ∑ i : Fin m, ξ (b i)) =
+      (1 / (m : ℝ)) * ((1 / (N : ℝ)) * ∑ u : Fin N, ‖ξ u‖ ^ 2) := by
+    rw [stochastic_minibatch_variance_reduction hm (unifPoolProb N m) (fun i b => ξ (b i)) hiid.2]
+    simp_rw [hmarg]
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    field_simp [hm_pos.ne']
+  have hpoinc_mb : expectNormSq (unifPoolProb N m)
+      (fun b => (1 / (m : ℝ)) • ∑ i : Fin m, ξ (b i)) ≤
+      (1 / (lam_in * (m : ℝ))) * poolCrossHessianFrobSq := by
+    rw [hcomp]
+    calc (1 / (m : ℝ)) * ((1 / (N : ℝ)) * ∑ u : Fin N, ‖ξ u‖ ^ 2)
+        ≤ (1 / (m : ℝ)) * ((1 / lam_in) * poolCrossHessianFrobSq) :=
+          mul_le_mul_of_nonneg_left hpoinc_pool (by positivity)
+      _ = (1 / (lam_in * (m : ℝ))) * poolCrossHessianFrobSq := by
+          field_simp [hm_pos.ne', hlam_in.ne']
+  exact ⟨⟨hprob_nn, hiid.1⟩, hiid.2, hcomp, hpoinc_mb⟩
+
+/-- **Theorem 5.2(1) (`theorem_5_2_part1_expected_transverse_leakage_bound`)**:
+Genuine stochastic mini-batch expectation bound for the averaged transverse gradient leakage
+`A_bar ω = (1 / m) • ∑ i, ξ i ω` on a finite probability space `(Ω, prob)`:
+combining exact `1 / m` variance reduction under pairwise uncorrelated draws with the per-draw
+Poincaré–Cross-Hessian variance bound `E[‖ξ_i‖₂²] ≤ (1 / λ_in) * E[‖M_i‖_F²]` yields
+`E[‖Ā_s‖₂²] ≤ (1 / (λ_in * m)) * meanCrossHessianFrobSq` as well as the `L¹` expectation
+bound `E[‖Ā_s‖₂] ≤ √((1 / (λ_in * m)) * meanCrossHessianFrobSq)`. -/
+theorem theorem_5_2_part1_expected_transverse_leakage_bound
+    {Ω : Type*} [Fintype Ω] {P m : ℕ} (hm : 0 < m)
+    (prob : Ω → ℝ) (hprob_nn : ∀ ω : Ω, 0 ≤ prob ω) (hprob_sum : ∑ ω : Ω, prob ω = 1)
+    {lam_in : ℝ} (hlam_in : 0 < lam_in)
+    (ξ : Fin m → Ω → EuclideanSpace ℝ (Fin P))
+    (expectCrossHessianFrobSq : Fin m → ℝ)
+    (huncorr : ∀ i j : Fin m, i ≠ j →
+      ∑ ω : Ω, prob ω * @inner ℝ (EuclideanSpace ℝ (Fin P)) _ (ξ i ω) (ξ j ω) = 0)
+    (hpoinc_draw : ∀ i : Fin m,
+      expectNormSq prob (ξ i) ≤ (1 / lam_in) * expectCrossHessianFrobSq i) :
+    let A_bar : Ω → EuclideanSpace ℝ (Fin P) := fun ω => (1 / (m : ℝ)) • ∑ i : Fin m, ξ i ω
+    let meanCrossHessianFrobSq : ℝ := (1 / (m : ℝ)) * ∑ i : Fin m, expectCrossHessianFrobSq i
+    0 ≤ expectNormSq prob A_bar ∧
+    expectNormSq prob A_bar ≤ (1 / (lam_in * (m : ℝ))) * meanCrossHessianFrobSq ∧
+    ∑ ω : Ω, prob ω * ‖A_bar ω‖ ≤
+      Real.sqrt ((1 / (lam_in * (m : ℝ))) * meanCrossHessianFrobSq) := by
+  intro A_bar meanCrossHessianFrobSq
+  have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hm
+  have hA_nn : 0 ≤ expectNormSq prob A_bar :=
+    Finset.sum_nonneg fun ω _ => mul_nonneg (hprob_nn ω) (sq_nonneg _)
+  have hred : expectNormSq prob A_bar =
+      (1 / (m : ℝ) ^ 2) * ∑ i : Fin m, expectNormSq prob (ξ i) :=
+    stochastic_minibatch_variance_reduction hm prob ξ huncorr
+  have hsum_le : ∑ i : Fin m, expectNormSq prob (ξ i) ≤
+      (1 / lam_in) * ∑ i : Fin m, expectCrossHessianFrobSq i := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum fun i _ => hpoinc_draw i
+  have hvar_bound : expectNormSq prob A_bar ≤
+      (1 / (lam_in * (m : ℝ))) * meanCrossHessianFrobSq := by
+    rw [hred]
+    calc (1 / (m : ℝ) ^ 2) * ∑ i : Fin m, expectNormSq prob (ξ i)
+        ≤ (1 / (m : ℝ) ^ 2) * ((1 / lam_in) * ∑ i : Fin m, expectCrossHessianFrobSq i) :=
+          mul_le_mul_of_nonneg_left hsum_le (by positivity)
+      _ = (1 / (lam_in * (m : ℝ))) * meanCrossHessianFrobSq := by
+          dsimp [meanCrossHessianFrobSq]
+          field_simp [hm_pos.ne', hlam_in.ne']
+  have hl1_sq : (∑ ω : Ω, prob ω * ‖A_bar ω‖) ^ 2 ≤ expectNormSq prob A_bar := by
+    have hsplit : ∀ ω : Ω,
+        prob ω * ‖A_bar ω‖ = Real.sqrt (prob ω) * (Real.sqrt (prob ω) * ‖A_bar ω‖) := by
+      intro ω
+      rw [← mul_assoc, Real.mul_self_sqrt (hprob_nn ω)]
+    simp_rw [hsplit]
+    have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset Ω)
+      (fun ω => Real.sqrt (prob ω)) (fun ω => Real.sqrt (prob ω) * ‖A_bar ω‖)
+    have hsum1 : ∑ ω : Ω, (Real.sqrt (prob ω)) ^ 2 = 1 := by
+      rw [← hprob_sum]
+      exact Finset.sum_congr rfl fun ω _ => Real.sq_sqrt (hprob_nn ω)
+    have hsum2 : ∑ ω : Ω, (Real.sqrt (prob ω) * ‖A_bar ω‖) ^ 2 = expectNormSq prob A_bar := by
+      unfold expectNormSq
+      refine Finset.sum_congr rfl fun ω _ => ?_
+      rw [mul_pow, Real.sq_sqrt (hprob_nn ω)]
+    rw [hsum1, one_mul, hsum2] at hcs
+    exact hcs
+  have hl1_nn : 0 ≤ ∑ ω : Ω, prob ω * ‖A_bar ω‖ :=
+    Finset.sum_nonneg fun ω _ => mul_nonneg (hprob_nn ω) (norm_nonneg _)
+  have hl1_bound : ∑ ω : Ω, prob ω * ‖A_bar ω‖ ≤
+      Real.sqrt ((1 / (lam_in * (m : ℝ))) * meanCrossHessianFrobSq) := by
+    have hsqrt := Real.sqrt_le_sqrt (le_trans hl1_sq hvar_bound)
+    rwa [Real.sqrt_sq hl1_nn] at hsqrt
+  exact ⟨hA_nn, hvar_bound, hl1_bound⟩
 
 end
 end

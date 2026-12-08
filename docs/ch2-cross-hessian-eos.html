@@ -16,27 +16,31 @@
         <span>Coherent Fitting</span>
       </a>
       <nav class="public-nav" aria-label="Monograph metadata">
-        <a href="index.html" class="is-current">Overview</a><a href="related.html">Related Work</a><a href="lean.html">Lean 4 Proofs</a><a href="experiments.html">Experiments &amp; Colab</a><a href="paper.pdf">Paper PDF</a><a href="index.html#cite">Cite</a>
+        <a href="index.html" class="is-current">Overview</a><a href="lean.html">Lean 4</a><a href="experiments.html">Experiments</a><a href="related.html">Related</a><a href="faq.html">Q&amp;A</a><a href="paper.pdf">PDF</a>
       </nav>
     </div>
+    <nav class="compact-chapter-strip" aria-label="Chapters">
+      <span class="compact-strip-label">Chapters</span>
+      <a href="ch1-multistage.html">Ch.1 (2.1)</a><a href="ch2-cross-hessian-eos.html" class="is-current">Ch.2 (2.2)</a><a href="ch3-discrete-holonomy.html">Ch.3 (2.2)</a><a href="ch4-data-geometry.html">Ch.4 (2.3)</a><a href="ch5-coherent-fitting.html">Ch.5 (2.4)</a>
+    </nav>
   </header>
 
   <div class="monograph-layout">
-    <aside class="site-sidebar" aria-label="Monograph navigation"><div class="sidebar-group"><div class="sidebar-label">On This Page</div><ul class="sidebar-toc"><li><a href="#why-m">1. Why Parameter Curvature $H_\theta$ Alone Is Not Enough</a></li><li><a href="#theory">2. Theoretical Foundation: Coupling $H_\theta$ and $M$ on Singular Valleys</a></li><li><a href="#eos-rail">3. Empirical Fact 1: Horizontal Glide Along $2/\eta$ (exp136 PlainCNN, wd = 0)</a></li><li><a href="#refutation">4. Refuting the Naive Hypothesis: No Escape into Flat Bulk Directions (exp137, wd = 0)</a></li><li><a href="#mechanism">5. Resolving the Tension: Gauss–Newton Factorization and the $J_x$-Driven Hypothesis</a></li><li><a href="#scope">6. Honest Null Results, Limitations, and Transition to Chapter 3</a></li><li><a href="#references">References & Primary Sources</a></li></ul></div><details class="sidebar-group" open><summary class="sidebar-label" style="cursor:pointer;user-select:none;">Companion Pages</summary><ul class="sidebar-chapters" style="margin-top:8px;"><li><a href="index.html">Overview</a></li><li><a href="ch1-multistage.html">Ch.1 · Kronecker Structure &amp; Cancellation Tension</a></li><li><a href="ch2-cross-hessian-eos.html" class="is-current">Ch.2 · The Cross-Hessian &amp; Subspace Lock-On</a></li><li><a href="ch3-discrete-holonomy.html">Ch.3 · Discrete Holonomy &amp; Helmholtz–Hodge Curl</a></li><li><a href="ch4-data-geometry.html">Ch.4 · Data-Space Laplacian &amp; Kron Hierarchy</a></li><li><a href="ch5-coherent-fitting.html">Ch.5 · Coherent Fitting Process (The τₖ Ratchet)</a></li><li><a href="related.html">Related Work &amp; Positioning</a></li><li><a href="lean.html">Lean 4 Proof Explorer</a></li><li><a href="experiments.html">Experiments &amp; Colab</a></li></ul></details></aside>
+    <aside class="site-sidebar" aria-label="Monograph navigation"><div class="sidebar-group"><div class="sidebar-label">On This Page</div><ul class="sidebar-toc"><li><a href="#why-m">1. Why Parameter Curvature $H_\theta$ Alone Is Not Enough</a></li><li><a href="#theory">2. Theoretical Foundation: Coupling $H_\theta$ and $M$ on Singular Valleys</a></li><li><a href="#eos-rail">3. Empirical Fact 1: Horizontal Glide Along $2/\eta$ (exp136 PlainCNN, wd = 0)</a></li><li><a href="#refutation">4. Refuting the Naive Hypothesis: No Escape into Flat Bulk Directions (exp137, wd = 0)</a></li><li><a href="#mechanism">5. Resolving the Tension: Gauss–Newton Factorization and the $J_x$-Driven Hypothesis</a></li><li><a href="#scope">6. Honest Null Results, Limitations, and Transition to Chapter 3</a></li><li><a href="#references">References & Primary Sources</a></li></ul></div><details class="sidebar-group" open><summary class="sidebar-label" style="cursor:pointer;user-select:none;">Companion Pages</summary><ul class="sidebar-chapters" style="margin-top:8px;"><li><a href="index.html">Overview</a></li><li><a href="ch1-multistage.html">Ch.1 (Sec. 2.1) · Kronecker Structure &amp; Cancellation Tension</a></li><li><a href="ch2-cross-hessian-eos.html" class="is-current">Ch.2 (Sec. 2.2) · The Cross-Hessian &amp; Subspace Lock-On</a></li><li><a href="ch3-discrete-holonomy.html">Ch.3 (Sec. 2.2) · Discrete Holonomy &amp; Helmholtz–Hodge Curl</a></li><li><a href="ch4-data-geometry.html">Ch.4 (Sec. 2.3) · Data-Space Laplacian &amp; Kron Hierarchy</a></li><li><a href="ch5-coherent-fitting.html">Ch.5 (Sec. 2.4) · Coherent Fitting Process (The τₖ Ratchet)</a></li><li><a href="related.html">Related Work &amp; Positioning</a></li><li><a href="faq.html">Q&amp;A &amp; Design Choices</a></li><li><a href="lean.html">Lean 4 Proof Explorer</a></li><li><a href="experiments.html">Experiments &amp; Colab</a></li></ul></details></aside>
     <div class="monograph-content">
       <section class="editorial-hero">
         <div class="editorial-hero-grid">
           <div class="editorial-hero-copy">
             <h1>Chapter 2. The Cross-Hessian &amp; Subspace Lock-On</h1>
-            <div class="article-subtitle-wrap"><span class="article-subtitle">Generalized Schur complements of M = ∇x∇θℓ on singular valleys, post-EoS horizontal glide along 2/η (exp136 PlainCNN, wd=0), and Hθ–M principal-subspace lock-on (exp137, 493 zero-WD snapshots).</span></div>
-            <div class="article-resources"><a href="#why-m">1. Hθ vs. M</a> · <a href="#theory">2. Singular Valley Theorems</a> · <a href="#eos-rail">3. EoS Glide (exp136)</a> · <a href="#refutation">4. Refuting Bulk Escape (exp137)</a> · <a href="#mechanism">5. Jx Hypothesis</a> · <a href="#scope">6. Nulls &amp; Limits</a></div>
+            <div class="article-subtitle-wrap"><span class="article-subtitle">Paper Section 2.2 (Part I) — Generalized Schur complements of M = ∇x∇θℓ on singular valleys, post-EoS horizontal glide along 2/η (exp136 PlainCNN, exp149 125-run 5-seed Bridge, wd = 0), and Hθ–M principal-subspace lock-on (exp137: 156 Plain-SGD / 493 zero-WD snapshots; exp150: 20 5-seed full-dataset PlainCNN6_relu runs, wd = 0).</span></div>
+            <div class="article-resources"><a href="#why-m">1. Hθ vs. M</a> · <a href="#theory">2. Singular Valley Theorems</a> · <a href="#eos-rail">3. EoS Glide (exp136/149)</a> · <a href="#refutation">4. Lock-On (exp137/149/150)</a> · <a href="#mechanism">5. Jx Hypothesis</a> · <a href="#scope">6. Boundaries</a> · <a href="lean.html#mod-paper-ch2">Lean 4 (Paper.Ch2)</a></div>
           </div>
 
 <div class="hero-evidence-pair">
   <figure class="hero-interactive-figure" id="fig-1">
     <div class="hero-stage-canvas"><svg viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="exp137 (493 zero-WD snapshots): Top-1 Alignment between v₁(Hθ) and u₁(M)">
 <rect width="520" height="300" fill="#FFFFFF"/>
-<text x="58" y="16" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#000000">exp137 (493 zero-WD snapshots): Top-1 Alignment between v₁(Hθ) and u₁(M)</text>
+<text x="58" y="16" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#000000">exp137 (493 zero-WD snapshots): Top-1 Alignment between v<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>(Hθ) and u<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>(M)</text>
 <line x1="58.0" y1="28" x2="74.0" y2="28" stroke="#1e90ff" stroke-width="2.2"/>
 <text x="79.0" y="32" font-family="sans-serif" font-size="10.8" fill="#000000">PlainCNN (no norm / no residual)</text>
 <line x1="302.8" y1="28" x2="318.8" y2="28" stroke="#e41a1c" stroke-width="2.2"/>
@@ -93,7 +97,7 @@
 <circle cx="444.8" cy="102.6" r="2.8" fill="#e41a1c"/>
 <circle cx="500.0" cy="104.4" r="2.8" fill="#e41a1c"/>
 <text x="279.0" y="294" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000">Epoch</text>
-<text x="15" y="153.0" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000" transform="rotate(-90 15 153.0)">|cos(v₁(Hθ), u₁(M))|</text>
+<text x="15" y="153.0" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000" transform="rotate(-90 15 153.0)">|cos(v<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>(Hθ), u<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>(M))|</text>
 </svg></div>
     <figcaption><span class="fig-tag">FIG 2.1</span><strong><code>exp137</code> measurement (493 snapshots mean)</strong> — In a million-dimensional parameter space, two random directions have $|\cos| \sim 10^{-3}$. Yet the leading left singular vector $u_1(M)$ aligns with $v_1(H_\theta)$ within 2 epochs and reaches <code>0.849</code> (CNN) / <code>0.732</code> (ViT) by epoch 40.</figcaption>
   </figure>
@@ -113,12 +117,12 @@
             <td>As $\lambda_{\max}(H_\theta)$ pins near $2/\eta$, the top Cross-Hessian singular value $\sigma_1(M)$ keeps growing from <code>8.47e-03</code> to <code>0.127</code>.</td>
           </tr>
           <tr>
-            <td><span class="proof-cell-main">Principal-Direction Lock-On</span><span class="proof-cell-sub">exp137 (493 rows)</span></td>
-            <td>Rather than escaping into flat bulk directions, $u_1(M)$ locks onto $v_1(H_\theta)$ with $|\cos| = 0.732\text{–}0.849$ (68.8–89.9% of top curvature).</td>
+            <td><span class="proof-cell-main">Principal-Direction Lock-On</span><span class="proof-cell-sub">exp137 (156 Plain-SGD / 493 total)</span></td>
+            <td>Under Plain SGD (<code>wd=0</code>), $u_1(M)$ locks onto $v_1(H_\theta)$ (ep 40 $|\cos| = 0.552$ CNN / $0.743$ ViT; Rayleigh $76.3\%\text{–}82.7\%$; pooled across optimizers: $0.732\text{–}0.849$).</td>
           </tr>
           <tr>
-            <td><span class="proof-cell-main">Honest Null Result</span><span class="proof-cell-sub">2D FFT check</span></td>
-            <td>The low-frequency 2D FFT energy ratio of the input singular vector $w_1(M)$ stays flat at <code>0.092</code> across all epochs.</td>
+            <td><span class="proof-cell-main">Super-EoS Catapult Cutoff</span><span class="proof-cell-sub">exp136 PlainCNN ($\eta &lt; \eta_{\mathrm{cat}}$)</span></td>
+            <td>Step sizes $\eta \in \{0.003, 0.01, 0.03\}$ glide stably through epoch 40, whereas $\eta = 0.10$ exceeds the stability envelope and diverges at epoch 39 after its epoch-35 reading.</td>
           </tr>
         </tbody>
       </table>
@@ -175,7 +179,7 @@
 <p>Treating data space and parameter space jointly produces a second-derivative block matrix built from parameter curvature $G_\theta$, input curvature $G_x = \nabla_x^2 \ell$, and the off-diagonal coupling block $M$. On a smooth regular statistical manifold, one can invert $G_\theta$ to write the standard Schur complement. As established in Chapter 1, however, on a neural network's multistage symmetry valley $F_\pi$, unit-copy degeneracy causes $G_\theta$ to lose rank so that $G_\theta^{-1}$ does not exist<sup class="citation">[<a href="#ref-5">5</a>,<a href="#ref-6">6</a>,<a href="#ref-7">7</a>]</sup>.</p>
 
 <div class="theorem-box" id="thm-2-1">
-  <div class="theorem-box-head"><span>Theorem 2.1 (Generalized Schur Complement on Singular Valleys)</span> <a class="lean-proof-badge" href="lean.html#thm-theorem_2_1_generalized_schur_complement_singular_valley">Lean 4 Proof →</a></div>
+  <div class="theorem-box-head"><span>Theorem 2.1 · Paper Sec. 2.2, Theorem 2.11 (Generalized Schur Complement on Singular Valleys)</span> <a class="lean-proof-badge" href="lean.html#thm-theorem_2_1_generalized_schur_complement_singular_valley">Lean 4 Proof →</a></div>
   <p>On a symmetry valley where the positive semidefinite parameter curvature $G_\theta \succeq 0$ has a nontrivial kernel, the joint block matrix $\begin{pmatrix} G_\theta &amp; M \\ M^\top &amp; G_x \end{pmatrix}$ is positive semidefinite if and only if both of the following conditions hold simultaneously:</p>
   <p>$$\mathrm{ran}(M) \subseteq \mathrm{ran}(G_\theta), \qquad G_x - M^\top G_\theta^+ M \succeq 0,$$</p>
   <p>where $G_\theta^+$ denotes the Moore–Penrose pseudoinverse. Conversely, whenever the range inclusion $\mathrm{ran}(M) \subseteq \mathrm{ran}(G_\theta)$ fails (kernel leakage), the joint block matrix necessarily acquires a strictly negative eigenvalue regardless of how large $G_x$ is.</p>
@@ -184,7 +188,7 @@
 <p>This range inclusion is the necessary condition for data-space coherence to transfer faithfully into parameter-gradient alignment. Specifically, when a class distribution $p_c$ satisfies a Poincaré spectral gap $\lambda_1(\mathcal{M}_c) &gt; 0$, the gradient variance is controlled directly by $M$:</p>
 
 <div class="theorem-box" id="thm-2-2">
-  <div class="theorem-box-head"><span>Theorem 2.2 (Poincaré–Cross-Hessian Inequality and Double Suppression)</span> <a class="lean-proof-badge" href="lean.html#thm-theorem_2_2_poincare_cross_hessian_double_suppression">Lean 4 Proof →</a></div>
+  <div class="theorem-box-head"><span>Theorem 2.2 · Paper Sec. 2.3, Theorem 2.21 (Previewed in Sec. 2.2, Remark 2.12: Poincaré–Cross-Hessian Inequality)</span> <a class="lean-proof-badge" href="lean.html#thm-theorem_2_2_poincare_cross_hessian_double_suppression">Lean 4 Proof →</a></div>
   <p>For a class distribution $p_c$ with spectral gap $\lambda_1(\mathcal{M}_c) &gt; 0$, the variance of the parameter gradient is bounded by</p>
   <p>$$\mathrm{Var}_{p_c}(g_\theta) \;\le\; \frac{1}{\lambda_1(\mathcal{M}_c)}\,\mathbb{E}_{p_c}\!\left[\|M(x, \theta)\|_F^2\right].$$</p>
   <p>Over a mini-batch of size $m$, data-space coherence ($\lambda_1^{-1/2}$) and sample averaging ($m^{-1/2}$) act multiplicatively, yielding double suppression of fine-scale noise gradients. This inequality holds globally for smooth activations such as <code>tanh</code>, and on the interior of fixed-gate regions for <code>ReLU</code> (counterexamples exist across piecewise-linear kinks).</p>
@@ -353,7 +357,7 @@
 <circle cx="612.4" cy="337.0" r="4.0" fill="#059669"/>
 <text x="402.3" y="337.0" font-family="monospace" font-size="9" fill="#000000">ep0</text>
 <text x="608.4" y="331.0" font-family="monospace" font-size="9" font-weight="700" fill="#059669">ep35</text>
-<text x="340.0" y="432" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#000000">Cross-Hessian Top Singular Value σ₁(M)</text>
+<text x="340.0" y="432" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#000000">Cross-Hessian Top Singular Value σ<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>(M)</text>
 <text x="16" y="220.0" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#000000" transform="rotate(-90 16 220.0)">Parameter Hessian λmax(Hθ) [log scale]</text>
 </svg>
   <figcaption><span class="fig-tag">FIG 2.3</span><strong><code>exp136</code> shared-axis 2×2 phase trajectories (CIFAR-10 <code>PlainCNN</code>, Plain SGD, <code>wd=0</code>)</strong> — Horizontal axis: $\sigma_1(M)$; vertical axis: $\lambda_{\max}(H_\theta)$ (log scale); red dashed line: stability ceiling $2/\eta$.</figcaption>
@@ -362,11 +366,11 @@
 <div class="table-caption wide-breakout" id="table-2-1">Table 2.1 — <code>exp136</code> (CIFAR-10 <code>PlainCNN</code>, Plain SGD, <code>wd=0</code>): theoretical $2/\eta$ vs. measured $\lambda_{\max}(H_\theta)$, $\sigma_1(M)$, and accuracy</div>
 <div class="table-wrap wide-breakout">
   <table>
-    <thead><tr><th class="num">Learning rate $\eta$</th><th class="num">Theoretical $2/\eta$</th><th class="num">Measured $\lambda_{\max}(H_\theta)$ (final)</th><th class="num">$\sigma_1(M)$ (ep 0 → final)</th><th class="num">train / test acc (final)</th></tr></thead>
-    <tbody><tr><td class="num"><code>0.003</code></td><td class="num">666.7</td><td class="num"><strong>506.0</strong></td><td class="num">8.47e-03 → <strong>0.054</strong></td><td class="num">0.524 / 0.508</td></tr><tr><td class="num"><code>0.01</code></td><td class="num">200.0</td><td class="num"><strong>257.1</strong></td><td class="num">8.47e-03 → <strong>0.063</strong></td><td class="num">0.637 / 0.601</td></tr><tr><td class="num"><code>0.03</code></td><td class="num">66.7</td><td class="num"><strong>85.4</strong></td><td class="num">8.47e-03 → <strong>0.062</strong></td><td class="num">0.753 / 0.673</td></tr><tr><td class="num"><code>0.1</code></td><td class="num">20.0</td><td class="num"><strong>59.2</strong></td><td class="num">8.47e-03 → <strong>0.127</strong></td><td class="num">0.897 / 0.733</td></tr></tbody>
+    <thead><tr><th class="num">Learning rate $\eta$ (last logged ep)</th><th class="num">Theoretical $2/\eta$</th><th class="num">Measured $\lambda_{\max}(H_\theta)$</th><th class="num">$\sigma_1(M)$ (ep 0 → last)</th><th class="num">train / test acc</th></tr></thead>
+    <tbody><tr><td class="num"><code>0.003</code> (ep 40)</td><td class="num">666.7</td><td class="num"><strong>506.0</strong></td><td class="num">8.47e-03 → <strong>0.054</strong></td><td class="num">0.524 / 0.508</td></tr><tr><td class="num"><code>0.01</code> (ep 40)</td><td class="num">200.0</td><td class="num"><strong>257.1</strong></td><td class="num">8.47e-03 → <strong>0.063</strong></td><td class="num">0.637 / 0.601</td></tr><tr><td class="num"><code>0.03</code> (ep 40)</td><td class="num">66.7</td><td class="num"><strong>85.4</strong></td><td class="num">8.47e-03 → <strong>0.062</strong></td><td class="num">0.753 / 0.673</td></tr><tr><td class="num"><code>0.1</code> (ep 35; div. ep 39)</td><td class="num">20.0</td><td class="num"><strong>59.2</strong></td><td class="num">8.47e-03 → <strong>0.127</strong></td><td class="num">0.897 / 0.733</td></tr></tbody>
   </table>
 </div>
-<div class="table-footnotes wide-breakout">Note: Computed live from zero-WD non-diverged <code>exp136</code> CIFAR-10 <code>PlainCNN</code> SGD runs (<code>train_acc = 0.52–0.90</code>, Figure 2.4).</div>
+<div class="table-footnotes wide-breakout">Note: Computed live from zero-WD <code>exp136</code> CIFAR-10 <code>PlainCNN</code> Plain-SGD runs. Learning rates $\eta \in \{0.003, 0.01, 0.03\}$ complete all 40 epochs; $\eta = 0.10$ exceeds the non-catapult cutoff $\eta_{\mathrm{cat}}$ and diverges at epoch 39 (its last finite checkpoint at epoch 35 is reported explicitly).</div>
 
 <figure class="story-figure wide-breakout" id="fig-4">
   <div class="figure-grid-2">
@@ -455,7 +459,7 @@
 <h2 id="refutation">4. Refuting the Naive Hypothesis: No Escape into Flat Bulk Directions (<code>exp137</code>, <code>wd = 0</code>)</h2>
 <p>Looking at the horizontal glide in Figure 2.3, the most natural initial hypothesis is <em>bulk escape</em>: since parameter curvature along $v_1(H_\theta)$ is capped at $2/\eta$, perhaps the leading Cross-Hessian direction $u_1(M)$ rotates into the orthogonal <strong>flat bulk subspace</strong> and grows $\sigma_1(M)$ there.</p>
 <p>Experiment <code>exp137</code> directly tested this hypothesis across 493 zero-WD (<code>wd = 0</code>) <code>fp16</code> snapshots from <code>exp136</code> covering <code>PlainCNN</code> (233 snapshots; no normalization, no residuals) and <code>ViT</code> (260 snapshots; LayerNorm + ReLU FFN) across 4 datasets and 3 optimizers, jointly computing the top-5 eigenvectors $V_5$ of $H_\theta$ and top-5 left singular vectors $U_5$ of $M$.</p>
-<p>The result <strong>decisively refutes bulk escape</strong> (Figure 2.1, Figure 2.5, Table 2.2). In a parameter space of dimension $P \sim 10^6$, two random unit vectors have $|\cos| \sim 10^{-3}$. Empirically, $|\langle v_1(H_\theta), u_1(M)\rangle|$ starts at <code>0.167–0.164</code> at initialization, jumps to <code>0.595–0.675</code> by epoch 2, and reaches <strong><code>0.849</code> (CNN) / <code>0.732</code> (ViT)</strong> by epoch 40. Along $u_1(M)$, the Rayleigh ratio $u_1^\top H_\theta u_1 / \lambda_{\max}(H_\theta)$ captures <strong><code>89.9%</code> (CNN) / <code>68.8%</code> (ViT)</strong> of the top parameter curvature, and Top-5 subspace overlap reaches <code>0.604–0.641</code>.</p>
+<p>The result <strong>decisively refutes bulk escape</strong> both under pure Plain SGD and across pooled optimizers (Figure 2.1, Figure 2.5, Table 2.2). In a parameter space of dimension $P \sim 10^6$, two random unit vectors have $|\cos| \sim 10^{-3}$. Under <strong>pure Plain SGD (<code>wd = 0</code>)</strong> at epoch 40, $|\langle v_1(H_\theta), u_1(M)\rangle|$ reaches <strong><code>0.552</code> (CNN, $n=4$) / <code>0.743</code> (ViT, $n=8$)</strong> while the Rayleigh ratio $u_1^\top H_\theta u_1 / \lambda_{\max}(H_\theta)$ captures <strong><code>76.3%</code> (CNN) / <code>82.7%</code> (ViT)</strong> of top parameter curvature. Pooled across all three zero-WD optimizers (<code>SGD</code>, <code>SGDM</code>, <code>AdamW</code>), $|\langle v_1, u_1\rangle|$ rises from <code>0.167–0.164</code> at initialization to <strong><code>0.849</code> (CNN) / <code>0.732</code> (ViT)</strong> at epoch 40 (Rayleigh <code>89.9%</code> / <code>68.8%</code>; Top-5 overlap <code>0.604–0.641</code>).</p>
 <p>Thus $u_1(M)$ does not escape into the flat bulk; it <strong>locks tightly onto the sharpest EoS-pinned direction $v_1(H_\theta)$</strong>.</p>
 
 <figure class="story-figure wide-breakout" id="fig-5">
@@ -465,10 +469,10 @@
 <text x="54" y="18" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#1a1d21">CNN: Cross-Hessian M → Hessian Hθ Subspace Locking (ep 0 → 40)</text>
 <line x1="54" y1="35" x2="72" y2="35" stroke="#1e90ff" stroke-width="2.2"/>
 <circle cx="63" cy="35" r="3.0" fill="#1e90ff"/>
-<text x="76" y="39" font-family="sans-serif" font-size="10.2" fill="#1a1d21">u₁ᵀHθu₁ / λmax</text>
+<text x="76" y="39" font-family="sans-serif" font-size="10.2" fill="#1a1d21">u<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>ᵀHθu<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan> / λmax</text>
 <line x1="176.0" y1="35" x2="194.0" y2="35" stroke="#e41a1c" stroke-width="2.2" stroke-dasharray="4,3"/>
 <circle cx="185.0" cy="35" r="2.8" fill="#ffffff" stroke="#e41a1c" stroke-width="1.6"/>
-<text x="198.0" y="39" font-family="sans-serif" font-size="10.2" fill="#1a1d21">|⟨v₁, u₁⟩|</text>
+<text x="198.0" y="39" font-family="sans-serif" font-size="10.2" fill="#1a1d21">|⟨v<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>, u<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>⟩|</text>
 <line x1="274.0" y1="35" x2="292.0" y2="35" stroke="#059669" stroke-width="2.2"/>
 <circle cx="283.0" cy="35" r="3.0" fill="#059669"/>
 <text x="296.0" y="39" font-family="sans-serif" font-size="10.2" fill="#1a1d21">subspace overlap</text>
@@ -664,10 +668,10 @@
 <text x="54" y="18" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#1a1d21">ViT: Cross-Hessian M → Hessian Hθ Subspace Locking (ep 0 → 40)</text>
 <line x1="54" y1="35" x2="72" y2="35" stroke="#1e90ff" stroke-width="2.2"/>
 <circle cx="63" cy="35" r="3.0" fill="#1e90ff"/>
-<text x="76" y="39" font-family="sans-serif" font-size="10.2" fill="#1a1d21">u₁ᵀHθu₁ / λmax</text>
+<text x="76" y="39" font-family="sans-serif" font-size="10.2" fill="#1a1d21">u<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>ᵀHθu<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan> / λmax</text>
 <line x1="176.0" y1="35" x2="194.0" y2="35" stroke="#e41a1c" stroke-width="2.2" stroke-dasharray="4,3"/>
 <circle cx="185.0" cy="35" r="2.8" fill="#ffffff" stroke="#e41a1c" stroke-width="1.6"/>
-<text x="198.0" y="39" font-family="sans-serif" font-size="10.2" fill="#1a1d21">|⟨v₁, u₁⟩|</text>
+<text x="198.0" y="39" font-family="sans-serif" font-size="10.2" fill="#1a1d21">|⟨v<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>, u<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>⟩|</text>
 <line x1="274.0" y1="35" x2="292.0" y2="35" stroke="#059669" stroke-width="2.2"/>
 <circle cx="283.0" cy="35" r="3.0" fill="#059669"/>
 <text x="296.0" y="39" font-family="sans-serif" font-size="10.2" fill="#1a1d21">subspace overlap</text>
@@ -867,276 +871,117 @@
   <div class="figure-grid-2">
     <div><svg viewBox="0 0 490 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="EoS Wall Lock">
 <rect width="490" height="290" fill="#ffffff"/>
-<text x="58" y="18" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#1a1d21">EoS Wall Lock: λmax/(2/η) vs. u₁(M)ᵀHθu₁(M)/(2/η) [ep ≥ 10]</text>
+<text x="58" y="18" font-family="sans-serif" font-size="12.2" font-weight="700" fill="#000000">Plain-SGD EoS Wall Lock: λmax/(2/η) vs. u<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>ᵀHθu<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>/(2/η) [ep ≥ 10]</text>
 <circle cx="63" cy="34" r="3.5" fill="#1e90ff" fill-opacity="0.75"/>
 <text x="70" y="38" font-family="sans-serif" font-size="10.2" fill="#1a1d21">CNN</text>
 <circle cx="121" cy="34" r="3.5" fill="#e41a1c" fill-opacity="0.75"/>
 <text x="128" y="38" font-family="sans-serif" font-size="10.2" fill="#1a1d21">ViT</text>
-<line x1="58" y1="216.3" x2="468" y2="216.3" stroke="#ece7dc" stroke-width="1"/>
-<line x1="120.1" y1="50" x2="120.1" y2="246" stroke="#ece7dc" stroke-width="1"/>
-<text x="52" y="219.8" text-anchor="end" font-family="monospace" font-size="9.5" fill="#525866">0.01</text>
-<text x="120.1" y="261" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#525866">0.01</text>
-<line x1="58" y1="156.9" x2="468" y2="156.9" stroke="#ece7dc" stroke-width="1"/>
-<line x1="244.4" y1="50" x2="244.4" y2="246" stroke="#ece7dc" stroke-width="1"/>
-<text x="52" y="160.4" text-anchor="end" font-family="monospace" font-size="9.5" fill="#525866">0.1</text>
-<text x="244.4" y="261" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#525866">0.1</text>
-<line x1="58" y1="97.5" x2="468" y2="97.5" stroke="#e41a1c" stroke-width="1.3" stroke-dasharray="4,3"/>
-<line x1="368.6" y1="50" x2="368.6" y2="246" stroke="#e41a1c" stroke-width="1.3" stroke-dasharray="4,3"/>
-<text x="52" y="101.0" text-anchor="end" font-family="monospace" font-size="9.5" fill="#525866">1.0</text>
-<text x="368.6" y="261" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#525866">1.0</text>
-<line x1="58" y1="56.0" x2="468" y2="56.0" stroke="#ece7dc" stroke-width="1"/>
-<line x1="455.4" y1="50" x2="455.4" y2="246" stroke="#ece7dc" stroke-width="1"/>
-<text x="52" y="59.5" text-anchor="end" font-family="monospace" font-size="9.5" fill="#525866">5.0</text>
-<text x="455.4" y="261" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#525866">5.0</text>
+<line x1="58" y1="220.9" x2="468" y2="220.9" stroke="#ece7dc" stroke-width="1"/>
+<line x1="110.6" y1="50" x2="110.6" y2="246" stroke="#ece7dc" stroke-width="1"/>
+<text x="52" y="224.4" text-anchor="end" font-family="monospace" font-size="9.5" fill="#525866">0.01</text>
+<text x="110.6" y="261" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#525866">0.01</text>
+<line x1="58" y1="170.6" x2="468" y2="170.6" stroke="#ece7dc" stroke-width="1"/>
+<line x1="215.7" y1="50" x2="215.7" y2="246" stroke="#ece7dc" stroke-width="1"/>
+<text x="52" y="174.1" text-anchor="end" font-family="monospace" font-size="9.5" fill="#525866">0.1</text>
+<text x="215.7" y="261" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#525866">0.1</text>
+<line x1="58" y1="120.4" x2="468" y2="120.4" stroke="#e41a1c" stroke-width="1.3" stroke-dasharray="4,3"/>
+<line x1="320.8" y1="50" x2="320.8" y2="246" stroke="#e41a1c" stroke-width="1.3" stroke-dasharray="4,3"/>
+<text x="52" y="123.9" text-anchor="end" font-family="monospace" font-size="9.5" fill="#525866">1.0</text>
+<text x="320.8" y="261" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#525866">1.0</text>
+<line x1="58" y1="85.2" x2="468" y2="85.2" stroke="#ece7dc" stroke-width="1"/>
+<line x1="394.3" y1="50" x2="394.3" y2="246" stroke="#ece7dc" stroke-width="1"/>
+<text x="52" y="88.7" text-anchor="end" font-family="monospace" font-size="9.5" fill="#525866">5.0</text>
+<text x="394.3" y="261" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#525866">5.0</text>
+<line x1="58" y1="55.0" x2="468" y2="55.0" stroke="#ece7dc" stroke-width="1"/>
+<line x1="457.6" y1="50" x2="457.6" y2="246" stroke="#ece7dc" stroke-width="1"/>
+<text x="52" y="58.5" text-anchor="end" font-family="monospace" font-size="9.5" fill="#525866">20</text>
+<text x="457.6" y="261" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#525866">20</text>
 <line x1="58.0" y1="246.0" x2="468.0" y2="50.0" stroke="#000000" stroke-width="1.2" stroke-dasharray="3,3"/>
-<text x="179.4" y="172.3" font-family="sans-serif" font-size="9.2" fill="#1a1d21">y = x (exact lock: u₁ᵀHθu₁ = λmax)</text>
-<text x="464" y="92.5" text-anchor="end" font-family="sans-serif" font-size="9.2" font-weight="700" fill="#e41a1c">EoS wall (2/η)</text>
+<text x="160.7" y="183.7" font-family="sans-serif" font-size="9.2" fill="#1a1d21">y = x (exact lock: u<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>ᵀHθu<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan> = λmax)</text>
+<text x="464" y="115.4" text-anchor="end" font-family="sans-serif" font-size="9.2" font-weight="700" fill="#e41a1c">EoS wall (2/η)</text>
 <rect x="58" y="50" width="410" height="196" fill="none" stroke="#cbd5e1" stroke-width="1"/>
-<circle cx="198.5" cy="191.7" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="226.8" cy="178.4" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="240.5" cy="163.3" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="243.8" cy="161.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="250.2" cy="173.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="290.5" cy="136.3" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="277.0" cy="142.6" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="326.1" cy="176.2" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="341.3" cy="123.2" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="378.6" cy="118.6" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="393.6" cy="90.3" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="319.2" cy="128.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="321.3" cy="132.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="333.3" cy="128.8" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="329.9" cy="130.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="342.6" cy="122.2" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="354.1" cy="116.7" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="390.4" cy="96.7" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="372.2" cy="123.3" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="401.9" cy="96.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="443.3" cy="63.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="468.0" cy="50.6" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="350.8" cy="110.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="468.0" cy="50.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="432.4" cy="69.9" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="392.8" cy="102.4" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="419.6" cy="83.9" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="401.1" cy="93.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="417.2" cy="95.6" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="424.8" cy="78.2" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="414.7" cy="85.2" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="425.6" cy="77.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="190.2" cy="201.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="208.9" cy="183.2" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="233.7" cy="169.8" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="236.3" cy="180.2" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="263.8" cy="161.8" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="280.6" cy="147.1" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="286.3" cy="146.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="267.1" cy="159.1" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="233.2" cy="180.7" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="253.5" cy="159.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="324.5" cy="118.7" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="260.9" cy="154.9" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="366.9" cy="114.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="365.6" cy="121.9" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="355.1" cy="140.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="398.7" cy="89.2" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="411.8" cy="92.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="411.5" cy="83.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="378.4" cy="94.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="396.1" cy="124.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="386.7" cy="113.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="376.7" cy="139.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="400.9" cy="105.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="409.2" cy="104.7" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="420.5" cy="96.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="408.6" cy="97.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="435.3" cy="103.6" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="439.1" cy="86.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="453.1" cy="80.7" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="441.3" cy="80.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="468.0" cy="50.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="468.0" cy="50.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="468.0" cy="50.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="225.8" cy="169.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="201.0" cy="183.2" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="188.5" cy="186.4" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="183.3" cy="194.7" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="204.1" cy="171.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="194.3" cy="181.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="250.0" cy="154.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="283.5" cy="151.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="341.8" cy="118.8" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="373.7" cy="96.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="295.2" cy="139.4" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="325.1" cy="128.7" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="416.0" cy="75.6" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="403.4" cy="80.9" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="338.2" cy="117.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="338.5" cy="117.7" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="328.4" cy="121.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="330.1" cy="119.7" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="309.6" cy="131.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="324.9" cy="126.4" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="335.3" cy="116.2" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="377.0" cy="101.7" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="386.2" cy="99.6" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="380.9" cy="93.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="459.7" cy="57.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="443.9" cy="61.9" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="437.6" cy="64.6" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="468.0" cy="50.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="402.8" cy="87.4" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="396.5" cy="97.4" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="392.7" cy="92.3" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="398.0" cy="91.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="407.8" cy="86.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="390.5" cy="100.4" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="381.9" cy="97.2" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="226.7" cy="171.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="232.8" cy="166.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="251.0" cy="155.9" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="314.7" cy="126.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="291.8" cy="135.2" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="288.1" cy="143.2" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="318.4" cy="121.7" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="294.5" cy="123.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="454.0" cy="56.8" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="327.2" cy="124.6" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="342.3" cy="118.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="333.1" cy="121.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="369.5" cy="167.8" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="361.8" cy="124.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="398.9" cy="88.2" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="386.9" cy="92.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="417.0" cy="77.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="381.7" cy="116.8" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="395.9" cy="105.1" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="413.0" cy="84.9" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="397.9" cy="87.7" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="413.7" cy="99.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="439.7" cy="70.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="436.5" cy="75.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="414.5" cy="95.2" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="441.8" cy="69.8" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="463.3" cy="64.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="468.0" cy="65.8" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="468.0" cy="50.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="143.4" cy="209.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="135.5" cy="210.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="137.6" cy="206.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="152.8" cy="202.2" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="163.4" cy="199.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="167.9" cy="193.6" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="130.0" cy="211.8" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="288.6" cy="137.9" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="211.8" cy="173.6" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="265.4" cy="170.2" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="316.4" cy="123.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="257.6" cy="151.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="341.1" cy="111.6" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="343.6" cy="110.4" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="304.2" cy="138.8" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="316.4" cy="132.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="303.8" cy="149.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="310.0" cy="130.9" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="306.4" cy="136.9" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="307.1" cy="132.2" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="312.9" cy="128.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="386.8" cy="104.9" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="393.8" cy="93.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="384.3" cy="97.4" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="402.4" cy="100.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="408.0" cy="95.7" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="400.3" cy="89.4" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="406.2" cy="93.7" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="256.5" cy="155.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="239.5" cy="170.6" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="247.5" cy="163.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="276.4" cy="143.2" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="221.9" cy="168.2" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="282.7" cy="144.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="272.2" cy="145.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="395.2" cy="86.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="360.1" cy="114.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="357.9" cy="108.7" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="364.8" cy="105.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="379.3" cy="94.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="362.3" cy="105.1" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="361.7" cy="101.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="359.2" cy="104.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="403.9" cy="95.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="453.3" cy="69.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="430.6" cy="77.6" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="468.0" cy="56.7" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="468.0" cy="66.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="468.0" cy="50.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="468.0" cy="50.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="468.0" cy="50.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="466.5" cy="53.2" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="468.0" cy="50.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="456.9" cy="63.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="468.0" cy="51.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="58.0" cy="246.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="58.0" cy="246.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="58.0" cy="246.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="58.0" cy="246.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="58.0" cy="246.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="58.0" cy="246.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="58.0" cy="246.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="313.2" cy="124.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="295.2" cy="132.7" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="58.0" cy="246.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="342.4" cy="110.2" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="240.2" cy="167.7" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="58.0" cy="246.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="247.4" cy="155.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="261.3" cy="149.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="202.5" cy="177.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="187.9" cy="184.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="248.4" cy="155.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="117.4" cy="219.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="145.7" cy="204.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="211.5" cy="172.6" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="337.8" cy="112.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="373.4" cy="95.3" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="314.5" cy="124.2" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="317.0" cy="122.2" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="285.1" cy="137.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="333.9" cy="118.9" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="273.6" cy="145.3" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
-<circle cx="238.4" cy="161.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="249.6" cy="154.6" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="263.1" cy="148.1" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="216.0" cy="170.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="131.2" cy="211.1" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="75.8" cy="237.6" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="58.0" cy="246.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="327.5" cy="123.1" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="394.6" cy="85.2" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="285.3" cy="135.8" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="350.2" cy="106.8" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="277.2" cy="141.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="260.0" cy="149.6" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="216.3" cy="176.2" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="277.2" cy="149.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="58.0" cy="246.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="58.0" cy="246.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="429.4" cy="70.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="401.9" cy="87.2" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="426.7" cy="72.7" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="460.8" cy="54.9" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="463.8" cy="52.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="450.9" cy="59.9" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="417.8" cy="74.2" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="468.0" cy="50.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="429.8" cy="88.6" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="445.5" cy="61.1" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="468.0" cy="50.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="468.0" cy="50.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="224.8" cy="174.9" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
-<circle cx="163.6" cy="195.9" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="341.3" cy="124.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="363.9" cy="108.8" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="348.3" cy="116.6" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="361.9" cy="118.7" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="368.4" cy="104.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="359.8" cy="109.9" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="369.0" cy="103.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="344.0" cy="143.1" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="336.1" cy="133.7" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="327.7" cy="155.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="348.2" cy="127.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="355.2" cy="126.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="364.8" cy="119.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="354.6" cy="120.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="377.2" cy="125.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="380.5" cy="111.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="392.3" cy="106.1" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="382.3" cy="106.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="433.9" cy="75.6" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="445.4" cy="64.7" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="458.9" cy="55.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="349.7" cy="111.8" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="344.4" cy="120.3" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="341.2" cy="115.9" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="345.7" cy="114.9" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="354.0" cy="111.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="339.3" cy="122.8" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="332.1" cy="120.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="331.9" cy="136.6" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="343.9" cy="126.8" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="358.4" cy="109.7" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="345.6" cy="112.0" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="359.0" cy="121.9" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="381.0" cy="97.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="378.3" cy="101.7" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="359.6" cy="118.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="382.8" cy="96.9" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="400.9" cy="92.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="406.2" cy="93.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="417.9" cy="78.9" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="336.2" cy="126.6" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="342.1" cy="116.9" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="334.1" cy="120.2" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="349.4" cy="122.6" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="354.1" cy="118.8" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="347.6" cy="113.5" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="352.6" cy="117.1" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="350.7" cy="118.7" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="392.5" cy="96.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="373.3" cy="103.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="405.3" cy="85.8" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="406.7" cy="93.9" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="435.8" cy="66.6" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="412.5" cy="77.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="431.5" cy="68.1" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="403.7" cy="82.8" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="430.8" cy="68.6" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="395.5" cy="91.6" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="414.7" cy="81.2" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="294.8" cy="133.0" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="324.9" cy="118.4" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="275.0" cy="142.9" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="277.1" cy="141.3" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="250.2" cy="154.2" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="291.5" cy="138.4" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="240.4" cy="160.8" r="2.7" fill="#1e90ff" fill-opacity="0.52"/>
+<circle cx="372.3" cy="97.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="349.0" cy="111.6" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="370.0" cy="99.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="398.8" cy="84.3" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="401.4" cy="82.1" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="390.5" cy="88.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="362.4" cy="100.7" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="414.7" cy="78.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="372.6" cy="112.8" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="385.9" cy="89.5" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="452.2" cy="58.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="414.9" cy="75.4" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="199.2" cy="185.8" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
+<circle cx="147.3" cy="203.6" r="2.7" fill="#e41a1c" fill-opacity="0.52"/>
 <text x="263.0" y="282" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">eos_ratio = λmax(Hθ) / (2/η) [log]</text>
-<text x="14" y="148.0" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155" transform="rotate(-90 14 148.0)">u₁(M)ᵀHθu₁(M) / (2/η) [log]</text>
+<text x="14" y="148.0" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155" transform="rotate(-90 14 148.0)">u<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>(M)ᵀHθu<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>(M) / (2/η) [log]</text>
 </svg></div>
     <div><svg viewBox="0 0 490 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sub-EoS (&lt; 0.5) vs. At-EoS (≥ 0.8) Subspace Alignment">
 <rect width="490" height="290" fill="#FFFFFF"/>
@@ -1183,26 +1028,26 @@
 <text x="15" y="148.0" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#000000" transform="rotate(-90 15 148.0)">Median value (ep ≥ 10)</text>
 </svg></div>
   </div>
-  <figcaption><span class="fig-tag">FIG 2.6</span><strong><code>exp137</code> direct Edge-of-Stability wall connection (<code>ep ≥ 10</code>)</strong> — Left: Log-log scatter of $\lambda_{\max}(H_\theta)/(2/\eta)$ vs. $u_1(M)^\top H_\theta u_1(M)/(2/\eta)$; across three orders of magnitude, snapshots hug the exact-lock diagonal $y = x$ and hit the $2/\eta$ EoS ceiling directly along $u_1(M)$. Right: Sub-EoS (<code>&lt; 0.5</code>) vs. At-EoS (<code>≥ 0.8</code>) medians.</figcaption>
+  <figcaption><span class="fig-tag">FIG 2.6</span><strong><code>exp137</code> direct Edge-of-Stability wall connection (<code>ep ≥ 10</code>)</strong> — Left: Plain-SGD-only log-log scatter of $\lambda_{\max}(H_\theta)/(2/\eta)$ vs. $u_1(M)^\top H_\theta u_1(M)/(2/\eta)$ (since $2/\eta$ is the unpreconditioned Plain-SGD threshold); snapshots hug the exact-lock diagonal $y = x$ up to and across the $2/\eta$ wall. Right: Sub-EoS (<code>&lt; 0.5</code>) vs. At-EoS (<code>≥ 0.8</code>) medians.</figcaption>
 </figure>
 
-<div class="table-caption wide-breakout" id="table-2-2">Table 2.2 — <code>exp137</code> mean across all datasets and optimizers (CNN / ViT, epochs 0, 2, 15, 40)</div>
+<div class="table-caption wide-breakout" id="table-2-2">Table 2.2 — <code>exp137</code> zero-WD alignment separated into pure Plain SGD vs. pooled multi-optimizer means (CNN / ViT, epochs 0, 2, 15, 40)</div>
 <div class="table-wrap wide-breakout">
   <table>
-    <thead><tr><th>Arch</th><th class="num">Epoch</th><th class="num">$|\langle v_1, u_1\rangle|$</th><th class="num">Top-5 Overlap</th><th class="num">Rayleigh Ratio</th><th class="num"><code>w1_fft_low</code></th></tr></thead>
-    <tbody><tr><td><code>CNN</code></td><td class="num">0</td><td class="num"><strong>0.167</strong></td><td class="num">0.074</td><td class="num"><strong>0.161</strong></td><td class="num">0.091</td></tr><tr><td><code>CNN</code></td><td class="num">2</td><td class="num"><strong>0.675</strong></td><td class="num">0.426</td><td class="num"><strong>0.674</strong></td><td class="num">0.093</td></tr><tr><td><code>CNN</code></td><td class="num">15</td><td class="num"><strong>0.694</strong></td><td class="num">0.530</td><td class="num"><strong>0.771</strong></td><td class="num">0.093</td></tr><tr><td><code>CNN</code></td><td class="num">40</td><td class="num"><strong>0.849</strong></td><td class="num">0.604</td><td class="num"><strong>0.899</strong></td><td class="num">0.092</td></tr><tr><td><code>ViT</code></td><td class="num">0</td><td class="num"><strong>0.164</strong></td><td class="num">0.062</td><td class="num"><strong>0.048</strong></td><td class="num">0.091</td></tr><tr><td><code>ViT</code></td><td class="num">2</td><td class="num"><strong>0.595</strong></td><td class="num">0.368</td><td class="num"><strong>0.321</strong></td><td class="num">0.092</td></tr><tr><td><code>ViT</code></td><td class="num">15</td><td class="num"><strong>0.705</strong></td><td class="num">0.432</td><td class="num"><strong>0.387</strong></td><td class="num">0.092</td></tr><tr><td><code>ViT</code></td><td class="num">40</td><td class="num"><strong>0.732</strong></td><td class="num">0.641</td><td class="num"><strong>0.688</strong></td><td class="num">0.091</td></tr></tbody>
+    <thead><tr><th>Arch</th><th class="num">Epoch</th><th class="num">Plain SGD $|\langle v_1, u_1\rangle|$</th><th class="num">Plain SGD Rayleigh</th><th class="num">Pooled $|\langle v_1, u_1\rangle|$</th><th class="num">Pooled Top-5 Overlap</th><th class="num">Pooled Rayleigh</th></tr></thead>
+    <tbody><tr><td><code>CNN</code></td><td class="num">0</td><td class="num"><strong>0.167</strong></td><td class="num">0.161</td><td class="num"><strong>0.167</strong></td><td class="num">0.074</td><td class="num">0.161</td></tr><tr><td><code>CNN</code></td><td class="num">2</td><td class="num"><strong>0.608</strong></td><td class="num">0.544</td><td class="num"><strong>0.675</strong></td><td class="num">0.426</td><td class="num">0.674</td></tr><tr><td><code>CNN</code></td><td class="num">15</td><td class="num"><strong>0.627</strong></td><td class="num">0.747</td><td class="num"><strong>0.694</strong></td><td class="num">0.530</td><td class="num">0.771</td></tr><tr><td><code>CNN</code></td><td class="num">40</td><td class="num"><strong>0.552</strong></td><td class="num">0.763</td><td class="num"><strong>0.849</strong></td><td class="num">0.604</td><td class="num">0.899</td></tr><tr><td><code>ViT</code></td><td class="num">0</td><td class="num"><strong>0.164</strong></td><td class="num">0.048</td><td class="num"><strong>0.164</strong></td><td class="num">0.062</td><td class="num">0.048</td></tr><tr><td><code>ViT</code></td><td class="num">2</td><td class="num"><strong>0.613</strong></td><td class="num">0.307</td><td class="num"><strong>0.595</strong></td><td class="num">0.368</td><td class="num">0.321</td></tr><tr><td><code>ViT</code></td><td class="num">15</td><td class="num"><strong>0.566</strong></td><td class="num">0.481</td><td class="num"><strong>0.705</strong></td><td class="num">0.432</td><td class="num">0.387</td></tr><tr><td><code>ViT</code></td><td class="num">40</td><td class="num"><strong>0.743</strong></td><td class="num">0.827</td><td class="num"><strong>0.732</strong></td><td class="num">0.641</td><td class="num">0.688</td></tr></tbody>
   </table>
 </div>
-<div class="table-footnotes wide-breakout">Note: Averaged over CIFAR-10 / CIFAR-100 / FashionMNIST / MNIST × SGD / SGDM / AdamW. <code>w1_fft_low</code> is the 2D FFT low-frequency energy fraction ($r \le 0.35$) of the input singular vector $w_1(M)$.</div>
+<div class="table-footnotes wide-breakout">Note: Plain-SGD columns restrict strictly to unpreconditioned <code>SGD (momentum=0, wd=0)</code> across CIFAR-10 / CIFAR-100 / FashionMNIST / MNIST; pooled columns average across <code>SGD</code>, <code>SGDM</code>, and <code>AdamW</code> at <code>wd=0</code>.</div>
 
 <h2 id="mechanism">5. Resolving the Tension: Gauss–Newton Factorization and the $J_x$-Driven Hypothesis</h2>
 <p>Together, the measurements establish three seemingly conflicting facts simultaneously: (1) $\lambda_{\max}(H_\theta)$ saturates at $2/\eta$, (2) $u_1(M)$ aligns tightly with $v_1(H_\theta)$, and yet (3) $\sigma_1(M)$ continues to grow.</p>
 <p>The Gauss–Newton decomposition of the logits $z = f_\theta(x)$ resolves all three in two lines<sup class="citation">[<a href="#ref-1">1</a>,<a href="#ref-11">11</a>]</sup>. Letting $H_z = \nabla_z^2 \ell$ be the output Hessian, $J_\theta = \nabla_\theta f_\theta$ the parameter Jacobian, and $J_x = \nabla_x f_\theta$ the input Jacobian,</p>
 <p>$$H_\theta \approx J_\theta^\top H_z\, J_\theta, \qquad M \approx J_\theta^\top H_z\, J_x + R_{\theta x},$$</p>
-<p>where $R_{\theta x} = (\nabla_z \ell)^\top \nabla_x \nabla_\theta f_\theta$ is the second-order residual. As illustrated in Figure 2.6, $H_\theta$ and $M$ share the exact same left factor $A_\theta^\top = J_\theta^\top H_z^{1/2}$, making principal-direction lock-on between $u_1(M)$ and $v_1(H_\theta)$ algebraically natural.</p>
+<p>where $R_{\theta x} = (\nabla_z \ell)^\top \nabla_x \nabla_\theta f_\theta$ is the second-order residual. As illustrated in Figure 2.7, $H_\theta$ and $M$ share the exact same left factor $A_\theta^\top = J_\theta^\top H_z^{1/2}$, making principal-direction lock-on between $u_1(M)$ and $v_1(H_\theta)$ algebraically natural.</p>
 
-<figure class="stage-diagram wide-breakout" id="fig-6">
-  <div class="stage-diagram-label"><span class="fig-tag">FIG 2.6</span>Gauss–Newton mechanism: shared left factor $A_\theta^\top$ pins alignment while right factor $J_x$ drives $\sigma_1(M)$ growth</div>
+<figure class="stage-diagram wide-breakout" id="fig-7">
+  <div class="stage-diagram-label"><span class="fig-tag">FIG 2.7</span>Gauss–Newton mechanism: shared left factor $A_\theta^\top$ pins alignment while right factor $J_x$ drives $\sigma_1(M)$ growth</div>
   <svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gauss-Newton shared left factor explaining H_theta cap and J_x growth">
   <rect width="760" height="175" fill="#ffffff"/>
 
@@ -1215,7 +1060,7 @@
   <!-- Shared left factor bracket -->
   <rect x="82" y="68" width="112" height="24" rx="3" fill="#f7f7f8" stroke="#1e90ff" stroke-width="1.2"/>
   <text x="138" y="84" text-anchor="middle" font-family="sans-serif" font-size="10.8" font-weight="700" fill="#1e90ff">Shared left factor</text>
-  <text x="206" y="84" font-family="sans-serif" font-size="11.5" fill="#52525b">→ explains why u₁(M) locks onto v₁(Hθ) (exp137)</text>
+  <text x="206" y="84" font-family="sans-serif" font-size="11.5" fill="#52525b">→ explains why u<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>(M) locks onto v<tspan dy="2.4" font-size="76%">1</tspan><tspan dy="-2.4">&#8203;</tspan>(Hθ) (exp137)</text>
 
   <!-- Row 2: M -->
   <text x="26" y="124" font-family="monospace" font-size="13.5" font-weight="700" fill="#000000">M   ≈  (Jθᵀ H_z^½)</text>
@@ -1228,7 +1073,7 @@
 </figure>
 
 <div class="theorem-box" id="thm-2-3">
-  <div class="theorem-box-head"><span>Proposition 2.3 (Gauss–Newton Upper Bound and Implied $J_x$ Growth)</span> <a class="lean-proof-badge" href="lean.html#thm-proposition_2_3_gauss_newton_upper_bound_and_Jx_growth">Lean 4 Proof →</a></div>
+  <div class="theorem-box-head"><span>Proposition 2.3 · Paper Sec. 2.2, Proposition 2.13 (Gauss–Newton Upper Bound and Implied $J_x$ Growth)</span> <a class="lean-proof-badge" href="lean.html#thm-proposition_2_3_gauss_newton_upper_bound_and_Jx_growth">Lean 4 Proof →</a></div>
   <p>Setting $A_\theta = H_z^{1/2} J_\theta$ and $A_x = H_z^{1/2} J_x$, the leading singular value of the Gauss–Newton main term $M_{\mathrm{GN}} = A_\theta^\top A_x$ satisfies</p>
   <p>$$\sigma_1(M_{\mathrm{GN}}) \;\le\; \|A_\theta\|_2\,\|A_x\|_2 \;\approx\; \sqrt{\lambda_{\max}(H_\theta)}\,\|H_z^{1/2} J_x\|_2.$$</p>
   <p>Consequently, if $\lambda_{\max}(H_\theta) \approx 2/\eta$ remains capped on the EoS rail while $u_1(M)$ stays locked onto $v_1(H_\theta)$ and $\sigma_1(M)$ keeps increasing, then <strong>input-space decision-boundary sharpness (the input Jacobian $J_x = \nabla_x f_\theta$)</strong> or the second-order residual $R_{\theta x}$ must be growing.</p>
@@ -1240,25 +1085,26 @@
 <div class="caveat-box">
   <h3>Confirmed Null Results and Unverified Scope</h3>
   <ul>
-    <li><strong>2D FFT null result on the input singular vector</strong>: In Table 2.2, the low-frequency 2D FFT energy fraction (<code>w1_fft_low</code>) of $w_1(M)$ stays flat at <code>0.091–0.093</code> across all epochs (matching the disk-area baseline for $r \le 0.35$). No low-frequency concentration is detected under <code>k_proj = 12</code> randomized SVD; sharper extraction via exact power iteration on $w_1(M)$ remains to be tested.</li>
-    <li><strong>Architecture coverage</strong>: The zero-WD <code>exp137</code> snapshot sweep covers <code>PlainCNN</code> and <code>ViT</code> (493 snapshots with <code>wd = 0</code> from the completed 6-shard <code>exp136</code> baseline suite).</li>
-    <li><strong>Mid-training regime</strong>: <code>exp136</code> Plain SGD on CIFAR-10 <code>PlainCNN</code> (<code>wd=0</code>, 40 epochs) reaches <code>train_acc = 0.52–0.90</code> across $\eta \in \{0.003, 0.01, 0.03, 0.1\}$; full capacity sweeps through 60 epochs are verified in Chapter 5 (<code>exp143</code>).</li>
+    <li><strong>Input-projection SVD diagnostic (<code>k_proj = 12</code>)</strong>: In <code>exp137</code>, singular vectors of $M$ were probed via a 12-direction Gaussian random input projection without alternating $M^\top M$ power iteration. While the left parameter vector $u_1 = M z_1 / \|M z_1\|$ faithfully captures parameter-space alignment with $v_1(H_\theta)$, the right input vector remained inside the uniterated 12-dimensional Gaussian span (producing trivial white-noise 2D-FFT disk energy <code>0.092</code>); accordingly, no physical claim is drawn from <code>w1_fft_low</code> in <code>exp137</code>.</li>
+    <li><strong>Architecture &amp; optimizer separation</strong>: The zero-WD <code>exp137</code> sweep covers <code>PlainCNN</code> and <code>ViT</code> (156 pure Plain-SGD snapshots out of 493 zero-WD snapshots). Because $2/\eta$ is the Plain-SGD stability threshold, Table 2.2 and Figure 2.6 (left) isolate pure Plain SGD explicitly rather than conflating adaptive step-size scales.</li>
+    <li><strong>Non-catapult step-size boundary ($\eta &lt; \eta_{\mathrm{cat}}$), 5-seed full-dataset Bridge (<code>exp149</code>) &amp; sub-EoS stabilization (<code>exp150</code>)</strong>: On CIFAR-10 <code>PlainCNN</code> (<code>wd=0</code>), $\eta \in \{0.003, 0.01, 0.03\}$ complete 40 epochs (<code>train_acc = 0.52–0.77</code>), whereas $\eta = 0.10$ reaches <code>0.858 / 0.720</code> at epoch 35 before undergoing super-EoS catapult divergence at epoch 39. In the 125-run 5-seed full-dataset large-model Bridge suite <code>exp149</code> (<code>colab/exp149_colab.ipynb</code>, <code>S0=0.00e+00</code>, <code>H0_rejected</code>), <code>0/100</code> non-ReLU-CNN runs diverge across <code>PlainCNN6_tanh</code> EoS glide (<code>M_sigma1</code> suppressed <code>79.40 → 6.46 → 2.36</code> as $\lambda_1$ tracks <code>679.7 → 31.2 → 9.1</code> at <code>te=0.796</code>) and 4-dataset <code>lr=0.03</code> <code>PlainMLP4_relu/tanh</code> &amp; <code>ViT6_relu</code> (lock-on <code>0.373–0.992</code>), while degree-7 positively homogeneous <code>PlainCNN6_relu</code> catapults at $\eta \ge 0.02$ (<code>18</code> divergences). Stepping back to $\eta = 0.01$ in companion suite <code>exp150</code> (20 runs, 80 epochs, <code>wd=0, mom=0</code>, <code>H0_rejected</code>, <code>colab/exp150_colab.ipynb</code>) yields <code>0/20</code> divergences across full CIFAR-10 (<code>te=0.801, cos1=0.710, ray=0.891</code>), CIFAR-100 (<code>te=0.470, cos1=0.546, ray=0.764</code>), FashionMNIST (<code>te=0.907, cos1=0.856, ray=0.901</code>), and 96×96 STL-10 (<code>te=0.393, cos1=0.600, ray=0.620</code>; using the <code>k_proj=8</code> diagnostic superseded by 14-step power iteration in <code>exp151</code>).</li>
     <li><strong>Relation to prior work</strong>: In infinite-width NTK / gradient-flow limits<sup class="citation">[<a href="#ref-12">12</a>]</sup> or squared-loss models, Cross-Entropy margin saturation and post-EoS nonlinear coupling vanish; the phenomena documented here emerge specifically under finite-step CE-SGD<sup class="citation">[<a href="#ref-13">13</a>,<a href="#ref-14">14</a>,<a href="#ref-15">15</a>,<a href="#ref-16">16</a>]</sup>.</li>
   </ul>
 </div>
 <p>Having established how the coupling operator $M$ locks onto $v_1(H_\theta)$ while growing via input sensitivity $J_x$ along the EoS ceiling, we turn in <a href="ch3-discrete-holonomy.html">Chapter 3. Discrete Holonomy &amp; Helmholtz–Hodge Curl</a> to the non-conservative order non-commutativity generated when finite-step SGD acts sequentially on distinct mini-batches $(B_1, B_2)$.</p>
 
-          <h2 id="references">References &amp; Primary Sources</h2><ol class="references-list"><li id="ref-1"><span class="ref-authors">James Martens, Roger Grosse</span> (2015). <span class="ref-title">Optimizing Neural Networks with Kronecker-factored Approximate Curvature</span>. <a href="https://arxiv.org/abs/1503.05671" target="_blank" rel="noopener">arXiv:1503.05671 ↗</a></li><li id="ref-2"><span class="ref-authors">Ryo Karakida, Shotaro Akaho, Shun-ichi Amari</span> (2019). <span class="ref-title">Universal Statistics of Fisher Information in Deep Neural Networks: Mean Field Approach</span>. AISTATS 2019 (arXiv:1806.01316). <a href="https://arxiv.org/abs/1806.01316" target="_blank" rel="noopener">arXiv:1806.01316 ↗</a></li><li id="ref-3"><span class="ref-authors">Laurent Dinh, Razvan Pascanu, Samy Bengio, Yoshua Bengio</span> (2017). <span class="ref-title">Sharp Minima Can Generalize For Deep Nets</span>. ICML 2017. <a href="https://arxiv.org/abs/1703.04933" target="_blank" rel="noopener">arXiv:1703.04933 ↗</a></li><li id="ref-4"><span class="ref-authors">Jeremy M. Cohen, Simran Kaur, Yuanzhi Li et al.</span> (2021). <span class="ref-title">Gradient Descent on Neural Networks Typically Occurs at the Edge of Stability</span>. ICLR 2021; arXiv:2103.00065. <a href="https://arxiv.org/abs/2103.00065" target="_blank" rel="noopener">arXiv:2103.00065 ↗</a></li><li id="ref-5"><span class="ref-authors">Kenji Fukumizu, Shun-ichi Amari</span> (2000). <span class="ref-title">Local Minima and Plateaus in Hierarchical Structures of Multilayer Perceptrons</span>. Neural Networks 13(3), 317–327. <a href="https://www.ism.ac.jp/~fukumizu/localmin3.pdf" target="_blank" rel="noopener">fukumizu-amari-2000 ↗</a></li><li id="ref-6"><span class="ref-authors">Kenji Fukumizu, Shoichiro Yamaguchi, Yoh-ichi Mototake, Mirai Tanaka</span> (2019). <span class="ref-title">Semi-flat minima and saddle points by embedding neural networks to overparameterization</span>. NeurIPS 2019. <a href="https://arxiv.org/abs/1906.04868" target="_blank" rel="noopener">arXiv:1906.04868 ↗</a></li><li id="ref-7"><span class="ref-authors">Berfin Şimşek, François Ged, Arthur Jacot et al.</span> (2021). <span class="ref-title">Geometry of the Loss Landscape in Overparameterized Neural Networks: Symmetries and Invariances</span>. ICML 2021, PMLR 139. <a href="https://arxiv.org/abs/2105.12221" target="_blank" rel="noopener">arXiv:2105.12221 ↗</a></li><li id="ref-8"><span class="ref-authors">Alex Damian, Eshaan Nichani, Jason D. Lee</span> (2023). <span class="ref-title">Self-Stabilization: The Implicit Bias of Gradient Descent at the Edge of Stability</span>. ICLR 2023; arXiv:2209.15594. <a href="https://arxiv.org/abs/2209.15594" target="_blank" rel="noopener">arXiv:2209.15594 ↗</a></li><li id="ref-9"><span class="ref-authors">Jeremy M. Cohen, Alex Damian, Ameet Talwalkar et al.</span> (2025). <span class="ref-title">Understanding Optimization in Deep Learning with Central Flows</span>. ICLR 2025; arXiv:2410.24206. <a href="https://arxiv.org/abs/2410.24206" target="_blank" rel="noopener">arXiv:2410.24206 ↗</a></li><li id="ref-10"><span class="ref-authors">Alex Damian, Tengyu Ma, Jason D. Lee</span> (2021). <span class="ref-title">Label Noise SGD Provably Prefers Flat Global Minimizers</span>. NeurIPS 2021, volume 34. <a href="https://arxiv.org/html/2106.06530v2" target="_blank" rel="noopener">arXiv:2106.06530 ↗</a></li><li id="ref-11"><span class="ref-authors">Vardan Papyan, X. Y. Han, David L. Donoho</span> (2020). <span class="ref-title">Prevalence of Neural Collapse during the terminal phase of deep learning training</span>. PNAS 2020 (arXiv:2008.08186). <a href="https://arxiv.org/abs/2008.08186" target="_blank" rel="noopener">arXiv:2008.08186 ↗</a></li><li id="ref-12"><span class="ref-authors">Arthur Jacot, Franck Gabriel, Clément Hongler</span> (2018). <span class="ref-title">Neural Tangent Kernel: Convergence and Generalization in Neural Networks</span>. NeurIPS 2018. <a href="https://arxiv.org/abs/1806.07572" target="_blank" rel="noopener">arXiv:1806.07572 ↗</a></li><li id="ref-13"><span class="ref-authors">Daniel Soudry, Elad Hoffer, Mor Shpigel Nacson et al.</span> (2018). <span class="ref-title">The Implicit Bias of Gradient Descent on Separable Data</span>. JMLR 19(70), 1–57. <a href="https://arxiv.org/abs/1710.10345" target="_blank" rel="noopener">arXiv:1710.10345 ↗</a></li><li id="ref-14"><span class="ref-authors">Kaifeng Lyu, Jian Li</span> (2020). <span class="ref-title">Gradient Descent Maximizes the Margin of Homogeneous Neural Networks</span>. ICLR 2020. <a href="https://arxiv.org/abs/1906.05890" target="_blank" rel="noopener">arXiv:1906.05890 ↗</a></li><li id="ref-15"><span class="ref-authors">Satrajit Chatterjee</span> (2020). <span class="ref-title">Coherent Gradients: An Approach to Understanding Generalization in Gradient Descent-based Optimization</span>. ICLR 2020. <a href="https://arxiv.org/abs/2002.10657" target="_blank" rel="noopener">arXiv:2002.10657 ↗</a></li><li id="ref-16"><span class="ref-authors">Arthur Jacot, François Ged, Berfin Şimşek et al.</span> (2021). <span class="ref-title">Saddle-to-Saddle Dynamics in Deep Linear Networks: Small Initialization Training, Symmetry, and Sparsity</span>. <a href="https://arxiv.org/abs/2106.15933" target="_blank" rel="noopener">arXiv:2106.15933 ↗</a></li><li id="ref-17">Standalone Lean 4 formalization (<code>Paper.Ch2</code>, 0 <code>sorry</code>): <code>theorem_2_1_generalized_schur_complement_singular_valley</code>, <code>theorem_2_2_poincare_cross_hessian_double_suppression</code>, and <code>proposition_2_3_gauss_newton_upper_bound_and_Jx_growth</code>.</li><li id="ref-18">Primary empirical suites: <code>experiments/colab/exp136_colab.ipynb</code> (Cross-Architecture EoS &amp; Holonomy, <code>wd=0</code>) and <code>experiments/colab/exp137_colab.ipynb</code> (Parameter-Hessian vs. Cross-Hessian Subspace Alignment, <code>wd=0</code>).</li></ol>
-          <nav class="chapter-pager" aria-label="Chapter navigation"><a class="pager-link" href="ch1-multistage.html"><span class="pager-dir">← Previous</span><span class="pager-title">Ch.1 · Kronecker Structure &amp; Cancellation Tension</span></a><a class="pager-link is-next" href="ch3-discrete-holonomy.html"><span class="pager-dir">Next →</span><span class="pager-title">Ch.3 · Discrete Holonomy &amp; Helmholtz–Hodge Curl</span></a></nav>
+          <nav class="chapter-pager" aria-label="Chapter navigation"><a class="pager-link" href="ch1-multistage.html"><span class="pager-dir">← Previous</span><span class="pager-title">Ch.1 (Sec. 2.1) · Kronecker Structure &amp; Cancellation Tension</span></a><a class="pager-link is-next" href="ch3-discrete-holonomy.html"><span class="pager-dir">Next →</span><span class="pager-title">Ch.3 (Sec. 2.2) · Discrete Holonomy &amp; Helmholtz–Hodge Curl</span></a></nav>
+          <details class="refs-collapsible" id="references"><summary class="refs-summary"><span>References &amp; Primary Sources (18)</span><span class="refs-toggle-hint">Expand</span></summary><div class="refs-body"><ol class="references-list" id="refs-list"><li id="ref-1" data-filter-item data-tags="ref"><span class="ref-authors">James Martens, Roger Grosse</span> (2015). <span class="ref-title">Optimizing Neural Networks with Kronecker-factored Approximate Curvature</span>. ICML 2015, PMLR 37:2408–2417. <a href="https://arxiv.org/abs/1503.05671" target="_blank" rel="noopener">arXiv:1503.05671 ↗</a></li><li id="ref-2" data-filter-item data-tags="ref"><span class="ref-authors">Ryo Karakida, Shotaro Akaho, Shun-ichi Amari</span> (2019). <span class="ref-title">Universal Statistics of Fisher Information in Deep Neural Networks: Mean Field Approach</span>. AISTATS 2019 (arXiv:1806.01316). <a href="https://arxiv.org/abs/1806.01316" target="_blank" rel="noopener">arXiv:1806.01316 ↗</a></li><li id="ref-3" data-filter-item data-tags="ref"><span class="ref-authors">Laurent Dinh, Razvan Pascanu, Samy Bengio, Yoshua Bengio</span> (2017). <span class="ref-title">Sharp Minima Can Generalize For Deep Nets</span>. ICML 2017. <a href="https://arxiv.org/abs/1703.04933" target="_blank" rel="noopener">arXiv:1703.04933 ↗</a></li><li id="ref-4" data-filter-item data-tags="ref"><span class="ref-authors">Jeremy M. Cohen, Simran Kaur, Yuanzhi Li et al.</span> (2021). <span class="ref-title">Gradient Descent on Neural Networks Typically Occurs at the Edge of Stability</span>. ICLR 2021; arXiv:2103.00065. <a href="https://arxiv.org/abs/2103.00065" target="_blank" rel="noopener">arXiv:2103.00065 ↗</a></li><li id="ref-5" data-filter-item data-tags="ref"><span class="ref-authors">Kenji Fukumizu, Shun-ichi Amari</span> (2000). <span class="ref-title">Local Minima and Plateaus in Hierarchical Structures of Multilayer Perceptrons</span>. Neural Networks 13(3), 317–327. <a href="https://www.ism.ac.jp/~fukumizu/localmin3.pdf" target="_blank" rel="noopener">fukumizu-amari-2000 ↗</a></li><li id="ref-6" data-filter-item data-tags="ref"><span class="ref-authors">Kenji Fukumizu, Shoichiro Yamaguchi, Yoh-ichi Mototake, Mirai Tanaka</span> (2019). <span class="ref-title">Semi-flat minima and saddle points by embedding neural networks to overparameterization</span>. NeurIPS 2019. <a href="https://arxiv.org/abs/1906.04868" target="_blank" rel="noopener">arXiv:1906.04868 ↗</a></li><li id="ref-7" data-filter-item data-tags="ref"><span class="ref-authors">Berfin Şimşek, François Ged, Arthur Jacot et al.</span> (2021). <span class="ref-title">Geometry of the Loss Landscape in Overparameterized Neural Networks: Symmetries and Invariances</span>. ICML 2021, PMLR 139. <a href="https://arxiv.org/abs/2105.12221" target="_blank" rel="noopener">arXiv:2105.12221 ↗</a></li><li id="ref-8" data-filter-item data-tags="ref"><span class="ref-authors">Alex Damian, Eshaan Nichani, Jason D. Lee</span> (2023). <span class="ref-title">Self-Stabilization: The Implicit Bias of Gradient Descent at the Edge of Stability</span>. ICLR 2023; arXiv:2209.15594. <a href="https://arxiv.org/abs/2209.15594" target="_blank" rel="noopener">arXiv:2209.15594 ↗</a></li><li id="ref-9" data-filter-item data-tags="ref"><span class="ref-authors">Jeremy M. Cohen, Alex Damian, Ameet Talwalkar et al.</span> (2025). <span class="ref-title">Understanding Optimization in Deep Learning with Central Flows</span>. ICLR 2025; arXiv:2410.24206. <a href="https://arxiv.org/abs/2410.24206" target="_blank" rel="noopener">arXiv:2410.24206 ↗</a></li><li id="ref-10" data-filter-item data-tags="ref"><span class="ref-authors">Alex Damian, Tengyu Ma, Jason D. Lee</span> (2021). <span class="ref-title">Label Noise SGD Provably Prefers Flat Global Minimizers</span>. NeurIPS 2021, volume 34. <a href="https://arxiv.org/html/2106.06530v2" target="_blank" rel="noopener">arXiv:2106.06530 ↗</a></li><li id="ref-11" data-filter-item data-tags="ref"><span class="ref-authors">Vardan Papyan, X. Y. Han, David L. Donoho</span> (2020). <span class="ref-title">Prevalence of Neural Collapse during the terminal phase of deep learning training</span>. PNAS 2020 (arXiv:2008.08186). <a href="https://arxiv.org/abs/2008.08186" target="_blank" rel="noopener">arXiv:2008.08186 ↗</a></li><li id="ref-12" data-filter-item data-tags="ref"><span class="ref-authors">Arthur Jacot, Franck Gabriel, Clément Hongler</span> (2018). <span class="ref-title">Neural Tangent Kernel: Convergence and Generalization in Neural Networks</span>. NeurIPS 2018. <a href="https://arxiv.org/abs/1806.07572" target="_blank" rel="noopener">arXiv:1806.07572 ↗</a></li><li id="ref-13" data-filter-item data-tags="ref"><span class="ref-authors">Daniel Soudry, Elad Hoffer, Mor Shpigel Nacson et al.</span> (2018). <span class="ref-title">The Implicit Bias of Gradient Descent on Separable Data</span>. JMLR 19(70), 1–57. <a href="https://arxiv.org/abs/1710.10345" target="_blank" rel="noopener">arXiv:1710.10345 ↗</a></li><li id="ref-14" data-filter-item data-tags="ref"><span class="ref-authors">Kaifeng Lyu, Jian Li</span> (2020). <span class="ref-title">Gradient Descent Maximizes the Margin of Homogeneous Neural Networks</span>. ICLR 2020. <a href="https://arxiv.org/abs/1906.05890" target="_blank" rel="noopener">arXiv:1906.05890 ↗</a></li><li id="ref-15" data-filter-item data-tags="ref"><span class="ref-authors">Satrajit Chatterjee</span> (2020). <span class="ref-title">Coherent Gradients: An Approach to Understanding Generalization in Gradient Descent-based Optimization</span>. ICLR 2020. <a href="https://arxiv.org/abs/2002.10657" target="_blank" rel="noopener">arXiv:2002.10657 ↗</a></li><li id="ref-16" data-filter-item data-tags="ref"><span class="ref-authors">Arthur Jacot, François Ged, Berfin Şimşek et al.</span> (2021). <span class="ref-title">Saddle-to-Saddle Dynamics in Deep Linear Networks: Small Initialization Training, Symmetry, and Sparsity</span>. arXiv preprint. <a href="https://arxiv.org/abs/2106.15933" target="_blank" rel="noopener">arXiv:2106.15933 ↗</a></li><li id="ref-17" data-filter-item data-tags="ref">Standalone Lean 4 formalization (<code>Paper.Ch2</code>, 0 <code>sorry</code>): <code>theorem_2_1_generalized_schur_complement_singular_valley</code>, <code>theorem_2_2_poincare_cross_hessian_double_suppression</code>, and <code>proposition_2_3_gauss_newton_upper_bound_and_Jx_growth</code>.</li><li id="ref-18" data-filter-item data-tags="ref">Primary empirical suites: <code>colab/exp136_colab.ipynb</code> (Cross-Architecture EoS &amp; Holonomy, <code>wd=0</code>), <code>colab/exp137_colab.ipynb</code> (Parameter-Hessian vs. Cross-Hessian Subspace Alignment, <code>wd=0</code>), <code>colab/exp149_colab.ipynb</code> (5-Seed Full-Dataset Large-Model Bridge, <code>125</code> active runs, <code>wd=0</code>), and <code>colab/exp150_colab.ipynb</code> (5-Seed Full-Dataset Sub-EoS <code>PlainCNN6_relu</code> Bridge, <code>lr=0.01, wd=0</code>).</li></ol></div></details>
         </main>
       </div>
 
       <footer class="site-footer">
-        <div>Why Does Deep Learning Generalize? Coherent Fitting — Takuo Hamaguchi (2026) · <a href="mailto:takuo-hamaguchi@proof-mining.ai">takuo-hamaguchi@proof-mining.ai</a> · <a href="https://proof-mining.ai/">proof-mining.ai</a> · <a href="paper.pdf">Paper PDF</a> · <a href="lean.html">Lean 4 Proofs (0 sorry)</a> · <a href="experiments.html#colab">Colab Notebooks</a> · Generated (2026-12-08 01:28 UTC)</div>
-        <div style="margin-top:6px;font-size:12.5px;opacity:0.86;">Written with the assistance of AI agents, whom I gratefully acknowledge; the ideas within spilled from my own thought.</div>
+        <div>Why Does Deep Learning Generalize? Coherent Fitting — Takuo Hamaguchi (2026) · <a href="mailto:takuo-hamaguchi@proof-mining.ai">takuo-hamaguchi@proof-mining.ai</a> · <a href="https://proof-mining.ai/">proof-mining.ai</a> · <a href="paper.pdf">Paper PDF</a> · <a href="lean.html">Lean 4 Proofs (0 sorry)</a> · <a href="experiments.html#colab">Colab Notebooks</a> · Generated (2026-12-08 18:21 UTC)</div>
+        <div style="margin-top:6px;font-size:12.5px;opacity:0.86;">The author acknowledges the assistance of AI agents in drafting, experimental implementation, and Lean 4 formalization; all mathematical ideas, theorems, and final verification are the sole responsibility of the author.</div>
       </footer>
     </div>
   </div>
+<script src="assets/interactive.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
   if (typeof renderMathInElement === "function") {
@@ -1269,6 +1115,9 @@ document.addEventListener("DOMContentLoaded", function() {
       ],
       throwOnError: false
     });
+  }
+  if (typeof window.initCoherentInteractive === "function") {
+    window.initCoherentInteractive();
   }
 });
 </script>

@@ -1,5 +1,5 @@
 # 04-exp136-cross-arch-data-opt-holonomy.yaml
-# Paper 00 (`series/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: 04-exp136-cross-arch-data-opt-holonomy
 exp_id: exp136
 slug: cross-arch-data-opt-holonomy

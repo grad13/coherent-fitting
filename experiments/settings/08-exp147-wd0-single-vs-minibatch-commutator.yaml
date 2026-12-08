@@ -1,5 +1,5 @@
 # 08-exp147-wd0-single-vs-minibatch-commutator.yaml
-# Paper 00 (`series/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: '08-exp147-wd0-single-vs-minibatch-commutator'
 exp_id: exp147
 slug: wd0-single-vs-minibatch-commutator

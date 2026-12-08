@@ -51885,5 +51885,11 @@
       "threshold": "== 108 runs with unaligned_ctrl & shuffled_ctrl ~ 1.0",
       "passed": true
     }
-  ]
+  ],
+  "hypothesis_audit": {
+    "H_0_null": "Under standard Gaussian initialization with zero weight decay and no parameter tying, co-oriented hidden unit pairs maintain the isotropic baseline tau_2 ~ 1.0, indistinguishable from unaligned unit pairs, readout-column-shuffled controls, or random-label training.",
+    "H_1_prediction": "On structured datasets (CIFAR-10, FashionMNIST), co-oriented hidden unit pairs spontaneously pinch median empirical tau_2 strictly below 1.0 toward the Kronecker minimum 0.5, whereas unaligned unit pairs (|cos| < 0.20), readout-shuffled controls, and 100% random-label controls remain near tau_2 ~ 1.0.",
+    "rejection_criteria": "Falsified if median tau_2 of aligned unit pairs fails to drop at least 0.15 below both the unaligned control and the readout-shuffled control, or if 100% random-label training produces comparable tau_2 pinching.",
+    "verdict": "H0_rejected"
+  }
 }
