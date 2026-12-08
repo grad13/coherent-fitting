@@ -25,7 +25,7 @@ intent:
     commutator magnitude by at least 5x relative to |B|=1 on any architecture/activation
     arm.
 audit_defects: []
-script: experiments/exp147-diptych-wd0-pure-cnn-fnn-single-vs-minibatch-commutator/exp147_wd0_pure_cnn_fnn_single_vs_minibatch_commutator.py
+script: experiments/trials/147-diptych-wd0-pure-cnn-fnn-single-vs-minibatch-commutator/run.py
 scale:
   planned_runs: 80
   seeds:

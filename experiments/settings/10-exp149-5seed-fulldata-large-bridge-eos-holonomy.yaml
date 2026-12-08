@@ -26,7 +26,7 @@ intent:
   rejection_criterion: Falsified if 5-seed mean |<v_1(H_theta), u_1(M)>| < 0.30 on
     either ReLU or tanh, if EoS step sizes fail to suppress sigma_1(M) relative to
     sub-EoS step sizes on tanh, or if S0 > 1e-10.
-script: experiments/exp149-5seed-fulldata-large-bridge-eos-holonomy/exp149_5seed_fulldata_large_bridge_eos_holonomy.py
+script: experiments/trials/149-5seed-fulldata-large-bridge-eos-holonomy/run.py
 scale:
   seeds:
   - 0

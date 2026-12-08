@@ -31,7 +31,7 @@ intent:
     to expand upon memorization on small-N ReLU or tanh runs, if larger-N phase-plane
     trajectories diverge from the small-N coherent-to-overfit trend curve, or if S0
     > 1e-10.
-script: experiments/exp148-sample-size-overfit-trend-5seed/exp148_sample_size_overfit_trend_5seed.py
+script: experiments/trials/148-sample-size-overfit-trend-5seed/run.py
 scale:
   seeds:
   - 0

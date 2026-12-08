@@ -31,7 +31,7 @@ audit_defects:
 - severity: minor_metadata
   detail: result.json lacks `controls` array; high-tension a=10 (tau_2=181) diverges
     on 2/3 FashionMNIST CNN_relu seeds as predicted by EoS ceiling breach.
-script: experiments/exp139-diptych-cancellation-tension-eos-phase-transition/exp139_cancellation_tension_eos_phase_transition.py
+script: experiments/trials/139-diptych-cancellation-tension-eos-phase-transition/run.py
 scale:
   runs: 192
   metric_rows: 192

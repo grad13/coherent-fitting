@@ -70,9 +70,9 @@ import torch.nn.functional as F
 from torch.utils.data import TensorDataset
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-EXP_ROOT = SCRIPT_DIR.parent
-if str(EXP_ROOT) not in sys.path:
-    sys.path.insert(0, str(EXP_ROOT))
+for _cand_dir in (SCRIPT_DIR, SCRIPT_DIR.parent, SCRIPT_DIR.parent.parent / "fleet"):
+    if _cand_dir.is_dir() and str(_cand_dir) not in sys.path:
+        sys.path.insert(0, str(_cand_dir))
 
 from npz_store import StructuredNPZStore  # noqa: E402
 
@@ -1586,6 +1586,25 @@ def run_full(
                 (drive_dir / "resume" / mid_ckpt.name).unlink(missing_ok=True)
             if not is_selftest:
                 print(f"[SKIP-DONE {local_i}/{len(my_indexed_specs)}] {run_key}", flush=True)
+            continue
+
+        # Plan B skip: CIFAR10 primary_holonomy PlainCNN6_relu (lr=0.03, wd=0) confirmed 5/5 super-EoS
+        # catapult divergence; skip the remaining 15 non-CIFAR10 primary_holonomy PlainCNN6_relu runs
+        # (superseded by append-only companion exp150 at lr=0.01 across all 4 datasets) while keeping
+        # all_specs / all_run_keys invariant so shard indices & Drive NPZ axes stay 100% intact.
+        if (
+            not is_selftest
+            and spec.get("arm") == "primary_holonomy"
+            and spec.get("arch") == "PlainCNN6_relu"
+            and str(spec.get("dataset")) in ("CIFAR100", "FashionMNIST", "STL10")
+        ):
+            mid_ckpt.unlink(missing_ok=True)
+            if drive_dir is not None:
+                (drive_dir / "resume" / mid_ckpt.name).unlink(missing_ok=True)
+            print(
+                f"[SKIP-SUPER-EOS-EXP150 {local_i}/{len(my_indexed_specs)}] {run_key} (superseded by exp150 lr=0.01)",
+                flush=True,
+            )
             continue
 
         ds_name = str(spec["dataset"])

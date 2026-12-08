@@ -49760,8 +49760,5 @@
       ]
     }
   ],
-  "elapsed_min": 233.38,
-  "collected_at": "2026-12-07T00:15:54+00:00",
-  "summary": "Collected 192 metrics & 4032 curve rows | 233.4 min on fire02_auto",
   "status": "done"
 }

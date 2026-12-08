@@ -34,7 +34,7 @@ audit_defects:
     statistics to `wd == 0.0` (`20,610` pure FNN+CNN rows, `31,770` with ViT).
 - severity: single_seed
   detail: 1 seed (seed=0) per grid point.
-script: experiments/exp136-diptych-cross-arch-data-opt-baseline-and-holonomy/run_exp136.py
+script: experiments/trials/136-diptych-cross-arch-data-opt-baseline-and-holonomy/run.py
 scale:
   shards: 6
   probe_rows_total: 87690

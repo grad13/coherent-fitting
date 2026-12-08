@@ -27,7 +27,7 @@ intent:
     if eta = 0.005 matches or exceeds finite-step EoS eta in [0.04, 0.08] in tau_2
     contraction and generalization, or if S0 > 1e-10.
 audit_defects: []
-script: experiments/exp144-diptych-two-law-tau-holonomy-e2e/exp144_two_law_tau_holonomy_e2e.py
+script: experiments/trials/144-diptych-two-law-tau-holonomy-e2e/run.py
 scale:
   planned_runs: 145
   seeds:

@@ -27,7 +27,7 @@ audit_defects:
 - severity: minor_metadata
   detail: result.json lacks top-level `controls` array (`UNAUDITED` badge in verify.py),
     though exact controls are logged inside metrics_exp142.jsonl.
-script: experiments/exp142-diptych-ux-laplacian-hierarchy-label-coarsening/exp142_ux_laplacian_hierarchy_label_coarsening.py
+script: experiments/trials/142-diptych-ux-laplacian-hierarchy-label-coarsening/run.py
 scale:
   runs: 108
   metric_rows: 864

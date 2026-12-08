@@ -15110,8 +15110,5 @@
       "wall_time_sec": 218.66576194763184
     }
   ],
-  "elapsed_min": 716.77,
-  "collected_at": "2026-12-07T20:55:06+00:00",
-  "summary": "Collected 2360 metrics & 12145 curve rows | 716.8 min on fire02_auto2",
   "status": "done"
 }
