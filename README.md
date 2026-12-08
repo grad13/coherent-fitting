@@ -4,6 +4,9 @@
 
 **Author**: **Takuo Hamaguchi** (*Independent Researcher*, 2026)
 
+> **What does this repository prove?**
+> A direct proof answering *"Understanding deep learning requires rethinking generalization"* — in the practical setting.
+
 - **Compiled Paper PDF**: [`paper/main.pdf`](paper/main.pdf)
 - **Companion Website**: [https://grad13.github.io/coherent-fitting/](https://grad13.github.io/coherent-fitting/) (built into [`docs/`](docs/index.html))
 - **Standalone Lean 4 Formalization (Mathlib `v4.35.0`, `0 sorry`)**: [`lean/`](lean/)
