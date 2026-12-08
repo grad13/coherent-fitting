@@ -7,7 +7,7 @@
 - **Compiled Paper PDF**: [`paper/main.pdf`](paper/main.pdf)
 - **Companion Website**: [https://grad13.github.io/coherent-fitting/](https://grad13.github.io/coherent-fitting/) (built into [`docs/`](docs/index.html))
 - **Standalone Lean 4 Formalization (Mathlib `v4.35.0`, `0 sorry`)**: [`lean/`](lean/)
-- **12-Suite Zero-Weight-Decay Empirical Archive**: [`experiments/`](experiments/)
+- **12-Suite Empirical Archive**: [`experiments/`](experiments/)
 
 ---
 
@@ -27,7 +27,7 @@ LEAN_NUM_THREADS=1 lake --fail-fast build Paper
 
 ---
 
-## 2. 12-Suite Zero-Weight-Decay Empirical Archive (`experiments/`)
+## 2. 12-Suite Empirical Archive (`experiments/`)
 
 | Exp | Section | Focus | Config YAML | Colab Notebook | Script | Result |
 |---|---|---|---|---|---|---|

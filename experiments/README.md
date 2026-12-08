@@ -1,4 +1,4 @@
-# `publish/00-coherent/experiments/` — Zero-Weight-Decay 3-Part Empirical Suite
+# `publish/00-coherent/experiments/` — 12-Suite Empirical Archive
 
 Every experiment in Series Paper 00 (`publish/00-coherent/manifest.json`) strictly satisfies the **Mandatory 3-Part Experiment Standard**:
 
