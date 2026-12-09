@@ -1,5 +1,5 @@
 # 02-exp140-emergent-tau-natural-sgd.yaml
-# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Coherent Fitting Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: 02-exp140-emergent-tau-natural-sgd
 exp_id: exp140
 slug: emergent-tau-natural-sgd
@@ -29,7 +29,7 @@ audit_defects:
   detail: Does not include `CNN_tanh`; 3072-d MLP pairs do not cross fixed `cos >=
     0.85` by epoch 60 (both addressed in `exp144`). `result.json` lacks top-level
     `controls` array.
-script: experiments/trials/140-diptych-emergent-cancellation-tension-natural-sgd/run.py
+script: experiments/scripts/exp140_emergent_cancellation_tension_natural_sgd.py
 scale:
   runs: 108
   metric_rows: 25884
@@ -83,7 +83,7 @@ baseline_check:
   uses_residual_skip: false
   pure_zero_weight_decay: true
 persistence_and_resume:
-  drive_backup_root: MyDrive/10-chamber-results/<exp_id>/
+  drive_backup_root: MyDrive/coherent-fitting-results/<exp_id>/
   env_var: DRIVE_RESULTS_DIR
   colab_notebook_integration: Colab runner pre-hydrates existing results/ and resume/*.pt
     from Google Drive before execution, skips completed runs/epochs idempotently,

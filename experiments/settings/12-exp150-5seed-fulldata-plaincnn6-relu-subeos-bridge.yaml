@@ -1,5 +1,5 @@
 # 12-exp150-5seed-fulldata-plaincnn6-relu-subeos-bridge.yaml
-# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Coherent Fitting Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: '12-exp150-5seed-fulldata-plaincnn6-relu-subeos-bridge'
 exp_id: exp150
 slug: 5seed-fulldata-plaincnn6-relu-subeos-bridge
@@ -69,7 +69,7 @@ baseline_check:
   uses_residual_skip: false
   pure_zero_weight_decay: true
 persistence_and_resume:
-  drive_backup_root: MyDrive/10-chamber-results/exp150-5seed-fulldata-plaincnn6-relu-subeos-bridge/
+  drive_backup_root: MyDrive/coherent-fitting-results/exp150-5seed-fulldata-plaincnn6-relu-subeos-bridge/
   env_var: DRIVE_RESULTS_DIR
   pre_launch_hydration: Pull existing checkpoints/metrics/learning_curves and resume/*.pt from DRIVE_RESULTS_DIR before opening streams.
   run_level_resume: Skip any run_key marked completed in checkpoints_exp150*.jsonl.

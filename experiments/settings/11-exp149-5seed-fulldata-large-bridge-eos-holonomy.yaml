@@ -1,5 +1,5 @@
 # 11-exp149-5seed-fulldata-large-bridge-eos-holonomy.yaml
-# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Coherent Fitting Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: '11-exp149-5seed-fulldata-large-bridge-eos-holonomy'
 exp_id: exp149
 slug: 5seed-fulldata-large-bridge-eos-holonomy
@@ -77,7 +77,7 @@ baseline_check:
   uses_residual_skip: 'false (PlainCNN6/PlainMLP4); true on ViT6_relu'
   pure_zero_weight_decay: true
 persistence_and_resume:
-  drive_backup_root: MyDrive/10-chamber-results/exp149-5seed-fulldata-large-bridge-eos-holonomy/
+  drive_backup_root: MyDrive/coherent-fitting-results/exp149-5seed-fulldata-large-bridge-eos-holonomy/
   env_var: DRIVE_RESULTS_DIR
   pre_launch_hydration: Pull existing checkpoints/metrics/learning_curves and resume/*.pt from DRIVE_RESULTS_DIR before opening streams.
   run_level_resume: Skip any run_key marked completed in checkpoints_exp149*.jsonl.

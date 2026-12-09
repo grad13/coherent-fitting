@@ -22,13 +22,18 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 # Reuse exact model & dataset definitions from exp136 (zero duplication, guaranteed state_dict compatibility)
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _EXP136_DIR = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "exp136-diptych-cross-arch-data-opt-baseline-and-holonomy")
+    os.path.join(_SCRIPT_DIR, "..", "exp136-diptych-cross-arch-data-opt-baseline-and-holonomy")
 )
-if _EXP136_DIR not in sys.path:
-    sys.path.insert(0, _EXP136_DIR)
+for _cand_dir in (_SCRIPT_DIR, _EXP136_DIR):
+    if os.path.isdir(_cand_dir) and _cand_dir not in sys.path:
+        sys.path.insert(0, _cand_dir)
 
+_saved_argv = sys.argv[:]
+sys.argv = [sys.argv[0]]
 import run_exp136 as e136  # noqa: E402
+sys.argv = _saved_argv
 
 # ==============================================================================
 # exp137: H_theta vs Cross-Hessian M Subspace Alignment (Snapshot Probe)
@@ -313,16 +318,46 @@ def run_smoke() -> None:
     print(f"[PRE-FLIGHT SMOKE PASS] {EXP_ID} in {time.time() - t0:.2f}s | archs=[FNN, CNN, ResNet18, ViT]")
 
 
+def _generate_self_contained_snapshots(snap_root: str) -> None:
+    """Generate zero-WD CIFAR-10 CNN & ViT training snapshots when no external --snapshot-roots are given."""
+    print(f"No external snapshots provided; generating self-contained zero-WD checkpoints under {snap_root}...")
+    spec = e136.DATASET_SPECS["CIFAR10"]
+    x_tr, y_tr, _, _ = e136.load_dataset("CIFAR10")
+    probe_epochs = {0, 1, 2, 3, 4, 5, 10}
+    for arch in ("CNN", "ViT"):
+        e136.set_seed(0)
+        model = e136.build_model(arch, spec["in_ch"], spec["h"], spec["w"], spec["num_classes"], smoke=False)
+        opt = e136.build_optimizer("SGD", model, lr=0.03, wd=0.0)
+        run_dir = os.path.join(snap_root, f"CIFAR10_{arch}_SGD_lr0.03_wd0.0_s0")
+        os.makedirs(run_dir, exist_ok=True)
+        for ep in range(0, 11):
+            if ep in probe_epochs:
+                sd_fp16 = {
+                    k: (v.detach().cpu().half() if v.is_floating_point() else v.detach().cpu())
+                    for k, v in model.state_dict().items()
+                }
+                torch.save(sd_fp16, os.path.join(run_dir, f"ep{ep:02d}.pt"))
+            if ep < 10:
+                e136.train_epoch(model, opt, x_tr, y_tr, shuffle_seed=1000 + ep, batch_size=e136.BATCH_SIZE)
+
+
 def run_exp137() -> None:
     roots = [r.strip() for r in ARGS.snapshot_roots.split(",") if r.strip()]
     if not roots:
         # Auto-discover exp136 snapshot folders if present locally
         roots = sorted(glob.glob(os.path.join(_EXP136_DIR, "results*", "snapshots")))
+        local_snap = os.path.join(RESULTS_DIR, "snapshots")
+        if os.path.isdir(local_snap) and local_snap not in roots:
+            roots.append(local_snap)
     jobs = discover_snapshots(roots)
+    if not jobs:
+        local_snap = os.path.join(RESULTS_DIR, "snapshots")
+        _generate_self_contained_snapshots(local_snap)
+        roots = [local_snap]
+        jobs = discover_snapshots(roots)
     print(f"Starting {EXP_ID} | shard {ARGS.shard_id}/{ARGS.num_shards} | roots={roots} | snapshots={len(jobs)}")
     if not jobs:
-        print("No snapshots found yet; exiting cleanly after pre-flight smoke.")
-        return
+        raise RuntimeError("Failed to discover or generate snapshots for exp137.")
 
     os.makedirs(RESULTS_DIR, exist_ok=True)
     t0 = time.time()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lightweight structured .npz + meta.json store for 10-chamber experiments (exp138+).
+"""Lightweight structured .npz + meta.json store for coherent-fitting experiments (exp138+).
 
 Replaces bloated multi-100MB .jsonl logs with dense float32/float16 compressed NumPy tensors:
   - <out_dir>/<prefix>_data.npz  : compressed float32 arrays (NaN for unpopulated/diverged entries)

@@ -997,6 +997,12 @@ tbody tr:hover {
   font-style: normal;
 }
 
+.katex .katex-mathml {
+  display: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
 .theorem-box p:last-child {
   margin-bottom: 0;
 }

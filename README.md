@@ -11,13 +11,13 @@
 - **Compiled Paper PDF**: [`paper/main.pdf`](paper/main.pdf)
 - **Companion Website**: [https://grad13.github.io/coherent-fitting/](https://grad13.github.io/coherent-fitting/) (built into [`docs/`](docs/index.html))
 - **Standalone Lean 4 Formalization (Mathlib `v4.35.0`, `0 sorry`)**: [`lean/`](lean/)
-- **12-Suite Empirical Archive**: [`experiments/`](experiments/)
+- **14-Suite Empirical Archive**: [`experiments/`](experiments/)
 
 ---
 
 ## Abstract
 
-Why do deep learning models memorize $100\%$ random labels yet generalize on structured data? How do they avoid overfitting? We find a *ratchet mechanism* in which *Cancellation Tension* forces models to progress from simple, shared features to finer ones ahead of memorization — whereas random labels offer no shared features and jump straight to memorization. We call this process *coherent fitting*. To establish it, we begin with an inherent *Kronecker structure* that stratifies neural networks into nested *stages*, along which Cancellation Tension gates effective capacity regardless of width. To connect these stages to mild data assumptions that hold broadly in practice, we introduce two *bridges* between model and data: the *Cross-Hessian* and *discrete holonomy*. Together, they show how SGD pinches Cancellation Tension early in training and cross-entropy loss releases it stage by stage. Remarkably, this resolves the rethinking-generalization puzzle directly in the actual and practical setting of deep learning — without infinite-width limits, continuous-time or SDE approximations, full-batch assumptions, linear or squared-loss surrogates, or synthetic data generators — and the algebraic, variational, and discrete-dynamical core of all main theorems is machine-checked in Lean 4.
+Why do deep learning models memorize $100\%$ random labels yet generalize on structured data? How do they avoid overfitting? We find a *ratchet mechanism* in which *Cancellation Tension* forces models to progress from simple, shared features to finer ones ahead of memorization — whereas random labels offer no shared features and jump straight to memorization. We call this process *coherent fitting*. To establish it, we begin with an inherent Kronecker structure that stratifies neural networks into nested *stages*, along which Cancellation Tension gates effective capacity regardless of width. To connect these stages to mild data assumptions that hold broadly in practice, we introduce two *bridges* between model and data: the *Cross-Hessian* and *discrete holonomy*. Together, they show how SGD pinches Cancellation Tension early in training and cross-entropy loss releases it stage by stage. Focusing on vanilla mini-batch cross-entropy SGD for simplicity, this resolves the rethinking-generalization puzzle directly in a practical setting — without infinite-width limits, continuous-time or SDE approximations, full-batch assumptions, linear or squared-loss surrogates, or synthetic data generators. Beyond this finite setup, the theory is machine-checked in Lean 4 under only four standing assumptions.
 
 ---
 
@@ -33,13 +33,13 @@ LEAN_NUM_THREADS=1 lake --fail-fast build Paper
 
 ## 2. Empirical Verification (`experiments/`)
 
-All 12 reproducible empirical suites (YAML configs, self-contained Google Colab notebooks, standalone scripts, and archived results) are indexed in [`experiments/README.md`](experiments/README.md).
+All 14 reproducible empirical suites (YAML configs, self-contained Google Colab notebooks, standalone scripts, and archived results) are indexed in [`experiments/README.md`](experiments/README.md).
 
 ---
 
 ## Acknowledgments
 
-Written with the assistance of AI agents, whom I gratefully acknowledge; the ideas within spilled from my own thought.
+The author acknowledges the assistance of AI agents in drafting, experimental implementation, and Lean 4 formalization; all mathematical ideas, theorems, and final verification are the sole responsibility of the author.
 
 ---
 
@@ -47,13 +47,13 @@ Written with the assistance of AI agents, whom I gratefully acknowledge; the ide
 
 ```bibtex
 @article{hamaguchi2026coherent,
-  title  = {Why Does Deep Learning Generalize? Coherent Fitting},
-  author = {Hamaguchi, Takuo},
+  title         = {Why Does Deep Learning Generalize? Coherent Fitting},
+  author        = {Hamaguchi, Takuo},
   year          = {2026},
   eprint        = {2612.13660},
   archivePrefix = {arXiv},
   primaryClass  = {cs.LG},
-  note          = {Manuscript, standalone Lean 4 / Mathlib v4.35.0 formalization (0 sorry), and 12-suite Colab reproduction archive}
+  note          = {Manuscript, standalone Lean 4 / Mathlib v4.35.0 formalization (0 sorry), and 14-suite Colab reproduction archive}
 }
 ```
 

@@ -154,7 +154,7 @@ def resolve_default_drive_results_dir() -> str:
         return env_dir
     my_drive = Path("/content/drive/MyDrive")
     if my_drive.exists():
-        return str(my_drive / "10-chamber-results" / EXP_DIR_NAME)
+        return str(my_drive / "coherent-fitting-results" / EXP_DIR_NAME)
     return ""
 
 
@@ -2266,7 +2266,7 @@ def main() -> None:
         "--drive-results-dir",
         type=str,
         default=resolve_default_drive_results_dir(),
-        help="Google Drive backup/hydration directory (defaults to DRIVE_RESULTS_DIR or /content/drive/MyDrive/10-chamber-results/exp150-...).",
+        help="Google Drive backup/hydration directory (defaults to DRIVE_RESULTS_DIR or /content/drive/MyDrive/coherent-fitting-results/exp150-...).",
     )
     parser.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS, help="Total training epochs (default: 80).")
     parser.add_argument("--resume", action="store_true", default=True, help="Hydrate from Drive and resume 2-level checkpoints (default: True).")

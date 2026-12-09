@@ -1,5 +1,5 @@
 # 04-exp136-cross-arch-data-opt-holonomy.yaml
-# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Coherent Fitting Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: 04-exp136-cross-arch-data-opt-holonomy
 exp_id: exp136
 slug: cross-arch-data-opt-holonomy
@@ -34,7 +34,7 @@ audit_defects:
     statistics to `wd == 0.0` (`20,610` pure FNN+CNN rows, `31,770` with ViT).
 - severity: single_seed
   detail: 1 seed (seed=0) per grid point.
-script: experiments/trials/136-diptych-cross-arch-data-opt-baseline-and-holonomy/run.py
+script: experiments/scripts/run_exp136.py
 scale:
   shards: 6
   probe_rows_total: 87690
@@ -135,7 +135,7 @@ baseline_check:
   uses_residual_skip: true
   pure_zero_weight_decay: true
 persistence_and_resume:
-  drive_backup_root: MyDrive/10-chamber-results/<exp_id>/
+  drive_backup_root: MyDrive/coherent-fitting-results/<exp_id>/
   env_var: DRIVE_RESULTS_DIR
   colab_notebook_integration: Colab runner pre-hydrates existing results/ and resume/*.pt
     from Google Drive before execution, skips completed runs/epochs idempotently,

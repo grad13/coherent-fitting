@@ -16,24 +16,24 @@
         <span>Coherent Fitting</span>
       </a>
       <nav class="public-nav" aria-label="Monograph metadata">
-        <a href="index.html">Overview</a><a href="lean.html">Lean 4</a><a href="experiments.html">Experiments</a><a href="related.html" class="is-current">Related</a><a href="faq.html">Q&amp;A</a><a href="paper.pdf">PDF</a>
+        <a href="index.html">Overview</a><a href="ch1-multistage.html">Theory</a><a href="lean.html">Lean 4</a><a href="experiments.html">Experiments</a><a href="related.html" class="is-current">Related</a><a href="faq.html">Q&amp;A</a><a href="paper.pdf">PDF</a>
       </nav>
     </div>
     <nav class="compact-chapter-strip" aria-label="Chapters">
       <span class="compact-strip-label">Chapters</span>
-      <a href="ch1-multistage.html">Ch.1 (2.1)</a><a href="ch2-cross-hessian-eos.html">Ch.2 (2.2)</a><a href="ch3-discrete-holonomy.html">Ch.3 (2.2)</a><a href="ch4-data-geometry.html">Ch.4 (2.3)</a><a href="ch5-coherent-fitting.html">Ch.5 (2.4)</a>
+      <a href="ch1-multistage.html">Ch.1 (2.1)</a><a href="ch2-cross-hessian-eos.html">Ch.2 (2.2)</a><a href="ch3-discrete-holonomy.html">Ch.3 (2.3)</a><a href="ch4-data-geometry.html">Ch.4 (2.4)</a><a href="ch5-coherent-fitting.html">Ch.5 (2.5)</a>
     </nav>
   </header>
 
   <div class="monograph-layout">
-    <aside class="site-sidebar" aria-label="Monograph navigation"><div class="sidebar-group"><div class="sidebar-label">On This Page</div><ul class="sidebar-toc"><li><a href="#matrix">1. Synthesis Matrix</a></li><li><a href="#symmetry">2. Symmetry & LMC</a></li><li><a href="#flatness">3. Flatness, Hessian & J_x</a></li><li><a href="#eos">4. EoS & Catapult</a></li><li><a href="#holonomy">5. Holonomy & BEA</a></li><li><a href="#coherence">6. Coherence & CE Margin</a></li><li><a href="#hierarchy">7. Scaling, Spectral & Data</a></li><li><a href="#memorization">8. NC, Fisher & Folding</a></li><li><a href="#references">References & Primary Sources</a></li></ul></div><details class="sidebar-group" open><summary class="sidebar-label" style="cursor:pointer;user-select:none;">Companion Pages</summary><ul class="sidebar-chapters" style="margin-top:8px;"><li><a href="index.html">Overview</a></li><li><a href="ch1-multistage.html">Ch.1 (Sec. 2.1) · Kronecker Structure &amp; Cancellation Tension</a></li><li><a href="ch2-cross-hessian-eos.html">Ch.2 (Sec. 2.2) · The Cross-Hessian &amp; Subspace Lock-On</a></li><li><a href="ch3-discrete-holonomy.html">Ch.3 (Sec. 2.2) · Discrete Holonomy &amp; Helmholtz–Hodge Curl</a></li><li><a href="ch4-data-geometry.html">Ch.4 (Sec. 2.3) · Data-Space Laplacian &amp; Kron Hierarchy</a></li><li><a href="ch5-coherent-fitting.html">Ch.5 (Sec. 2.4) · Coherent Fitting Process (The τₖ Ratchet)</a></li><li><a href="related.html" class="is-current">Related Work &amp; Positioning</a></li><li><a href="faq.html">Q&amp;A &amp; Design Choices</a></li><li><a href="lean.html">Lean 4 Proof Explorer</a></li><li><a href="experiments.html">Experiments &amp; Colab</a></li></ul></details></aside>
+    <aside class="site-sidebar" aria-label="Monograph navigation"><div class="sidebar-group"><div class="sidebar-label">On This Page</div><ul class="sidebar-toc"><li><a href="#matrix">1. Synthesis Matrix</a></li><li><a href="#symmetry">2. Symmetry & LMC</a></li><li><a href="#flatness">3. Flatness, Hessian & Input Sensitivity</a></li><li><a href="#eos">4. EoS & Catapult</a></li><li><a href="#holonomy">5. Holonomy & BEA</a></li><li><a href="#coherence">6. Coherence & CE Margin</a></li><li><a href="#hierarchy">7. Scaling, Spectral & Data</a></li><li><a href="#memorization">8. NC, Fisher & Folding</a></li><li><a href="#references">References & Primary Sources</a></li></ul></div><details class="sidebar-group" open><summary class="sidebar-label" style="cursor:pointer;user-select:none;">Companion Pages</summary><ul class="sidebar-chapters" style="margin-top:8px;"><li><a href="index.html">Overview</a></li><li><a href="ch1-multistage.html">Ch.1 (Sec. 2.1) · Kronecker Structure &amp; Cancellation Tension</a></li><li><a href="ch2-cross-hessian-eos.html">Ch.2 (Sec. 2.2) · The Cross-Hessian &amp; Subspace Lock-On</a></li><li><a href="ch3-discrete-holonomy.html">Ch.3 (Sec. 2.3) · Discrete Holonomy &amp; Helmholtz–Hodge Curl</a></li><li><a href="ch4-data-geometry.html">Ch.4 (Sec. 2.4) · Data-Space Laplacian &amp; Kron Hierarchy</a></li><li><a href="ch5-coherent-fitting.html">Ch.5 (Sec. 2.5) · Coherent Fitting Process (The τₖ Ratchet)</a></li><li><a href="related.html" class="is-current">Related Work &amp; Positioning</a></li><li><a href="faq.html">Q&amp;A &amp; Design Choices</a></li><li><a href="lean.html">Lean 4 Proof Explorer</a></li><li><a href="experiments.html">Experiments &amp; Colab</a></li></ul></details></aside>
     <div class="monograph-content">
       <section class="editorial-hero">
         <div class="editorial-hero-grid">
           <div class="editorial-hero-copy">
             <h1>Related Work &amp; Theoretical Positioning</h1>
-            <div class="article-subtitle-wrap"><span class="article-subtitle">Monograph-grade synthesis of seven foundational and concurrent (NeurIPS 2026) research streams (230 verified references, Paper Sec. 5) against the finite-step Cross-Hessian & discrete-holonomy bridge.</span></div>
-            <div class="article-resources"><a href="#matrix">1. Synthesis Matrix</a> · <a href="#symmetry">2. Symmetry &amp; LMC</a> · <a href="#flatness">3. Flatness &amp; J_x</a> · <a href="#eos">4. EoS &amp; Catapult</a> · <a href="#holonomy">5. Holonomy &amp; BEA</a> · <a href="#coherence">6. Coherence &amp; CE</a> · <a href="#hierarchy">7. Spectral &amp; Data Geom</a> · <a href="#memorization">8. NC, Fisher &amp; Folding</a> · <a href="paper.pdf">Paper PDF</a></div>
+            <div class="article-subtitle-wrap"><span class="article-subtitle">Monograph-grade synthesis of seven foundational and concurrent (NeurIPS 2026) research streams (230 verified references, Paper Sec. 4) against the finite-step Cross-Hessian & discrete-holonomy bridge.</span></div>
+            <div class="article-resources"><a href="#matrix">1. Synthesis Matrix</a> · <a href="#symmetry">2. Symmetry &amp; LMC</a> · <a href="#flatness">3. Flatness &amp; Input Sensitivity</a> · <a href="#eos">4. EoS &amp; Catapult</a> · <a href="#holonomy">5. Holonomy &amp; BEA</a> · <a href="#coherence">6. Coherence &amp; CE</a> · <a href="#hierarchy">7. Spectral &amp; Data Geom</a> · <a href="#memorization">8. NC, Fisher &amp; Folding</a> · <a href="paper.pdf">Paper PDF</a></div>
           </div>
 
         </div>
@@ -75,44 +75,44 @@
       <tr data-filter-item data-tags="symmetry">
         <td><strong>1. Symmetry Strata, LMC &amp; Weight Gram</strong></td>
         <td>Singular strata &amp; Embedding Principle <sup class="citation">[<a href="#ref-11">11</a>,<a href="#ref-12">12</a>,<a href="#ref-13">13</a>,<a href="#ref-14">14</a>]</sup>; mode connectivity &amp; SWA <sup class="citation">[<a href="#ref-15">15</a>,<a href="#ref-16">16</a>,<a href="#ref-17">17</a>,<a href="#ref-18">18</a>]</sup>; weight Gram linearization <sup class="citation">[<a href="#ref-3">3</a>]</sup></td>
-        <td>Static critical manifolds, continuous flow on exact strata, fixed-width permutations, or Gram linearization without fiber compactification</td>
-        <td>Off-manifold Parseval bands &amp; Cancellation Tension $\tau_k(a)$ dynamically compactified on iso-functional fibers $\mathcal{F}(f)$ across $\mathrm{ReLU}$ and $\tanh$ (<a href="ch1-multistage.html">Ch.1</a>)</td>
+        <td>Static strata, continuous flow, or uncompactified fibers</td>
+        <td>Off-manifold Parseval bands; $\tau_k(a)$ fiber compactification across $\mathrm{ReLU}$ / $\tanh$ (<a href="ch1-multistage.html">Ch.1</a>)</td>
       </tr>
       <tr data-filter-item data-tags="flatness">
         <td><strong>2. Flatness, Hessian, Stability &amp; $J_x$</strong></td>
         <td>Flat minima, SAM &amp; reparameterization <sup class="citation">[<a href="#ref-19">19</a>,<a href="#ref-20">20</a>,<a href="#ref-21">21</a>,<a href="#ref-22">22</a>]</sup>; Hessian outliers <sup class="citation">[<a href="#ref-23">23</a>,<a href="#ref-24">24</a>,<a href="#ref-25">25</a>]</sup>; PAC-Bayes &amp; stability <sup class="citation">[<a href="#ref-26">26</a>,<a href="#ref-27">27</a>,<a href="#ref-8">8</a>]</sup>; input Jacobian <sup class="citation">[<a href="#ref-28">28</a>,<a href="#ref-29">29</a>]</sup></td>
-        <td>Parameter-only curvature (vulnerable to rescaling), explicit SAM/Jacobian penalties, or post-hoc stability certification</td>
-        <td>Iso-functional $\tau_k$ ball resolving reparameterization without positive homogeneity, paired with Cross-Hessian Schur transfer from $H_\theta$ to input sensitivity $\sigma_1(M)$ (<a href="ch2-cross-hessian-eos.html">Ch.2</a>)</td>
+        <td>Rescaling-fragile $H_\theta$, explicit SAM penalties, or post-hoc bounds</td>
+        <td>Reparameterization-safe $\tau_k$ ball; Schur transfer $H_\theta \to \sigma_1(M)$ (<a href="ch2-cross-hessian-eos.html">Ch.2</a>)</td>
       </tr>
       <tr data-filter-item data-tags="eos">
         <td><strong>3. EoS, Catapult &amp; Large-Step Dynamics</strong></td>
         <td>Catapult &amp; EoS <sup class="citation">[<a href="#ref-30">30</a>,<a href="#ref-31">31</a>,<a href="#ref-32">32</a>,<a href="#ref-33">33</a>]</sup>; Central Flows &amp; stochastic EoS <sup class="citation">[<a href="#ref-34">34</a>,<a href="#ref-35">35</a>]</sup>; fractal EoS dimension <sup class="citation">[<a href="#ref-1">1</a>]</sup>; sub-EoS CNNs <sup class="citation">[<a href="#ref-2">2</a>]</sup></td>
-        <td>Parameter-only $H_\theta$ spectrum (unconnected to $\mathcal{X}$-sensitivity) or CNN-only local patch sparsity</td>
-        <td>Architecture-general $(\Theta, \mathcal{X})$ lock-on across FNN, PlainCNN, and ViT, with $O(\eta^{-4/3})$ discrete-holonomy reinforcement of $\tau_k$ contraction at EoS (<a href="ch2-cross-hessian-eos.html">Ch.2</a>, <a href="ch5-coherent-fitting.html">Ch.5</a>)</td>
+        <td>$\Theta$-only $H_\theta$ spectrum or CNN-specific sparsity</td>
+        <td>$(\Theta, \mathcal{X})$ subspace lock-on; sub-EoS holonomy $\tau_k$ pinch (<a href="ch2-cross-hessian-eos.html">Ch.2</a>, <a href="ch5-coherent-fitting.html">Ch.5</a>)</td>
       </tr>
       <tr data-filter-item data-tags="holonomy">
         <td><strong>4. Discrete Holonomy, BEA &amp; Delayed SGD</strong></td>
         <td>SME &amp; IGR <sup class="citation">[<a href="#ref-36">36</a>,<a href="#ref-37">37</a>,<a href="#ref-38">38</a>,<a href="#ref-39">39</a>]</sup>; random reshuffling <sup class="citation">[<a href="#ref-40">40</a>,<a href="#ref-41">41</a>,<a href="#ref-42">42</a>,<a href="#ref-43">43</a>]</sup>; delayed SGD <sup class="citation">[<a href="#ref-44">44</a>,<a href="#ref-45">45</a>,<a href="#ref-46">46</a>,<a href="#ref-47">47</a>]</sup></td>
-        <td>Small-$\eta$ continuous ODE / BCH expansions or worker-rescaled isotropic delay bounds</td>
-        <td>Exact finite-step commutator $[T_{B_1}, T_{B_2}]$ and discrete Helmholtz–Hodge split (<a href="ch3-discrete-holonomy.html">Ch.3</a>), isolating $\lambda = 0$ holonomy from $\lambda &gt; 0$ drift</td>
+        <td>Small-$\eta$ ODE / BCH truncation or isotropic delay noise</td>
+        <td>Exact finite-step $[T_{B_1}, T_{B_2}]$ curl; $\lambda = 0$ holonomy vs. $\lambda &gt; 0$ drift (<a href="ch3-discrete-holonomy.html">Ch.3</a>)</td>
       </tr>
       <tr data-filter-item data-tags="coherence">
         <td><strong>5. Coherence, Alignment &amp; CE Margin Bias</strong></td>
         <td>Coherent gradients &amp; stiffness <sup class="citation">[<a href="#ref-48">48</a>,<a href="#ref-49">49</a>,<a href="#ref-50">50</a>,<a href="#ref-51">51</a>]</sup>; NTK/feature alignment <sup class="citation">[<a href="#ref-52">52</a>,<a href="#ref-53">53</a>]</sup>; max-margin &amp; diagonal-net bias <sup class="citation">[<a href="#ref-54">54</a>,<a href="#ref-55">55</a>,<a href="#ref-56">56</a>,<a href="#ref-57">57</a>]</sup></td>
-        <td>Pairwise inner products, winsorized updates, or asymptotic $t \to \infty$ max-margin limits</td>
-        <td>Unmodified CE-SGD: commutator separates symmetric sharing from transverse interference, while CE $e^{-\gamma_0}$ saturation unlocks coarse-to-fine stages at finite time (<a href="ch5-coherent-fitting.html">Ch.5</a>)</td>
+        <td>Modified updates or asymptotic $t \to \infty$ margin limits</td>
+        <td>Finite-time CE $e^{-\gamma_0}$ stage unlock under plain SGD (<a href="ch5-coherent-fitting.html">Ch.5</a>)</td>
       </tr>
       <tr data-filter-item data-tags="hierarchy">
         <td><strong>6. Scaling Limits, Spectral Bias &amp; Data Geometry</strong></td>
         <td>NTK, lazy vs. rich, $\mu$P/CompleteP <sup class="citation">[<a href="#ref-58">58</a>,<a href="#ref-59">59</a>,<a href="#ref-60">60</a>,<a href="#ref-61">61</a>]</sup>; spectral bias <sup class="citation">[<a href="#ref-62">62</a>,<a href="#ref-63">63</a>,<a href="#ref-64">64</a>]</sup>; Laplacians &amp; Kron <sup class="citation">[<a href="#ref-65">65</a>,<a href="#ref-66">66</a>,<a href="#ref-67">67</a>]</sup>; RHM, staircase &amp; Neural LoFi <sup class="citation">[<a href="#ref-68">68</a>,<a href="#ref-69">69</a>,<a href="#ref-4">4</a>]</sup></td>
-        <td>Infinite-width limits, stylized random-feature lifts, 2-layer quadratic/Gaussian surrogates, or discrete CFG generators</td>
-        <td>Label-free weighted data Laplacian $\mathcal{L}_U$, Kron harmonic reduction $L_U^{\mathrm{eff}}$, and $(\lambda_{\mathrm{in}} m_k)^{-1}$ double suppression on finite-width $\mathrm{ReLU}$ &amp; $\tanh$ nets (<a href="ch4-data-geometry.html">Ch.4</a>)</td>
+        <td>Infinite width, Gaussian/quadratic surrogates, or synthetic CFGs</td>
+        <td>Label-free $\mathcal{L}_U$, Kron hierarchy $L_U^{\mathrm{eff}}$, $(\lambda_{\mathrm{in}} m_k)^{-1}$ suppression (<a href="ch4-data-geometry.html">Ch.4</a>)</td>
       </tr>
       <tr data-filter-item data-tags="memorization">
         <td><strong>7. Memorization, NC, Fisher &amp; Two Speeds</strong></td>
         <td>Random labels &amp; double descent <sup class="citation">[<a href="#ref-70">70</a>,<a href="#ref-71">71</a>,<a href="#ref-72">72</a>,<a href="#ref-73">73</a>]</sup>; Neural Collapse <sup class="citation">[<a href="#ref-74">74</a>,<a href="#ref-75">75</a>,<a href="#ref-76">76</a>]</sup>; Fisher &amp; IB <sup class="citation">[<a href="#ref-77">77</a>,<a href="#ref-78">78</a>,<a href="#ref-5">5</a>]</sup>; folding &amp; grokking <sup class="citation">[<a href="#ref-6">6</a>,<a href="#ref-79">79</a>,<a href="#ref-7">7</a>]</sup></td>
-        <td>Unconstrained feature models, linear-regression benign overfitting, topological diagnostics without mechanism, or two-block encoder/readout splits</td>
-        <td>Width-invariant $\mathrm{stableRank}(M)$ on $F_{\pi_s}$ vs. private-unit sample-gradient rank blowup &amp; $J_x$ folding, pre-memorization ratchet at $\lambda = 0$ vs. $\lambda &gt; 0$ grokking (<a href="ch5-coherent-fitting.html">Ch.5</a>)</td>
+        <td>Unconstrained features, linear regression, or static diagnostics</td>
+        <td>$\mathrm{stableRank}(M) \le p_s$ on $F_{\pi_s}$ vs. $\Omega(n)$ memorization blowup (<a href="ch5-coherent-fitting.html">Ch.5</a>)</td>
       </tr>
     </tbody>
   </table>
@@ -128,11 +128,11 @@
 
 <h2 id="eos">4. Edge of Stability and Large-Step Dynamics</h2>
 <p>Large-step optimization breaks classical $L$-smooth descent via the catapult phase <sup class="citation">[<a href="#ref-30">30</a>]</sup> and Edge of Stability (EoS) <sup class="citation">[<a href="#ref-31">31</a>,<a href="#ref-119">119</a>,<a href="#ref-32">32</a>,<a href="#ref-33">33</a>,<a href="#ref-120">120</a>]</sup>, unified by Central Flows and multiscale perturbation analyses <sup class="citation">[<a href="#ref-34">34</a>,<a href="#ref-121">121</a>,<a href="#ref-122">122</a>]</sup>, non-Euclidean EoS <sup class="citation">[<a href="#ref-123">123</a>,<a href="#ref-124">124</a>]</sup>, label-noise / slow-manifold SGD <sup class="citation">[<a href="#ref-125">125</a>,<a href="#ref-126">126</a>]</sup>, and stochastic mini-batch EoS <sup class="citation">[<a href="#ref-127">127</a>,<a href="#ref-35">35</a>]</sup>. Concurrently, Tuci et al. <sup class="citation">[<a href="#ref-1">1</a>]</sup> bound EoS generalization via fractal attractor dimension of $H_\theta$, while Liang et al. <sup class="citation">[<a href="#ref-2">2</a>]</sup> prove sub-EoS bounds for sparse local-patch CNNs.</p>
-<p><strong>Contrast with <a href="ch2-cross-hessian-eos.html">Chapters 2</a> &amp; <a href="ch5-coherent-fitting.html">5</a>:</strong> Our Cross-Hessian Schur complement transfers EoS curvature bounds into $\sigma_1(M)$ across FNN, PlainCNN, and ViT architectures (<a href="experiments.html#fig-e3"><code>exp137</code> &amp; <code>exp136</code></a>), while discrete holonomy tightens $\tau_k$ contraction from $O(\eta^{-1})$ to $O(\eta^{-4/3})$ at EoS.</p>
+<p><strong>Contrast with <a href="ch2-cross-hessian-eos.html">Chapters 2</a> &amp; <a href="ch5-coherent-fitting.html">5</a>:</strong> Our Cross-Hessian Schur complement transfers EoS curvature bounds into $\sigma_1(M)$ across FNN, PlainCNN, and ViT architectures (<a href="experiments.html#fig-e3"><code>exp137</code> &amp; <code>exp136</code></a>), while discrete holonomy tightens $\tau_k$ contraction from $O(\eta^{-1})$ to $O(\eta^{-4/3})$ at fixed commutator/tube budget $C_{\max}$ alongside EoS.</p>
 
 <h2 id="holonomy">5. Discrete Non-Commutativity and Modified Equations</h2>
 <p>Finite-step update order has been studied via Stochastic Modified Equations <sup class="citation">[<a href="#ref-36">36</a>]</sup>, $\eta / B$ noise-temperature scaling <sup class="citation">[<a href="#ref-128">128</a>]</sup>, Backward Error Analysis and Implicit Gradient Regularization <sup class="citation">[<a href="#ref-37">37</a>,<a href="#ref-38">38</a>,<a href="#ref-39">39</a>,<a href="#ref-129">129</a>]</sup>, without-replacement SGD / random reshuffling <sup class="citation">[<a href="#ref-40">40</a>,<a href="#ref-130">130</a>,<a href="#ref-41">41</a>,<a href="#ref-131">131</a>,<a href="#ref-42">42</a>,<a href="#ref-43">43</a>,<a href="#ref-132">132</a>]</sup>, stochastic collapse <sup class="citation">[<a href="#ref-133">133</a>]</sup>, and delayed/asynchronous SGD <sup class="citation">[<a href="#ref-44">44</a>,<a href="#ref-134">134</a>,<a href="#ref-135">135</a>,<a href="#ref-136">136</a>,<a href="#ref-137">137</a>,<a href="#ref-138">138</a>,<a href="#ref-45">45</a>,<a href="#ref-46">46</a>,<a href="#ref-139">139</a>,<a href="#ref-47">47</a>]</sup>.</p>
-<p><strong>Contrast with <a href="ch3-discrete-holonomy.html">Chapter 3</a>:</strong> Working with the exact finite-step algebraic commutator $[T_{B_1}, T_{B_2}](\theta)$ and discrete Helmholtz–Hodge decomposition avoids small-$\eta$ ODE/BCH truncation, separates $\lambda = 0$ holonomy from $\lambda &gt; 0$ drift, and turns $S_0 = 0$ vs. $S_2 \ge S_3$ into a valley-membership diagnostic extending naturally to delayed multi-worker updates.</p>
+<p><strong>Contrast with <a href="ch3-discrete-holonomy.html">Chapter 3</a>:</strong> Working with the exact finite-step algebraic commutator $[T_{B_1}, T_{B_2}](\theta)$ and local Jacobian symmetric–antisymmetric (Helmholtz-type) decomposition avoids small-$\eta$ ODE/BCH truncation, separates $\lambda = 0$ holonomy from $\lambda &gt; 0$ drift, and turns $B_1 = B_2 \implies C = 0$ vs. $C_{\mathrm{intra}} \ll C_{\mathrm{inter}}$ into a valley-membership diagnostic extending naturally to delayed multi-worker updates.</p>
 
 <h2 id="coherence">6. Coherent Gradients and Implicit Bias</h2>
 <p>Coherent Gradients <sup class="citation">[<a href="#ref-48">48</a>,<a href="#ref-140">140</a>,<a href="#ref-49">49</a>,<a href="#ref-141">141</a>]</sup>, gradient diversity, stiffness, confusion, and temporal decay <sup class="citation">[<a href="#ref-142">142</a>,<a href="#ref-50">50</a>,<a href="#ref-143">143</a>,<a href="#ref-51">51</a>]</sup>, kernel/NTK/silent alignment <sup class="citation">[<a href="#ref-144">144</a>,<a href="#ref-145">145</a>,<a href="#ref-146">146</a>,<a href="#ref-147">147</a>,<a href="#ref-52">52</a>,<a href="#ref-148">148</a>,<a href="#ref-53">53</a>]</sup>, and complexity growth <sup class="citation">[<a href="#ref-149">149</a>]</sup> parallel implicit-bias theory for separable cross-entropy losses, matrix factorization, diagonal linear networks, and weight decay <sup class="citation">[<a href="#ref-150">150</a>,<a href="#ref-54">54</a>,<a href="#ref-151">151</a>,<a href="#ref-55">55</a>,<a href="#ref-56">56</a>,<a href="#ref-152">152</a>,<a href="#ref-153">153</a>,<a href="#ref-57">57</a>,<a href="#ref-154">154</a>,<a href="#ref-155">155</a>,<a href="#ref-156">156</a>,<a href="#ref-157">157</a>,<a href="#ref-158">158</a>,<a href="#ref-159">159</a>,<a href="#ref-160">160</a>]</sup>.</p>
@@ -152,7 +152,7 @@
       </div>
 
       <footer class="site-footer">
-        <div>Why Does Deep Learning Generalize? Coherent Fitting — Takuo Hamaguchi (2026) · <a href="mailto:takuo-hamaguchi@proof-mining.ai">takuo-hamaguchi@proof-mining.ai</a> · <a href="https://proof-mining.ai/">proof-mining.ai</a> · <a href="paper.pdf">Paper PDF</a> · <a href="lean.html">Lean 4 Proofs (0 sorry)</a> · <a href="experiments.html#colab">Colab Notebooks</a> · Generated (2026-12-08 18:55 UTC)</div>
+        <div>Why Does Deep Learning Generalize? Coherent Fitting — Takuo Hamaguchi (2026) · <a href="mailto:takuo-hamaguchi@proof-mining.ai">takuo-hamaguchi@proof-mining.ai</a> · <a href="https://proof-mining.ai/">proof-mining.ai</a> · <a href="paper.pdf">Paper PDF</a> · <a href="lean.html">Lean 4 Proofs (0 sorry)</a> · <a href="experiments.html#colab">Colab Notebooks</a> · Generated (2026-12-09 20:39 UTC)</div>
         <div style="margin-top:6px;font-size:12.5px;opacity:0.86;">The author acknowledges the assistance of AI agents in drafting, experimental implementation, and Lean 4 formalization; all mathematical ideas, theorems, and final verification are the sole responsibility of the author.</div>
       </footer>
     </div>

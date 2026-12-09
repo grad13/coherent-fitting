@@ -1,5 +1,5 @@
 # 09-exp148-sample-size-overfit-trend-5seed.yaml
-# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Coherent Fitting Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: '09-exp148-sample-size-overfit-trend-5seed'
 exp_id: exp148
 slug: sample-size-overfit-trend-5seed
@@ -31,7 +31,7 @@ intent:
     to expand upon memorization on small-N ReLU or tanh runs, if larger-N phase-plane
     trajectories diverge from the small-N coherent-to-overfit trend curve, or if S0
     > 1e-10.
-script: experiments/trials/148-sample-size-overfit-trend-5seed/run.py
+script: experiments/scripts/exp148_sample_size_overfit_trend_5seed.py
 scale:
   seeds:
   - 0
@@ -114,7 +114,7 @@ baseline_check:
   uses_residual_skip: false
   pure_zero_weight_decay: true
 persistence_and_resume:
-  drive_backup_root: MyDrive/10-chamber-results/<exp_slug>/
+  drive_backup_root: MyDrive/coherent-fitting-results/<exp_slug>/
   env_var: DRIVE_RESULTS_DIR
   pre_launch_hydration: On startup, pull existing checkpoints/metrics/learning_curves
     and resume/*.pt from DRIVE_RESULTS_DIR into local results/ BEFORE opening output

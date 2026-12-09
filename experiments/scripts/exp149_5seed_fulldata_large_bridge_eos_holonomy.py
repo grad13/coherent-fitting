@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """exp149: 5-Seed Full-Dataset Large-Model Bridge Suite — Cross-Hessian Lock-On, EoS Glide & 5-Rung Holonomy.
 
-Implements `publish/00-coherent/experiments/settings/10-exp149-5seed-fulldata-large-bridge-eos-holonomy.yaml`:
+Implements `experiments/settings/10-exp149-5seed-fulldata-large-bridge-eos-holonomy.yaml`:
 - Strictly plain Cross-Entropy SGD (`momentum = 0.0`, `weight_decay = 0.0`) with runtime assertions.
 - Fixed `2*x - 1` input scaling across all 4 full datasets (zero global dataset mean/std/covariance):
     * `CIFAR10`      (50,000 train / 10,000 test, 3x32x32, 10 classes)
@@ -157,7 +157,7 @@ def resolve_default_drive_results_dir() -> str:
         return env_dir
     my_drive = Path("/content/drive/MyDrive")
     if my_drive.exists():
-        return str(my_drive / "10-chamber-results" / EXP_DIR_NAME)
+        return str(my_drive / "coherent-fitting-results" / EXP_DIR_NAME)
     return ""
 
 
@@ -2292,7 +2292,7 @@ def main() -> None:
         "--drive-results-dir",
         type=str,
         default=resolve_default_drive_results_dir(),
-        help="Google Drive backup/hydration directory (defaults to DRIVE_RESULTS_DIR or /content/drive/MyDrive/10-chamber-results/exp149-...).",
+        help="Google Drive backup/hydration directory (defaults to DRIVE_RESULTS_DIR or /content/drive/MyDrive/coherent-fitting-results/exp149-...).",
     )
     parser.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS, help="Total training epochs (default: 80).")
     parser.add_argument("--resume", action="store_true", default=True, help="Hydrate from Drive and resume 2-level checkpoints (default: True).")

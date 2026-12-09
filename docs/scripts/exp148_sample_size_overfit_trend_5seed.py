@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """exp148: Sample-Size Overfit Trend & Coherent-to-Memorisation Width-Expansion Crossover (5-Seed, Shardable).
 
-Implements `publish/00-coherent/experiments/settings/09-exp148-sample-size-overfit-trend-5seed.yaml`:
+Implements `experiments/settings/09-exp148-sample-size-overfit-trend-5seed.yaml`:
 - Matrix (600 runs = 1 dataset x 4 sample sizes x 10 pure models x 3 regimes x 5 seeds):
   * Dataset: `CIFAR10` (`N_TEST = 10000`, fixed `2*x - 1` scaling, ZERO global dataset mean/std/covariance).
   * Sample-size sweep: nested class-balanced `N_TRAINS = [500, 1000, 2000, 4000]`
@@ -27,7 +27,7 @@ Falsifiable Hypotheses & Rejection Criteria:
 
 Persistence & Natural Resume:
 - Self-contained Google Drive pre-hydration (`--drive-results-dir` / `DRIVE_RESULTS_DIR` /
-  `/content/drive/MyDrive/10-chamber-results/exp148-sample-size-overfit-trend-5seed`) BEFORE opening streams,
+  `/content/drive/MyDrive/coherent-fitting-results/exp148-sample-size-overfit-trend-5seed`) BEFORE opening streams,
   plus two-level zero-duplicate resume (`checkpoints_exp148*.jsonl` run-level ledger + atomic 10-epoch
   `resume/{safe_key}.pt` with startup crash-orphan JSONL truncation, >=60s & checkpoint-boundary Drive sync,
   and automatic per-run `.pt` deletion upon completion), verified unconditionally inside `run_smoke()`.
@@ -913,7 +913,7 @@ def resolve_drive_results_dir(raw_arg: str) -> Path | None:
     if cleaned:
         return Path(cleaned).expanduser().resolve()
     if DEFAULT_MYDRIVE_ROOT.exists():
-        return (DEFAULT_MYDRIVE_ROOT / "10-chamber-results" / EXP_SLUG).resolve()
+        return (DEFAULT_MYDRIVE_ROOT / "coherent-fitting-results" / EXP_SLUG).resolve()
     return None
 
 
@@ -2150,7 +2150,7 @@ def main() -> None:
         "--drive-results-dir",
         type=str,
         default=os.environ.get("DRIVE_RESULTS_DIR", "").strip(),
-        help="Google Drive backup/hydration directory (auto-detects /content/drive/MyDrive/10-chamber-results/<slug> if mounted).",
+        help="Google Drive backup/hydration directory (auto-detects /content/drive/MyDrive/coherent-fitting-results/<slug> if mounted).",
     )
     parser.add_argument("--epochs", type=int, default=EPOCHS, help="Total training epochs (default: 160).")
     parser.add_argument("--lr", type=float, default=LR, help="Constant plain-SGD learning rate (default: 0.06).")

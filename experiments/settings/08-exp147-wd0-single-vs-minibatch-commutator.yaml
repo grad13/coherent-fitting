@@ -1,12 +1,12 @@
 # 08-exp147-wd0-single-vs-minibatch-commutator.yaml
-# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Coherent Fitting Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: '08-exp147-wd0-single-vs-minibatch-commutator'
 exp_id: exp147
 slug: wd0-single-vs-minibatch-commutator
 paper_id: 00-coherent
 paper_section: '2.2 Bridge: Discrete Holonomy (|B|=1 vs |B|=64 zero-WD 5-seed commutator)'
 group: B_added_pure_zero_confound
-run_status: running (80 runs on fire01, launched 03:27 JST)
+run_status: completed
 audit_verdict: CLEAN
 intent:
   positioning: Tests the mini-batch discrete holonomy variance-cancellation law at
@@ -25,7 +25,7 @@ intent:
     commutator magnitude by at least 5x relative to |B|=1 on any architecture/activation
     arm.
 audit_defects: []
-script: experiments/trials/147-diptych-wd0-pure-cnn-fnn-single-vs-minibatch-commutator/run.py
+script: experiments/scripts/exp147_wd0_pure_cnn_fnn_single_vs_minibatch_commutator.py
 scale:
   planned_runs: 80
   seeds:
@@ -90,7 +90,7 @@ baseline_check:
   uses_residual_skip: false
   pure_zero_weight_decay: true
 persistence_and_resume:
-  drive_backup_root: MyDrive/10-chamber-results/<exp_id>/
+  drive_backup_root: MyDrive/coherent-fitting-results/<exp_id>/
   env_var: DRIVE_RESULTS_DIR
   colab_notebook_integration: Colab runner pre-hydrates existing results/ and resume/*.pt
     from Google Drive before execution, skips completed runs/epochs idempotently,

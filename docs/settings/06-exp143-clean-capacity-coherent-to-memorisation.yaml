@@ -1,5 +1,5 @@
 # 06-exp143-clean-capacity-coherent-to-memorisation.yaml
-# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Coherent Fitting Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: 06-exp143-clean-capacity-coherent-to-memorisation
 exp_id: exp143
 slug: clean-capacity-coherent-to-memorisation
@@ -27,7 +27,7 @@ intent:
     window (clean_subset_acc >= 0.45), if sigma_1(M) varies by > 1.5x across the 16x
     width range W in {8, 32, 128} at N_train=6000, or if S0 != 0.
 audit_defects: []
-script: experiments/trials/143-diptych-clean-capacity-coherent-to-memorisation-5seed/run.py
+script: experiments/scripts/exp143_clean_capacity_coherent_to_memorisation_5seed.py
 scale:
   completed_runs: 135
   metric_rows: 8235
@@ -77,7 +77,7 @@ baseline_check:
   uses_residual_skip: false
   pure_zero_weight_decay: true
 persistence_and_resume:
-  drive_backup_root: MyDrive/10-chamber-results/<exp_id>/
+  drive_backup_root: MyDrive/coherent-fitting-results/<exp_id>/
   env_var: DRIVE_RESULTS_DIR
   colab_notebook_integration: Colab runner pre-hydrates existing results/ and resume/*.pt
     from Google Drive before execution, skips completed runs/epochs idempotently,

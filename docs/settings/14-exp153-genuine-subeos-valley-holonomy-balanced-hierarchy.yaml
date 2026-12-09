@@ -1,0 +1,120 @@
+# 14-exp153-genuine-subeos-valley-holonomy-balanced-hierarchy.yaml
+# Coherent Fitting Experiment Configuration, Null Hypothesis & Resume Spec
+setting_id: '14-exp153-genuine-subeos-valley-holonomy-balanced-hierarchy'
+protocol_version: '1.0'
+trial_id: '153'
+exp_id: exp153
+slug: genuine-subeos-valley-holonomy-balanced-hierarchy
+scale: middle
+paper_id: 00-coherent
+paper_section: '2.3-2.5 & 3.4: Genuine Sub-EoS Valley Holonomy, Exact 50:50 Balanced 3-Tier CIFAR-100 Hierarchy & Multi-LR CE vs. MSE Sweep'
+run_status: completed (120/120 runs across 6 shards, 0/100 non-high-MSE diverged, max S0 = 0.00e+00, 3/3 controls PASS)
+intent:
+  positioning: >-
+    Eliminates three confounds from earlier suites on CIFAR-100 (N_train
+    = 10,000, 120 five-seed runs across ReLU and tanh PlainCNN4 and PlainMLP3, wd=0.0,
+    mom=0.0): (1) verifies genuine Sub-EoS operation (eos_ratio = eta * lam_max(H_theta)
+    / 2 < 0.85, down to 0.012-0.369 at eta = 0.002) via direct Hessian-vector power
+    iteration; (2) balances the binary macro-task to an exact 50:50 superclass split
+    (50 vs. 50 fine classes, ep-0 chance 0.500) evaluated via chance-corrected gains
+    gain_c = (acc_c - chance_c) / (1 - chance_c); and (3) sweeps 100-class squared
+    loss across three fixed learning rates (0.006, 0.025, 0.080) overlapping and exceeding
+    Cross-Entropy (0.002, 0.006, 0.025) alongside Sub-EoS coarse-valley and label-blind
+    k-NN holonomy probes.
+  null_hypothesis_H0: >-
+    Once the CIFAR-100 macro-class prior is balanced to exact 50:50
+    and squared loss is swept across higher learning rates (0.006, 0.025, 0.080),
+    either chance-corrected stage gains fail to order coarse-to-fine (gain_c2 < gain_c20
+    or gain_c20 < gain_c100), tuned squared loss matches Cross-Entropy on fine-stage
+    C=100 test gain, or Sub-EoS coarse-valley holonomy vanishes.
+  falsifiable_prediction_H1: >-
+    Across all 12 Cross-Entropy cells (including verified
+    deep Sub-EoS eta = 0.002 with eos_ratio = 0.012-0.369), chance-corrected gains
+    strictly obey gain_c2 > gain_c20 > gain_c100 with ordered hitting times t_hit_c2
+    <= t_hit_c20 <= t_hit_c100; Cross-Entropy coarse Fisher attenuation (0.019-0.661
+    vs. 1.000 under MSE) achieves 1.42x-14.5x higher fine-stage C=100 test gain than
+    the best MSE learning rate across all 4 model families; and Sub-EoS CNN coarse-matched
+    valley batches exhibit smaller holonomy than coarse-disjoint batches (whereas
+    label-blind 64-NN balls spanning multiple fine classes trigger Regime-3 partial-sharing
+    interference).
+  rejection_criterion: >-
+    Falsified if max(S0_identical_ctrl) >= 1e-6, if sum_c2_pos
+    != 50, if chance-corrected stage gains reverse under Cross-Entropy, or if any
+    MSE learning rate matches or exceeds the best Cross-Entropy C=100 test gain.
+sharding:
+  num_shards: 6
+  assignment: cost_sorted_round_robin
+  prefer_gpu: L4
+data:
+  dataset: CIFAR100
+  num_classes: 100
+  num_coarse_classes: 20
+  n_train: 10000
+  n_test: 10000
+  subset_seed: 15300
+  scaling: 2*x - 1
+  hierarchy:
+    c2_balanced_superclasses_pos: [0, 1, 2, 4, 6, 7, 8, 11, 12, 14]
+    c2_prior: 0.50
+    c20_prior: 0.05
+    c100_prior: 0.01
+models:
+- {name: PlainCNN4_tanh_w64, tag: PlainCNN4_tanh_w64, arch: PlainCNN4, activation: tanh, width: 64, depth: 4, normalization: none, residual_skip: false}
+- {name: PlainCNN4_relu_w64, tag: PlainCNN4_relu_w64, arch: PlainCNN4, activation: relu, width: 64, depth: 4, normalization: none, residual_skip: false}
+- {name: PlainMLP3_tanh_w256, tag: PlainMLP3_tanh_w256, arch: PlainMLP3, activation: tanh, width: 256, depth: 3, normalization: none, residual_skip: false}
+- {name: PlainMLP3_relu_w256, tag: PlainMLP3_relu_w256, arch: PlainMLP3, activation: relu, width: 256, depth: 3, normalization: none, residual_skip: false}
+optimization:
+  optimizer: sgd
+  momentum: 0.0
+  weight_decay: 0.0
+  batch_size: 64
+  eval_batch_size: 1000
+  epochs: 80
+  checkpoint_every_epochs: 10
+  drive_sync_interval_sec: 60.0
+  seeds: [0, 1, 2, 3, 4]
+  conditions:
+  - {name: ce_subeos_low, loss: cross_entropy, lr: 0.002}
+  - {name: ce_subeos_mid, loss: cross_entropy, lr: 0.006}
+  - {name: ce_eos_edge, loss: cross_entropy, lr: 0.025}
+  - {name: mse_lr_low, loss: mse, lr: 0.006}
+  - {name: mse_lr_mid, loss: mse, lr: 0.025}
+  - {name: mse_lr_high, loss: mse, lr: 0.080}
+probes:
+  epochs: [0, 2, 5, 10, 20, 40, 60, 80]
+  probe_pool_size: 512
+  valley_batch_size: 32
+  valley_num_pairs: 6
+  hessian_batch_size: 64
+  hessian_power_iters: 10
+  subeos_threshold: 0.85
+  gain_hit_threshold: 0.25
+  metrics:
+  - lam_max_H
+  - eos_ratio
+  - is_genuine_subeos
+  - S0_identical_ctrl
+  - S_knn_input_norm
+  - S_knn_input_inter_norm
+  - S_knn_feat_norm
+  - S_knn_feat_inter_norm
+  - S_cross_random_norm
+  - S_coarse_matched_norm
+  - S_coarse_disjoint_norm
+  - gain_c2
+  - gain_c20
+  - gain_c100
+  - gamma_c2
+  - gamma_c20
+  - gamma_c100
+  - coarse_to_fine_grad_ratio
+  - coarse_fisher_attenuation
+persistence:
+  drive_backup_root: MyDrive/coherent-fitting-results/exp153-genuine-subeos-valley-holonomy-balanced-hierarchy
+  env_var: DRIVE_RESULTS_DIR
+persistence_and_resume:
+  drive_backup_root: MyDrive/coherent-fitting-results/exp153-genuine-subeos-valley-holonomy-balanced-hierarchy/
+  env_var: DRIVE_RESULTS_DIR
+  pre_launch_hydration: Pull existing checkpoints/metrics/learning_curves and resume/*.pt from DRIVE_RESULTS_DIR before opening streams.
+  run_level_resume: Skip any run_key marked completed in checkpoints_exp153*.jsonl.
+  epoch_level_resume: Atomic .tmp + os.replace mid-run state to results/resume/<safe_run_key>.pt every 10 epochs.

@@ -1160,7 +1160,7 @@ def resolve_drive_results_dir(raw_arg: str) -> Path | None:
     if cleaned:
         return Path(cleaned).expanduser().resolve()
     if DEFAULT_MYDRIVE_ROOT.exists():
-        return (DEFAULT_MYDRIVE_ROOT / "10-chamber-results" / EXP_SLUG).resolve()
+        return (DEFAULT_MYDRIVE_ROOT / "coherent-fitting-results" / EXP_SLUG).resolve()
     return None
 
 

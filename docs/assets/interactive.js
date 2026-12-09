@@ -10,7 +10,7 @@
       label: "Cancellation Tension  τₖ(a)",
       desc: "Measures redundant-unit cancellation on a same-function fiber (τₖ ≥ 1/k). Pinched near 1/k by finite-step EoS & holonomy, then released notch by notch by CE margins.",
       href: "ch1-multistage.html",
-      chapter: "Ch.1 (Sec. 2.1) & Ch.5 (Sec. 2.4)"
+      chapter: "Ch.1 (Sec. 2.1) & Ch.5 (Sec. 2.5)"
     },
     M: {
       label: "Cross-Hessian  M = Dₓ g_θ",
@@ -28,7 +28,7 @@
       label: "Weighted Data Laplacian  L_U",
       desc: "Label-free operator induced by U(x) = −log p(x) and its Kron harmonic reduction L_U^eff. Supplies the intra-valley spectral gap suppressing incoherent fluctuations.",
       href: "ch4-data-geometry.html",
-      chapter: "Ch.4 (Sec. 2.3)"
+      chapter: "Ch.4 (Sec. 2.4)"
     },
     Fpi: {
       label: "Kronecker Stratum  F_π / Fiber F(f)",
@@ -38,9 +38,9 @@
     },
     comm: {
       label: "Discrete Holonomy  [T_{B₁}, T_{B₂}]",
-      desc: "Exact finite-step mini-batch commutator (zero when B₁ = B₂). Across the finite non-catapult window η < η_cat, its curl amplifies as η⁴ τₖ³, tightening τₖ contraction to O(η⁻⁴/³) alongside EoS O(η⁻¹).",
+      desc: "Exact finite-step mini-batch commutator (zero when B₁ = B₂). Across the finite non-catapult window η < η_cat, its curl amplifies as η⁴ τₖ³, tightening τₖ contraction to O(η⁻⁴/³) at fixed C_max alongside EoS O(η⁻¹).",
       href: "ch3-discrete-holonomy.html",
-      chapter: "Ch.3 (Sec. 2.2)"
+      chapter: "Ch.3 (Sec. 2.3)"
     },
     eta: {
       label: "Finite Step Size  η > 0",

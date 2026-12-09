@@ -1,5 +1,5 @@
 # 10-exp151-unbiased-hutchinson-stablerank-and-power-w1-bridge.yaml
-# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Coherent Fitting Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: '10-exp151-unbiased-hutchinson-stablerank-and-power-w1-bridge'
 exp_id: exp151
 slug: unbiased-hutchinson-stablerank-and-power-w1-bridge
@@ -33,7 +33,7 @@ intent:
     max(S0_identical_control) >= 1e-6, if coherent-phase width ratio W_max/W_min exceeds
     1.50x on both ReLU and tanh without active-memorization expansion, or if plain-SGD
     |<v_1(H_theta), u_1(M)>| fails to exceed random baseline.
-script: experiments/trials/151-unbiased-hutchinson-stablerank-and-power-w1-bridge/run.py
+script: experiments/scripts/exp151_unbiased_hutchinson_stablerank_and_power_w1_bridge.py
 scale:
   seeds: [0, 1, 2, 3, 4]
   epochs: 120
@@ -78,7 +78,7 @@ baseline_check:
   uses_residual_skip: false
   pure_zero_weight_decay: true
 persistence_and_resume:
-  drive_backup_root: MyDrive/10-chamber-results/exp151-unbiased-hutchinson-stablerank-and-power-w1-bridge/
+  drive_backup_root: MyDrive/coherent-fitting-results/exp151-unbiased-hutchinson-stablerank-and-power-w1-bridge/
   env_var: DRIVE_RESULTS_DIR
   pre_launch_hydration: Pull existing checkpoints/metrics/learning_curves and resume/*.pt from DRIVE_RESULTS_DIR before opening streams.
   run_level_resume: Skip any run_key marked completed in checkpoints_exp151*.jsonl.

@@ -1,5 +1,5 @@
 # 03-exp137-hessian-cross-hessian-lockon.yaml
-# Paper 00 (`publish/00-coherent`) Experiment Configuration, Null Hypothesis & Resume Spec
+# Coherent Fitting Experiment Configuration, Null Hypothesis & Resume Spec
 setting_id: 03-exp137-hessian-cross-hessian-lockon
 exp_id: exp137
 slug: hessian-cross-hessian-lockon
@@ -34,7 +34,7 @@ audit_defects:
     kept, `CNN + ViT` at `wd == 0.0` is clean.
 - severity: single_seed
   detail: Inherits seed=0 from exp136.
-script: experiments/trials/137-diptych-hessian-cross-hessian-subspace-alignment/run.py
+script: experiments/scripts/run_exp137.py
 scale:
   metric_rows: 962
   source_checkpoints: Post-hoc spectral evaluation on saved exp136 float16 checkpoints
@@ -114,7 +114,7 @@ baseline_check:
   uses_residual_skip: true
   pure_zero_weight_decay: true
 persistence_and_resume:
-  drive_backup_root: MyDrive/10-chamber-results/<exp_id>/
+  drive_backup_root: MyDrive/coherent-fitting-results/<exp_id>/
   env_var: DRIVE_RESULTS_DIR
   colab_notebook_integration: Colab runner pre-hydrates existing results/ and resume/*.pt
     from Google Drive before execution, skips completed runs/epochs idempotently,
