@@ -7,6 +7,7 @@
 > **What does this repository prove?**
 > A direct proof answering *"Understanding deep learning requires rethinking generalization"* — in the practical setting.
 
+- **arXiv Preprint**: [arXiv:2612.13660](https://arxiv.org/abs/2612.13660)
 - **Compiled Paper PDF**: [`paper/main.pdf`](paper/main.pdf)
 - **Companion Website**: [https://grad13.github.io/coherent-fitting/](https://grad13.github.io/coherent-fitting/) (built into [`docs/`](docs/index.html))
 - **Standalone Lean 4 Formalization (Mathlib `v4.35.0`, `0 sorry`)**: [`lean/`](lean/)
@@ -48,8 +49,11 @@ Written with the assistance of AI agents, whom I gratefully acknowledge; the ide
 @article{hamaguchi2026coherent,
   title  = {Why Does Deep Learning Generalize? Coherent Fitting},
   author = {Hamaguchi, Takuo},
-  year   = {2026},
-  note   = {Manuscript, standalone Lean 4 / Mathlib v4.35.0 formalization (0 sorry), and 12-suite Colab reproduction archive}
+  year          = {2026},
+  eprint        = {2612.13660},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  note          = {Manuscript, standalone Lean 4 / Mathlib v4.35.0 formalization (0 sorry), and 12-suite Colab reproduction archive}
 }
 ```
 
