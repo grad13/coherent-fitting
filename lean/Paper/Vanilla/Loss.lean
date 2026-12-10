@@ -9,7 +9,7 @@ import Mathlib.Tactic
 
 /-! # Paper.Vanilla.Loss — Finite Classification Dataset, Softmax & Multiclass Cross-Entropy Loss -/
 
-namespace Paper.Shared
+namespace Paper.Vanilla
 
 open scoped BigOperators
 
@@ -123,4 +123,4 @@ theorem vanillaCELoss_properties {C : ℕ} (z : Fin C → ℝ) (y : Fin C) :
 
 end
 end
-end Paper.Shared
+end Paper.Vanilla

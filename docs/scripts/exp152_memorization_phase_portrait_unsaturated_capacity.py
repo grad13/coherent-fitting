@@ -40,7 +40,7 @@ for _cand_dir in (SCRIPT_DIR, SCRIPT_DIR.parent, SCRIPT_DIR.parent.parent / "fle
 
 from npz_store import StructuredNPZStore  # noqa: E402
 
-DEFAULT_CONFIG_PATH = (SCRIPT_DIR / "config.yaml") if (SCRIPT_DIR / "config.yaml").is_file() else (SCRIPT_DIR.parent / "settings" / "13-exp152-memorization-phase-portrait-unsaturated-capacity.yaml")
+DEFAULT_CONFIG_PATH = SCRIPT_DIR / "config.yaml"
 DEFAULT_RESULTS_DIR = SCRIPT_DIR / "results"
 DEFAULT_DATA_DIR = Path(os.environ.get("DATA_DIR", os.environ.get("DATA_ROOT", str(SCRIPT_DIR / "data"))))
 DEFAULT_MYDRIVE_ROOT = Path("/content/drive/MyDrive")

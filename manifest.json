@@ -10,9 +10,9 @@
   "github_repo": "grad13/coherent-fitting",
   "arxiv_id": "2612.13660",
   "lean_verification": {
-    "modules": 65,
+    "modules": 151,
     "total_declarations": 2032,
-    "axiom_gate_declarations": 1616,
+    "axiom_gate_declarations": 1766,
     "sorry_count": 0,
     "standard_axioms": [
       "propext",
@@ -24,7 +24,7 @@
     "1_latex_paper": "paper/main.pdf",
     "2_companion_site": "docs/index.html",
     "3_lean_entrypoint": "lean/Paper.lean",
-    "3b_lean_vanilla_setting": "lean/Paper/Shared.lean",
+    "3b_lean_vanilla_setting": "lean/Paper/Vanilla/Optimizer.lean",
     "4_experiments_root": "experiments"
   },
   "chapters": [
@@ -33,7 +33,7 @@
       "title": "Section 2.1. Architecture: Kronecker Structure and Cancellation Tension",
       "latex": "paper/main.pdf",
       "site_html": "ch1-multistage.html",
-      "lean_module": "lean/Paper/Ch1.lean",
+      "lean_module": "lean/Paper/Chapters/Ch1_KroneckerAndAlignment.lean",
       "statements": [
         {
           "id": "Theorem 2.1",
@@ -116,7 +116,7 @@
       "title": "Section 2.2. Bridge I: Cross-Hessian Coupling",
       "latex": "paper/main.pdf",
       "site_html": "ch2-cross-hessian-eos.html",
-      "lean_module": "lean/Paper/Ch2.lean",
+      "lean_module": "lean/Paper/Chapters/Ch2_SingularValley.lean",
       "statements": [
         {
           "id": "Theorem 2.11",
@@ -158,7 +158,7 @@
       "title": "Section 2.3. Bridge II: Discrete Holonomy",
       "latex": "paper/main.pdf",
       "site_html": "ch3-discrete-holonomy.html",
-      "lean_module": "lean/Paper/Ch3.lean",
+      "lean_module": "lean/Paper/Chapters/Ch3_HolonomyCommutator.lean",
       "statements": [
         {
           "id": "Theorem 2.16",
@@ -227,7 +227,7 @@
       "title": "Section 2.4. Data: Weighted Laplacian and Multiscale Hierarchy",
       "latex": "paper/main.pdf",
       "site_html": "ch4-data-geometry.html",
-      "lean_module": "lean/Paper/Ch4.lean",
+      "lean_module": "lean/Paper/Chapters/Ch4_DataPoincare.lean",
       "statements": [
         {
           "id": "Theorem 2.21",
@@ -264,7 +264,7 @@
       "title": "Section 2.5. Coherent Fitting Process (The Cancellation-Tension Ratchet)",
       "latex": "paper/main.pdf",
       "site_html": "ch5-coherent-fitting.html",
-      "lean_module": "lean/Paper/Ch5.lean",
+      "lean_module": "lean/Paper/Chapters/Ch5_CoherentFitting.lean",
       "statements": [
         {
           "id": "Theorem 2.28(1) & (3)",
@@ -331,15 +331,15 @@
       "title": "Section 2.5 (Bridge 5A). Finite-Pool Variance Compression & Multilayer Bootstrap",
       "latex": "paper/main.pdf",
       "site_html": "ch5-coherent-fitting.html",
-      "lean_module": "lean/Paper/Ch5Bridge5A.lean",
+      "lean_module": "lean/Paper/Chapters/Ch5_CoherentFitting.lean",
       "statements": [
         {
           "id": "Theorem 2.28 (Part 1 / Bridge 5A)",
           "title": "Finite-Pool i.i.d. 1/m_s Variance Compression and Non-Circular Multilayer Bootstrap",
           "lean_theorems": [
-            "Paper.Ch5Bridge5A.theorem_5_2_part1_expected_transverse_leakage_bound",
-            "Paper.Ch5Bridge5A.uniform_iid_pool_minibatch_variance_compression",
-            "Paper.Ch5Bridge5A.theorem_3_2_noncircular_closure"
+            "Paper.Math.Bootstrap.theorem_5_2_part1_expected_transverse_leakage_bound",
+            "Paper.Math.Bootstrap.uniform_iid_pool_minibatch_variance_compression",
+            "Paper.Math.Bootstrap.theorem_3_2_noncircular_closure"
           ],
           "experiments": [
             "exp143",
@@ -357,14 +357,14 @@
       "title": "Section 2.5 (Bridge 5B). Non-Catapult EoS vs. Centered Subspace-Tube Holonomy",
       "latex": "paper/main.pdf",
       "site_html": "ch5-coherent-fitting.html",
-      "lean_module": "lean/Paper/Ch5Bridge5B.lean",
+      "lean_module": "lean/Paper/Chapters/Ch5_CoherentFitting.lean",
       "statements": [
         {
           "id": "Theorem 2.28 (Part 2 / Bridge 5B)",
           "title": "Non-Catapult Step-Size Window (0 < eta < eta_cat) and Centered orthComplProj Dynamic EoS + Holonomy",
           "lean_theorems": [
-            "Paper.Ch5Bridge5B.dynamic_eos_vs_bounded_displacement_regime_dichotomy",
-            "Paper.Ch5Bridge5B.theorem_5B_6_end_to_end_dynamic_eos_holonomy_from_t0"
+            "Paper.Math.DynamicEoS.dynamic_eos_vs_bounded_displacement_regime_dichotomy",
+            "Paper.Math.DynamicEoS.theorem_5B_6_end_to_end_dynamic_eos_holonomy_from_t0"
           ],
           "experiments": [
             "exp136",
@@ -387,21 +387,21 @@
       "title": "Section 2.5 (Bridge 5C). Dynamic Stage Splitting, Multiclass Softmax Attenuation & Cross-Stage Interference",
       "latex": "paper/main.pdf",
       "site_html": "ch5-coherent-fitting.html",
-      "lean_module": "lean/Paper/Ch5Bridge5C.lean",
+      "lean_module": "lean/Paper/Chapters/Ch5_CoherentFitting.lean",
       "statements": [
         {
           "id": "Theorem 2.28(3), Cor. 2.29 & Prop. 2.31 (Bridge 5C)",
           "title": "CE Fisher Exponential Release, Multiclass Coarse Softmax Attenuation, ReLU/tanh Interference & Converses",
           "lean_theorems": [
-            "Paper.Ch5Bridge5C.ce_fisher_weight_le_four_exp_neg_mul_at_zero",
-            "Paper.Ch5Bridge5C.ce_saturation_releases_tau_ceiling",
-            "Paper.Ch5Bridge5C.coarse_superclass_softmax_hessian_attenuation_and_fine_drive",
-            "Paper.Ch5Bridge5C.concreteCrossStageKappaRet",
-            "Paper.Ch5Bridge5C.nonlinear_cross_stage_retention_discharge",
-            "Paper.Ch5Bridge5C.k_stage_dynamic_splitting_chain",
-            "Paper.Ch5Bridge5C.k_stage_coherent_fitting_and_noisy_separation",
-            "Paper.Ch5Bridge5C.k_stage_coherent_fitting_canonical_window",
-            "Paper.Ch5Bridge5C.squared_loss_splitting_converse"
+            "Paper.Math.Splitting.Multistage.ce_fisher_weight_le_four_exp_neg_mul_at_zero",
+            "Paper.Math.Splitting.Multistage.ce_saturation_releases_tau_ceiling",
+            "Paper.Math.Splitting.Multistage.coarse_superclass_softmax_hessian_attenuation_and_fine_drive",
+            "Paper.Math.Splitting.Multistage.concreteCrossStageKappaRet",
+            "Paper.Math.Splitting.Multistage.nonlinear_cross_stage_retention_discharge",
+            "Paper.Math.Splitting.Multistage.k_stage_dynamic_splitting_chain",
+            "Paper.Math.Splitting.Multistage.k_stage_coherent_fitting_and_noisy_separation",
+            "Paper.Math.Splitting.Multistage.k_stage_coherent_fitting_canonical_window",
+            "Paper.Math.Splitting.Multistage.squared_loss_splitting_converse"
           ],
           "experiments": [
             "exp143",
@@ -420,27 +420,28 @@
     },
     {
       "id": "ch5d",
-      "title": "Section 2.5 (Bridge 5D). Strict 4-Assumption Master Ratchet on VanillaSetting",
+      "title": "Section 2.5 (Bridge 5D). 4-Assumption Master Ratchet on VanillaSetting",
       "latex": "paper/main.pdf",
       "site_html": "ch5-coherent-fitting.html",
-      "lean_module": "lean/Paper/Ch5Bridge5D.lean",
+      "lean_module": "lean/Paper.lean",
       "statements": [
         {
           "id": "Assumption 2.27, Theorem 2.28 & Cor. 2.29 (Bridge 5D)",
-          "title": "Strict 4-Assumption VanillaSetting Master Ratchet, Azuma-Hoeffding Hitting & Pythagorean Stage Handoff",
+          "title": "4-Assumption VanillaSetting Master Ratchet, Azuma-Hoeffding Hitting & Pythagorean Stage Handoff",
           "lean_theorems": [
-            "Paper.Ch5Bridge5D.VanillaStageArchitecture",
-            "Paper.Ch5Bridge5D.StandingAssumption1_StepSize",
-            "Paper.Ch5Bridge5D.StandingAssumption2_DistinctMiniBatch",
-            "Paper.Ch5Bridge5D.StandingAssumption3_SmallFullRankInit",
-            "Paper.Ch5Bridge5D.StandingAssumption4_DataLaplacian",
-            "Paper.Ch5Bridge5D.vanilla_coherent_fitting_strict_four_assumptions",
-            "Paper.Ch5Bridge5D.trajectory_tube_residence_and_joint_union_bound",
-            "Paper.Ch5Bridge5D.four_assumptions_nonvacuous_witness",
-            "Paper.Ch5Bridge5D.pythagorean_stage_handoff_strict_contraction",
-            "Paper.Ch5Bridge5D.first_exit_local_tube_bootstrap",
-            "Paper.Ch5Bridge5D.stochastic_snr_implies_stage_margin_growth",
-            "Paper.Ch5Bridge5D.theorem_5D_four_premise_pythagorean_ratchet"
+            "Paper.CoherentFitting.VanillaStageArchitecture",
+            "Paper.CoherentFitting.StandingAssumption1_StepSize",
+            "Paper.CoherentFitting.StandingAssumption2_DistinctMiniBatch",
+            "Paper.CoherentFitting.StandingAssumption3_SmallFullRankInit",
+            "Paper.CoherentFitting.StandingAssumption4_DataLaplacian",
+            "Paper.CoherentFitting.vanilla_coherent_fitting_strict_four_assumptions",
+            "Paper.CoherentFitting.trajectory_tube_residence_and_joint_union_bound",
+            "Paper.CoherentFitting.four_assumptions_nonvacuous_witness",
+            "Paper.CoherentFitting.four_assumptions_richer_nonvacuous_witness",
+            "Paper.CoherentFitting.pythagorean_stage_handoff_strict_contraction",
+            "Paper.CoherentFitting.first_exit_local_tube_bootstrap",
+            "Paper.CoherentFitting.stochastic_snr_implies_stage_margin_growth",
+            "Paper.CoherentFitting.theorem_5D_four_premise_pythagorean_ratchet"
           ],
           "experiments": [
             "exp143",
@@ -464,19 +465,19 @@
       "title": "Canonical VanillaSetting (ReLU/tanh Finite-Depth MLP, Softmax CE & Plain Finite-Step SGD)",
       "latex": "paper/main.pdf",
       "site_html": "lean.html",
-      "lean_module": "lean/Paper/Shared.lean",
+      "lean_module": "lean/Paper/Math/Core/Base.lean",
       "statements": [
         {
           "id": "VanillaSetting & Microscopic Slices",
           "title": "Canonical ReLU/tanh MLP Forward/Backprop, Softmax CE Gradient, Finite-Step SGD & First-Layer Unit Slices",
           "lean_theorems": [
-            "Paper.Shared.VanillaActivation",
-            "Paper.Shared.vanillaActivation_deriv_spec",
-            "Paper.Shared.VanillaSetting",
-            "Paper.Shared.vanillaCELoss_properties",
-            "Paper.Shared.vanillaCESGDTraj_euclid_eq_sgdStep",
-            "Paper.Shared.vanillaFirstLayerUnitWeight_step_eq",
-            "Paper.Shared.vanillaFirstLayerPairHalfDiff_norm_sq_le_orthCompl"
+            "Paper.Vanilla.VanillaActivation",
+            "Paper.Vanilla.vanillaActivation_deriv_spec",
+            "Paper.Vanilla.VanillaSetting",
+            "Paper.Vanilla.vanillaCELoss_properties",
+            "Paper.Vanilla.vanillaCESGDTraj_euclid_eq_sgdStep",
+            "Paper.Vanilla.vanillaFirstLayerUnitWeight_step_eq",
+            "Paper.Vanilla.vanillaFirstLayerPairHalfDiff_norm_sq_le_orthCompl"
           ],
           "experiments": []
         }

@@ -1,6 +1,6 @@
 module
 
-public import Paper.Shared.Primitives
+public import Paper.Math.Core.Primitives
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -8,7 +8,7 @@ import Mathlib.Tactic
 
 /-! # Paper.Vanilla.Activation — Canonical Activation Family (`relu` / `tanh`) & Exact Derivative Spec -/
 
-namespace Paper.Shared
+namespace Paper.Vanilla
 
 @[expose] public section
 noncomputable section
@@ -22,7 +22,7 @@ inductive VanillaActivation where
 
 /-- Pointwise evaluation of a `VanillaActivation`. -/
 def VanillaActivation.eval : VanillaActivation → (ℝ → ℝ)
-  | .relu => Paper.Shared.relu
+  | .relu => Paper.Vanilla.relu
   | .tanh => Real.tanh
 
 /-- Pointwise derivative / subderivative of a `VanillaActivation` (`1_{x > 0}` for `relu`, `1 - tanh(x)²` for `tanh`). -/
@@ -45,20 +45,20 @@ theorem vanillaActivation_deriv_spec :
     refine h.congr_deriv ?_
     dsimp only
     field_simp [hc]
-  · change HasDerivAt Paper.Shared.relu (if 0 < x then 1 else 0) x
+  · change HasDerivAt Paper.Vanilla.relu (if 0 < x then 1 else 0) x
     rcases lt_or_gt_of_ne hx with hlt | hgt
     · have hneg : ¬ (0 < x) := not_lt.mpr hlt.le
       simp only [hneg, ↓reduceIte]
-      have hev : Filter.EventuallyEq (nhds x) Paper.Shared.relu (fun _ : ℝ => (0 : ℝ)) := by
+      have hev : Filter.EventuallyEq (nhds x) Paper.Vanilla.relu (fun _ : ℝ => (0 : ℝ)) := by
         filter_upwards [isOpen_Iio.mem_nhds hlt] with y (hy : y < 0)
         exact max_eq_right hy.le
       exact (hasDerivAt_const x (0 : ℝ)).congr_of_eventuallyEq hev
     · simp only [hgt, ↓reduceIte]
-      have hev : Filter.EventuallyEq (nhds x) Paper.Shared.relu (fun y : ℝ => y) := by
+      have hev : Filter.EventuallyEq (nhds x) Paper.Vanilla.relu (fun y : ℝ => y) := by
         filter_upwards [isOpen_Ioi.mem_nhds hgt] with y (hy : 0 < y)
         exact max_eq_left hy.le
       exact (hasDerivAt_id x).congr_of_eventuallyEq hev
 
 end
 end
-end Paper.Shared
+end Paper.Vanilla

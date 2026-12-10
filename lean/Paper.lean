@@ -1,22 +1,28 @@
 module
 
-public import Paper.Shared
-public import Paper.Ch1
-public import Paper.Ch2
-public import Paper.Ch3
-public import Paper.Ch4
-public import Paper.Ch5
-public import Paper.Ch5Bridge5A
-public import Paper.Ch5Bridge5B
-public import Paper.Ch5Bridge5C
-public import Paper.Ch5Bridge5D
+public import Paper.Math.Core.Base
+public import Paper.Assumptions
+public import Paper.Derived.PointLocal
+public import Paper.Derived.Trajectory
+public import Paper.Chapters.Ch1_KroneckerAndAlignment
+public import Paper.Chapters.Ch2_SingularValley
+public import Paper.Chapters.Ch3_HolonomyCommutator
+public import Paper.Chapters.Ch4_DataPoincare
+public import Paper.Chapters.Ch5_CoherentFitting
+public import Paper.Witnesses.Common.Helpers
+public import Paper.Witnesses.Witness1.Instance
+public import Paper.Witnesses.Witness2.Instance
 
 /-!
-# Paper — Standalone Lean 4 Formalisation of the Monograph Statements
+# Paper — Standalone Lean 4 Formalization of *Why Does Deep Learning Generalize? Coherent Fitting*
 
-Self-contained Lean 4 formalisation depending solely on Mathlib v4.35.0. Each
-`Paper.ChX` module formalises the theorems and supporting multi-layer, dynamic-EoS,
-and stage-splitting closures of Chapters 1–5 (`Ch1`–`Ch5` and `Ch5Bridge5A`–`Ch5Bridge5D`)
-together with the minimal definitions and lemmas required to prove them (`0` `sorry`,
-standard axioms `propext`, `Classical.choice`, and `Quot.sound` only).
+Strict 5-layer one-way architecture (`0` `sorry`, `0` `admit`, standard foundational axioms only):
+- **Layer 0 (`Paper/Math/**`, `Paper/Vanilla/**`)**: Assumption-free mathematical foundations and
+  canonical `ReLU`/`tanh` multilayer network + Softmax CE + finite-step SGD definitions.
+- **Layer 1 (`Paper/Assumptions.lean`)**: Single centralized source of assumptions across all
+  chapters (four standing assumptions `A1`–`A4`, zero proofs).
+- **Layer 2 (`Paper/Derived/**`)**: Chapter-spanning derived lemmas.
+- **Layer 3 (`Paper/Chapters/Ch1..Ch5`)**: Chapter theorems (`Ch1`–`Ch5`) and flagship master
+  theorem `vanilla_coherent_fitting_strict_four_assumptions`.
+- **Layer 4 (`Paper/Witnesses/**`)**: Constructive 2-layer `ReLU` non-vacuity witnesses.
 -/

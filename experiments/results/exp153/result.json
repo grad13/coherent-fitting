@@ -29,23 +29,24 @@
   "controls": [
     {
       "name": "S0_identical_ctrl",
-      "passed": true,
       "value": 0.0,
-      "threshold": 1e-06
+      "threshold": "1e-06",
+      "passed": true
     },
     {
       "name": "c2_balanced_50_50_prior",
-      "passed": true,
       "value": 50,
-      "expected": 50
+      "threshold": "50",
+      "passed": true
     },
     {
       "name": "strict_wd0_momentum0",
-      "passed": true,
       "value": {
         "momentum": 0.0,
         "weight_decay": 0.0
-      }
+      },
+      "threshold": "exact",
+      "passed": true
     }
   ],
   "condition_summaries": [

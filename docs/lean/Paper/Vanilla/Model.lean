@@ -5,7 +5,7 @@ import Mathlib.Tactic
 
 /-! # Paper.Vanilla.Model — Arbitrary-Depth MLP Architecture, Euclidean Space & Reverse-Mode Backprop -/
 
-namespace Paper.Shared
+namespace Paper.Vanilla
 
 open Matrix
 open scoped BigOperators
@@ -94,4 +94,4 @@ def vanillaBackpropGrad (cfg : VanillaModelConfig) (θ : VanillaParams cfg)
 
 end
 end
-end Paper.Shared
+end Paper.Vanilla

@@ -1,5 +1,4 @@
 {
-  "status": "completed",
   "protocol_version": "1.0",
   "trial_id": "152",
   "exp_id": "exp152",
@@ -20,21 +19,21 @@
   "controls": [
     {
       "name": "identical_batch_commutator_zero",
-      "passed": true,
       "value": "0.00e+00",
-      "threshold": "< 1e-6"
+      "threshold": "< 1e-6",
+      "passed": true
     },
     {
       "name": "strict_wd0_momentum0",
-      "passed": true,
       "value": "wd=0.0, momentum=0.0",
-      "threshold": "wd == 0.0 and momentum == 0.0"
+      "threshold": "wd == 0.0 and momentum == 0.0",
+      "passed": true
     },
     {
       "name": "zero_norm_zero_skip_layers",
-      "passed": true,
       "value": "CNNFlat_relu_w32,CNNFlat_relu_w64,CNNFlat_tanh_w32,CNNFlat_tanh_w64,MLP_relu_w256,MLP_tanh_w256",
-      "threshold": "0 norm layers and 0 residual skips"
+      "threshold": "0 norm layers and 0 residual skips",
+      "passed": true
     }
   ],
   "condition_summaries": [

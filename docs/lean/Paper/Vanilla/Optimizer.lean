@@ -5,7 +5,7 @@ import Mathlib.Tactic
 
 /-! # Paper.Vanilla.Optimizer — Pure Vanilla Mini-Batch CE-SGD Optimizer, `VanillaSetting` & Trajectory Bridge -/
 
-namespace Paper.Shared
+namespace Paper.Vanilla
 
 open scoped BigOperators
 
@@ -89,4 +89,4 @@ theorem vanillaCESGDTraj_euclid_eq_sgdStep
 
 end
 end
-end Paper.Shared
+end Paper.Vanilla

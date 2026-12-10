@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-DEFAULT_CONFIG_PATH = (SCRIPT_DIR / "config.yaml") if (SCRIPT_DIR / "config.yaml").is_file() else (SCRIPT_DIR.parent / "settings" / "14-exp153-genuine-subeos-valley-holonomy-balanced-hierarchy.yaml")
+DEFAULT_CONFIG_PATH = SCRIPT_DIR / "config.yaml"
 DEFAULT_RESULTS_DIR = SCRIPT_DIR / "results"
 DEFAULT_STATUS_PATH = SCRIPT_DIR / "status.json"
 DEFAULT_DATA_DIR = Path(
