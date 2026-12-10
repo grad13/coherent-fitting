@@ -1,6 +1,9 @@
 module
 
 public import Paper.Chapters.Ch5_CoherentFitting
+public import Paper.Witnesses.Common.TwoLayerReLU
+public import Paper.Witnesses.Common.TwoLayerSwapSubspace
+public import Paper.Witnesses.Common.WitnessA4Helpers
 import Mathlib.Tactic
 
 /-!
@@ -8,7 +11,7 @@ import Mathlib.Tactic
 
 Shared Euclidean norm, coordinate-projection, `k_copy = 2` commutator/Taylor, exponential error,
 and polymorphic single-stage (`K = 1`) joint-success probability helper lemmas used by both
-`Witness1Instance` and `Witness2Instance`.
+`TwoClassReLU`, `ThreeClassNoisyReLU`, and `TwoClassTanh`.
 -/
 
 namespace Paper.CoherentFitting
@@ -197,7 +200,7 @@ lemma single_stage_joint_good_prob_ge
   have hmaster_joint :
       1 - (((1 : ℕ) : ℝ) * A4.δ_stage + A4.δ_noisy) ≤ ∑ ω ∈ jointGoodFull, P_tot ω :=
     (vanilla_coherent_fitting_strict_four_assumptions
-      setting θ₀ arch A2 A1 A3 A4).2.2.2.2.2.2.2.1.2.2.2.1
+      setting θ₀ arch A2 A1 A3 A4).jointSuccessEventGuarantee.2.2.1
   have hP_nn : ∀ ω, 0 ≤ P_tot ω := fun ω =>
     prodProb_nonneg (fun B => by dsimp [Paper.Ch5.finitePoolBatchProb]; positivity)
       A4.totalSteps ω

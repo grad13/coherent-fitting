@@ -1,7 +1,5 @@
 module
 
-public import Paper.Math.Spectral.SchurSingularValley
-public import Paper.Math.Spectral.SpectralMoorePenrose
 public import Paper.Assumptions
 public import Paper.Derived.PointLocal
 import Mathlib.Tactic

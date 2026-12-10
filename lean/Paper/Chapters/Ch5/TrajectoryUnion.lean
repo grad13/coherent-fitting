@@ -240,28 +240,32 @@ lemma ch5_trajectory_hitting_dilution_and_handoff
     stage_hitting_and_retention_of_prefix arch A1 A3 A4 htrans_η hret_loc hbuf_η
       hbatch_prob_sum hsnr_dir hcumK hcum_succ hcum_lt hcum_mono
   have hm_noisy_θ0_lt : arch.m_noisy_of θ₀ < arch.γ_mem := A3.hm_noisy0_lt
-  have hG_priv_pos : 0 < arch.derivedNoisyStepLip := by
-    unfold VanillaStageArchitecture.derivedNoisyStepLip
-    exact lt_of_lt_of_le zero_lt_one (le_max_left _ _)
+  have hG_priv_pos : 0 < A4.L_noisy_ball := A4.hL_noisy_ball_pos
   have hn_pos_nat : 0 < n_pool := lt_of_lt_of_le (by decide : 0 < 2) setting.data.hn_samples
   have hβ_noisy_pos : 0 < A4.β_noisy := by
-    unfold StandingAssumption4_DataLaplacian.β_noisy VanillaStageArchitecture.derivedNoisyStepLip
-    exact div_pos (lt_of_lt_of_le zero_lt_one (le_max_left _ _)) (Nat.cast_pos.mpr hn_pos_nat)
+    unfold StandingAssumption4_DataLaplacian.β_noisy
+    exact div_pos A4.hL_noisy_ball_pos (Nat.cast_pos.mpr hn_pos_nat)
   have hT_mem_pos : 0 < T_mem :=
     Nat.ceil_pos.mpr
       (div_pos (sub_pos.mpr hm_noisy_θ0_lt) (mul_pos hη hβ_noisy_pos))
   have hpool_θ0 :
-      (A4.totalSteps : ℝ) * (η * arch.derivedNoisyStepLip) <
+      (A4.totalSteps : ℝ) * (η * A4.L_noisy_ball) <
         (n_pool : ℝ) * (arch.γ_mem - arch.m_noisy_of θ₀) := by
-    have htot_nn : 0 ≤ (A4.totalSteps : ℝ) * (η * arch.derivedNoisyStepLip) := by
-      positivity
-    have h1 : (A4.totalSteps : ℝ) * (η * arch.derivedNoisyStepLip) ≤
-        2 * (A4.totalSteps : ℝ) * (η * arch.derivedNoisyStepLip) := by linarith
+    have htot_nn : 0 ≤ (A4.totalSteps : ℝ) * (η * A4.L_noisy_ball) := by
+      have := hG_priv_pos.le; positivity
+    have h1 : (A4.totalSteps : ℝ) * (η * A4.L_noisy_ball) ≤
+        2 * (A4.totalSteps : ℝ) * (η * A4.L_noisy_ball) := by linarith
     exact h1.trans_lt A4.hpool_capacity
   have hT_lt_Tmem : A4.totalSteps < T_mem :=
     sample_dilution_derives_T_lt_T_mem
       hη hβ_noisy_pos hG_priv_pos hm_noisy_θ0_lt
       le_rfl hpool_θ0
+  have htube_init : ∀ s : Fin K, A4.TubeStayInv s 0 θ₀ := by
+    intro s
+    dsimp [StandingAssumption4_DataLaplacian.TubeStayInv]
+    split_ifs with h
+    · exact h.2
+    · simp
   let T_tot := A4.totalSteps
   let P_tot := prodProb (Paper.Ch5.finitePoolBatchProb n_pool m_b) T_tot
   have hP_tot_nn : ∀ ω : Fin T_tot → Ω, 0 ≤ P_tot ω :=
@@ -325,7 +329,7 @@ lemma ch5_trajectory_hitting_dilution_and_handoff
         arch.InStageActive s (prefixStochTraj (vanillaStochStep setting) θ₀ ω t ht) := by
       intro t ht s
       exact ((prefixStochTraj_inStageActive arch A1 A4 (start_step := 0) (N := T_tot)
-        (by omega) θ₀ (by simp) (fun _ => by simp) ω t ht).2.2 s).2
+        (by omega) θ₀ (by simp) htube_init ω t ht).2.2 s).2
     have hnoisy_all : ∀ (t : ℕ) (ht : t ≤ T_tot),
         arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀ ω t ht) < arch.γ_mem := by
       intro t ht
@@ -401,7 +405,7 @@ lemma ch5_trajectory_hitting_dilution_and_handoff
         arch.InStageActive s (prefixStochTraj (vanillaStochStep setting) θ₀ ω_ext t ht) := by
     intro ω_ext t ht s
     exact ((prefixStochTraj_inStageActive arch A1 A4 (start_step := 0) (N := A4.totalSteps + 2)
-      (by omega) θ₀ (by simp) (fun _ => by simp) ω_ext t ht).2.2 s).2
+      (by omega) θ₀ (by simp) htube_init ω_ext t ht).2.2 s).2
   have hseed_full :
       ∀ (ω : Fin T_tot → Ω) (s : Fin K) (t : ℕ) (ht : t ≤ T_tot),
         0 < (1 - η * A4.L_trans s) ^ t * A3.δ_init s ∧
@@ -410,7 +414,7 @@ lemma ch5_trajectory_hitting_dilution_and_handoff
     intro ω s t ht
     have hstay_ω :=
       prefixStochTraj_inStageActive arch A1 A4 (start_step := 0) (N := T_tot)
-        (by omega) θ₀ (by simp) (fun _ => by simp) ω
+        (by omega) θ₀ (by simp) htube_init ω
     let s_seq : ℕ → ℝ := fun u =>
       if hu : u ≤ T_tot then
         A3.s_pos_of s (prefixStochTraj (vanillaStochStep setting) θ₀ ω u hu)

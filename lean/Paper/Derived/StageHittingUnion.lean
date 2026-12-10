@@ -115,19 +115,15 @@ lemma stage_hitting_and_retention_of_prefix
     le_trans (le_of_lt (hcum_lt s)) hTnext_le_tot
   have hpre_stay :=
     prefixStochTraj_inStageActive arch A1 A4 (start_step := 0) (N := A4.cumSteps s.val)
-      (by omega) θ₀ (by simp) (fun _ => by simp) ω_pre
+      (by omega) θ₀ (by simp) (A4_TubeStayInv_zero A4) ω_pre
   have hθ_start_bounds := hpre_stay (A4.cumSteps s.val) le_rfl
   have hθ_start_ball_lin :
       ‖vanillaParamsToEuclid θ_start - vanillaParamsToEuclid arch.θ_ref‖ ≤
         ‖vanillaParamsToEuclid θ₀ - vanillaParamsToEuclid arch.θ_ref‖ +
-          (A4.cumSteps s.val : ℝ) * (η * arch.derivedStepGradCap) := by
+          (A4.cumSteps s.val : ℝ) * (η * A4.G_ball) := by
     simpa using hθ_start_bounds.1
-  have hθ_start_tube_lin : ∀ j : Fin K,
-      ‖Paper.Math.DynamicEoS.orthComplProj (arch.U j.castSucc)
-        (vanillaParamsToEuclid θ_start)‖ ≤
-        ‖Paper.Math.DynamicEoS.orthComplProj (arch.U j.castSucc) (vanillaParamsToEuclid θ₀)‖ +
-          (A4.cumSteps s.val : ℝ) * (η * arch.leak_trans j) := fun j => by
-    simpa using (hθ_start_bounds.2.2 j).1
+  have hθ_start_inv : ∀ j : Fin K, A4.TubeStayInv j (A4.cumSteps s.val) θ_start :=
+    fun j => by simpa [Nat.zero_add] using (hθ_start_bounds.2.2 j).1
   have hθ_start_act : arch.InStageActive s θ_start := (hθ_start_bounds.2.2 s).2
   have hmid_stay : ∀ (ω : Fin N_s → Ω) (k : ℕ) (hk : k ≤ N_s),
       arch.InStageActive s
@@ -137,7 +133,7 @@ lemma stage_hitting_and_retention_of_prefix
       have : A4.cumSteps s.val + N_s = A4.cumSteps (s.val + 1) := (hcum_succ s).symm
       omega
     exact ((prefixStochTraj_inStageActive arch A1 A4 hNs_budget θ_start
-      hθ_start_ball_lin hθ_start_tube_lin ω k hk).2.2 s).2
+      hθ_start_ball_lin hθ_start_inv ω k hk).2.2 s).2
   have hentry_floor : A4.stageEntryFloor s ≤ arch.stageMarginObs s θ_start := by
     dsimp [StandingAssumption4_DataLaplacian.stageEntryFloor, θ_start]
     suffices h : ∀ (k : ℕ) (hk : k ≤ A4.cumSteps s.val),

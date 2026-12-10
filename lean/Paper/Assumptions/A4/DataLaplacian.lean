@@ -83,33 +83,70 @@ structure StandingAssumption4_DataLaplacian
   /-- Per-stage Azuma–Hoeffding failure budget `0 < δ_stage`. -/
   δ_stage : ℝ
   hδ_stage_pos : 0 < δ_stage
-  /-- Explicit operational-ball & stage-tube horizon stay budgets anchored directly at `θ₀`. -/
+  /-- Tight 1-step Euclidean gradient-norm cap on `arch.InHorizonBall` (replaces coarse
+  `derivedStepGradCap` so finite `O(1)` step sizes & `O(1)` margin growth are not crushed). -/
+  G_ball : ℝ
+  hG_ball_bd : ∀ (θ : VanillaParams setting.model)
+      (B : Fin setting.opt.batchSize → Fin setting.data.n_samples),
+    arch.InHorizonBall θ →
+    ‖vanillaEuclidMiniBatchCEGrad setting B (vanillaParamsToEuclid θ)‖ ≤ G_ball
+  /-- 1-step transverse `U_s^⊥` contraction rate `μ_trans ≥ 0` and transverse leakage `G_trans`.
+  When `μ_trans > 0` and `G_trans ≤ μ_trans * δ_tube`, tube residence holds inductively for
+  arbitrarily large horizons `T`; when `μ_trans = 0`, transverse separation `G_trans ≪ G_ball`
+  or the finite-sum fallback applies. -/
+  μ_trans : Fin K → ℝ
+  G_trans : Fin K → ℝ
+  hμ_trans_nn : ∀ s : Fin K, 0 ≤ μ_trans s
+  hη_μ_trans_le1 : ∀ s : Fin K, setting.opt.η * μ_trans s ≤ 1
+  htube_step_loc : ∀ (s : Fin K) (θ : VanillaParams setting.model)
+      (B : Fin setting.opt.batchSize → Fin setting.data.n_samples),
+    arch.InStageActive s θ →
+    ‖Paper.Math.DynamicEoS.orthComplProj (arch.U s.castSucc)
+        (vanillaParamsToEuclid (vanillaCESGDStep setting B θ))‖ ≤
+      (1 - setting.opt.η * μ_trans s) *
+        ‖Paper.Math.DynamicEoS.orthComplProj (arch.U s.castSucc) (vanillaParamsToEuclid θ)‖ +
+        setting.opt.η * G_trans s
+  /-- Tight 1-step noisy-margin increment cap on `arch.InHorizonBall` (replaces coarse
+  `derivedNoisyStepLip` in `hnoisy_exp_dilution`, `hpool_capacity`, and `δ_noisy`). -/
+  L_noisy_ball : ℝ
+  hL_noisy_ball_pos : 0 < L_noisy_ball
+  hL_noisy_ball_bd : ∀ (θ : VanillaParams setting.model)
+      (B : Fin setting.opt.batchSize → Fin setting.data.n_samples),
+    arch.InHorizonBall θ →
+    |arch.noisyMarginStepDiff θ B| ≤ setting.opt.η * L_noisy_ball
+  /-- Operational-ball horizon stay budgets anchored at `θ₀` using tight `G_ball`. -/
   hTwarm_ball_budget :
     let T_warm_max : ℕ :=
       Paper.Ch1.warmupHorizon (arch.r_loc θ₀) A3.r_act setting.opt.η
         a_min ‖arch.b_coh‖ ξ_bar A3.γ_target
     ‖vanillaParamsToEuclid θ₀ - vanillaParamsToEuclid arch.θ_ref‖ +
-      (T_warm_max : ℝ) * (setting.opt.η * arch.derivedStepGradCap) ≤ arch.R_horizon
+      (T_warm_max : ℝ) * (setting.opt.η * G_ball) ≤ arch.R_horizon
   hball_horizon_budget :
     ‖vanillaParamsToEuclid θ₀ - vanillaParamsToEuclid arch.θ_ref‖ +
       ((canonicalCumSteps arch θ₀ G_stage β_s κ_pre δ_stage K + 2 : ℕ) : ℝ) *
-        (setting.opt.η * arch.derivedStepGradCap) ≤
+        (setting.opt.η * G_ball) ≤
       arch.R_horizon
+  /-- Stage-tube stay condition: either horizon-independent transverse self-stabilization
+  (`G_trans s ≤ μ_trans s * δ_tube`) or finite-horizon transverse separation (`G_trans ≪ G_ball`). -/
   htube_horizon_budget : ∀ s : Fin K,
-    ‖Paper.Math.DynamicEoS.orthComplProj (arch.U s.castSucc) (vanillaParamsToEuclid θ₀)‖ +
-      ((canonicalCumSteps arch θ₀ G_stage β_s κ_pre δ_stage K + 2 : ℕ) : ℝ) *
-        (setting.opt.η * arch.leak_trans s) ≤
-      arch.δ_tube s.castSucc
+    (G_trans s ≤ μ_trans s * arch.δ_tube s.castSucc ∧
+      ‖Paper.Math.DynamicEoS.orthComplProj (arch.U s.castSucc) (vanillaParamsToEuclid θ₀)‖ ≤
+        arch.δ_tube s.castSucc) ∨
+    (0 ≤ G_trans s ∧
+      ‖Paper.Math.DynamicEoS.orthComplProj (arch.U s.castSucc) (vanillaParamsToEuclid θ₀)‖ +
+        ((canonicalCumSteps arch θ₀ G_stage β_s κ_pre δ_stage K + 2 : ℕ) : ℝ) *
+          (setting.opt.η * G_trans s) ≤
+        arch.δ_tube s.castSucc)
   /-- Stochastic `1 / setting.data.n_samples` batch-expectation private dilution & pool capacity. -/
   hnoisy_exp_dilution : ∀ (θ : VanillaParams setting.model),
     arch.InHorizonBall θ →
     (∑ B : Fin setting.opt.batchSize → Fin setting.data.n_samples,
       Paper.Ch5.finitePoolBatchProb setting.data.n_samples setting.opt.batchSize B *
         arch.noisyMarginStepDiff θ B) ≤
-      setting.opt.η * (arch.derivedNoisyStepLip / (setting.data.n_samples : ℝ))
+      setting.opt.η * (L_noisy_ball / (setting.data.n_samples : ℝ))
   hpool_capacity :
     2 * ((canonicalCumSteps arch θ₀ G_stage β_s κ_pre δ_stage K : ℕ) : ℝ) *
-        (setting.opt.η * arch.derivedNoisyStepLip) <
+        (setting.opt.η * L_noisy_ball) <
       (setting.data.n_samples : ℝ) * (arch.γ_mem - arch.m_noisy_of θ₀)
 
 /-- Derived canonical stage step count `N_stage s`. -/
@@ -145,7 +182,27 @@ def StandingAssumption4_DataLaplacian.totalSteps
     (A4 : StandingAssumption4_DataLaplacian setting arch A1 A3) : ℕ :=
   A4.cumSteps K
 
-/-- Derived `1 / n_samples` noisy-margin drift cap `β_noisy = derivedNoisyStepLip / n_samples`. -/
+/-- Composable stage-tube stay invariant supporting both horizon-independent self-stabilization
+(`G_trans s ≤ μ_trans s * δ_tube`) and finite-horizon transverse separation. -/
+def StandingAssumption4_DataLaplacian.TubeStayInv
+    {setting : VanillaSetting} {K : ℕ}
+    {arch : VanillaStageArchitecture setting K}
+    {A2 : StandingAssumption2_DistinctMiniBatch setting arch}
+    {A1 : StandingAssumption1_StepSize setting arch A2}
+    {θ₀ : VanillaParams setting.model}
+    {A3 : StandingAssumption3_SmallFullRankInit setting arch A1 θ₀}
+    (A4 : StandingAssumption4_DataLaplacian setting arch A1 A3)
+    (s : Fin K) (step_idx : ℕ) (θ : VanillaParams setting.model) : Prop :=
+  if (A4.G_trans s ≤ A4.μ_trans s * arch.δ_tube s.castSucc ∧
+      ‖Paper.Math.DynamicEoS.orthComplProj (arch.U s.castSucc) (vanillaParamsToEuclid θ₀)‖ ≤
+        arch.δ_tube s.castSucc)
+  then arch.InStageTube s θ
+  else
+    ‖Paper.Math.DynamicEoS.orthComplProj (arch.U s.castSucc) (vanillaParamsToEuclid θ)‖ ≤
+      ‖Paper.Math.DynamicEoS.orthComplProj (arch.U s.castSucc) (vanillaParamsToEuclid θ₀)‖ +
+        (step_idx : ℝ) * (setting.opt.η * A4.G_trans s)
+
+/-- Derived `1 / n_samples` noisy-margin drift cap `β_noisy = L_noisy_ball / n_samples`. -/
 def StandingAssumption4_DataLaplacian.β_noisy
     {setting : VanillaSetting} {K : ℕ}
     {arch : VanillaStageArchitecture setting K}
@@ -153,8 +210,8 @@ def StandingAssumption4_DataLaplacian.β_noisy
     {A1 : StandingAssumption1_StepSize setting arch A2}
     {θ₀ : VanillaParams setting.model}
     {A3 : StandingAssumption3_SmallFullRankInit setting arch A1 θ₀}
-    (_A4 : StandingAssumption4_DataLaplacian setting arch A1 A3) : ℝ :=
-  arch.derivedNoisyStepLip / (setting.data.n_samples : ℝ)
+    (A4 : StandingAssumption4_DataLaplacian setting arch A1 A3) : ℝ :=
+  A4.L_noisy_ball / (setting.data.n_samples : ℝ)
 
 /-- Derived Azuma–Hoeffding noisy-memorization failure bound `δ_noisy`. -/
 def StandingAssumption4_DataLaplacian.δ_noisy
@@ -172,7 +229,7 @@ def StandingAssumption4_DataLaplacian.δ_noisy
         (A4.totalSteps : ℝ) * (setting.opt.η * A4.β_noisy)
     Real.exp
       (-(Δ_noisy ^ 2 /
-        (2 * (A4.totalSteps : ℝ) * (setting.opt.η * arch.derivedNoisyStepLip) ^ 2)))
+        (2 * (A4.totalSteps : ℝ) * (setting.opt.η * A4.L_noisy_ball) ^ 2)))
 
 /-- Concrete `VanillaActivation` (`.relu` or `.tanh`) cross-stage interference rate `κ_ret`
 evaluated directly on `setting.data.X`. -/

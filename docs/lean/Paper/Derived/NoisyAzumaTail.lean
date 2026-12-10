@@ -70,17 +70,17 @@ lemma noisy_azuma_hoeffding_fail_prob_le
     set Δ_noisy : ℝ :=
       (arch.γ_mem - arch.m_noisy_of θ₀) - (T_tot : ℝ) * (setting.opt.η * A4.β_noisy)
     have hΔ_nn : 0 ≤ Δ_noisy := by
-      have hβ_mul : (n_pool : ℝ) * A4.β_noisy ≤ arch.derivedNoisyStepLip := by
-        have h1 : A4.β_noisy * (n_pool : ℝ) ≤ arch.derivedNoisyStepLip :=
+      have hβ_mul : (n_pool : ℝ) * A4.β_noisy ≤ A4.L_noisy_ball := by
+        have h1 : A4.β_noisy * (n_pool : ℝ) ≤ A4.L_noisy_ball :=
           (le_div_iff₀ hn_pos).mp (A4_hnoisy_dilution A4)
         linarith
       have hT_dil :
           (n_pool : ℝ) * (2 * (T_tot : ℝ) * (setting.opt.η * A4.β_noisy)) ≤
-            2 * (T_tot : ℝ) * (setting.opt.η * arch.derivedNoisyStepLip) := by
+            2 * (T_tot : ℝ) * (setting.opt.η * A4.L_noisy_ball) := by
         have hfac : 0 ≤ 2 * (T_tot : ℝ) * setting.opt.η := by positivity
         have hmul := mul_le_mul_of_nonneg_left hβ_mul hfac
         linarith
-      have hcap : 2 * (T_tot : ℝ) * (setting.opt.η * arch.derivedNoisyStepLip) <
+      have hcap : 2 * (T_tot : ℝ) * (setting.opt.η * A4.L_noisy_ball) <
           (n_pool : ℝ) * (arch.γ_mem - arch.m_noisy_of θ₀) := A4.hpool_capacity
       have hstep_lt : 2 * (T_tot : ℝ) * (setting.opt.η * A4.β_noisy) <
           arch.γ_mem - arch.m_noisy_of θ₀ :=
@@ -89,10 +89,8 @@ lemma noisy_azuma_hoeffding_fail_prob_le
         have := A4_hβ_noisy_pos A4; positivity
       dsimp [Δ_noisy]
       linarith
-    have hG_priv_pos : 0 < arch.derivedNoisyStepLip :=
-      lt_of_lt_of_le zero_lt_one (le_max_left _ _)
-    set R_noisy : ℝ := setting.opt.η * arch.derivedNoisyStepLip
-    have hR_pos : 0 < R_noisy := mul_pos hη hG_priv_pos
+    set R_noisy : ℝ := setting.opt.η * A4.L_noisy_ball
+    have hR_pos : 0 < R_noisy := mul_pos hη A4.hL_noisy_ball_pos
     let Y_neg : Fin T_tot → (Fin T_tot → Ω) → ℝ := fun k ω =>
       if ∀ (j : ℕ) (hj : j ≤ k.val),
           arch.m_noisy_of
@@ -161,7 +159,7 @@ lemma noisy_azuma_hoeffding_fail_prob_le
       set θ_k := prefixStochTraj (vanillaStochStep setting) θ₀ ω_pre k.val (Nat.le_of_lt k.isLt)
       have hθ_k_ball : arch.InHorizonBall θ_k :=
         (prefixStochTraj_inStageActive arch A1 A4 (start_step := 0) (N := T_tot) (by omega) θ₀
-          (by simp) (fun _ => by simp)
+          (by simp) (A4_TubeStayInv_zero A4)
           ω_pre k.val (Nat.le_of_lt k.isLt)).2.1
       by_cases hok :
           ∀ (j : ℕ) (hj : j ≤ k.val),
@@ -184,14 +182,7 @@ lemma noisy_azuma_hoeffding_fail_prob_le
           · contradiction
         refine ⟨-R_noisy, R_noisy, by linarith, fun u => ?_, ?_⟩
         · rw [heval u, ← abs_le, abs_neg]
-          have hlip_raw :=
-            vanillaSubsetMargin_step_abs_diff_le_on_ball setting arch.noisyPool
-              arch.noisyPosClass arch.noisyNegClass arch.θ_ref arch.hX_bd θ_k u hη.le hθ_k_ball
-          dsimp only [VanillaStageArchitecture.noisyMarginStepDiff,
-            VanillaStageArchitecture.m_noisy_of, R_noisy,
-            VanillaStageArchitecture.derivedNoisyStepLip,
-            VanillaStageArchitecture.derivedStepGradCap]
-          exact hlip_raw.trans (mul_le_mul_of_nonneg_left (le_max_right _ _) hη.le)
+          exact A4.hL_noisy_ball_bd θ_k u hθ_k_ball
         · simp_rw [heval, mul_neg, Finset.sum_neg_distrib]
           exact neg_le_neg (A4.hnoisy_exp_dilution θ_k hθ_k_ball)
       · have heval : ∀ u : Ω,

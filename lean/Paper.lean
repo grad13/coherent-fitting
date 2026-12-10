@@ -10,8 +10,37 @@ public import Paper.Chapters.Ch3_HolonomyCommutator
 public import Paper.Chapters.Ch4_DataPoincare
 public import Paper.Chapters.Ch5_CoherentFitting
 public import Paper.Witnesses.Common.Helpers
-public import Paper.Witnesses.Witness1.Instance
-public import Paper.Witnesses.Witness2.Instance
+public import Paper.Witnesses.TwoClassReLU.Instance
+public import Paper.Witnesses.ThreeClassNoisyReLU.Instance
+public import Paper.Witnesses.TwoClassTanh.Instance
+
+-- Standalone Chapter-Section Theorems (outside the Ch5 master theorem dependency cone)
+public import Paper.Math.Kronecker.Parseval
+public import Paper.Math.Kronecker.SpectralTruncation
+public import Paper.Math.Kronecker.RationalRates
+public import Paper.Math.Kronecker.TensionEoS
+public import Paper.Math.Kronecker.BackpropRates
+public import Paper.Math.Kronecker.RateDuality
+public import Paper.Math.Kronecker.KFAC
+public import Paper.Math.Kronecker.ConstructiveUpgrades
+public import Paper.Math.Spectral.SchurSingularValley
+public import Paper.Math.Spectral.SpectralMoorePenrose
+public import Paper.Math.Commutator.HelmholtzHodge
+public import Paper.Math.Commutator.NonPotentialLoopWork
+public import Paper.Math.Commutator.CalculusWitnesses
+public import Paper.Math.Commutator.CommutativityDichotomy
+public import Paper.Math.Commutator.WeightDecayAndC11
+public import Paper.Math.Poincare.WittenAndKron
+public import Paper.Math.Poincare.PositiveDefiniteKron
+public import Paper.Math.Poincare.ContinuumBoxPoincare
+public import Paper.Math.DynamicEoS.PigeonholeAndRadialBootstrap
+public import Paper.Math.DynamicEoS.CubicHermiteClosure
+public import Paper.Math.DynamicEoS.TubeTensionAndDAG
+public import Paper.Math.Bootstrap.AnisotropicBihari
+public import Paper.Math.Bootstrap.SignalAndVariance
+public import Paper.Math.Bootstrap.TimeIntegratedAndGridNet
+public import Paper.Math.Bootstrap.ConcreteReLUAndBernstein
+public import Paper.Math.Bootstrap.MultilayerSlabPullback
 
 /-!
 # Paper — Standalone Lean 4 Formalization of *Why Does Deep Learning Generalize? Coherent Fitting*

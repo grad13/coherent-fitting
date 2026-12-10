@@ -51,6 +51,24 @@ lemma A1_D_max_nn
   have hdisp := A1.hsubEoS_disp s θ₀ (fun _ => ⟨0, hn_pos⟩) (A3.hθ0_subEoS s)
   exact (mul_nonneg A1.hη_pos.le (norm_nonneg _)).trans hdisp
 
+lemma A4_G_ball_nn
+    {setting : VanillaSetting} {K : ℕ}
+    {arch : VanillaStageArchitecture setting K}
+    {A2 : StandingAssumption2_DistinctMiniBatch setting arch}
+    {A1 : StandingAssumption1_StepSize setting arch A2}
+    {θ₀ : VanillaParams setting.model}
+    {A3 : StandingAssumption3_SmallFullRankInit setting arch A1 θ₀}
+    (A4 : StandingAssumption4_DataLaplacian setting arch A1 A3) :
+    0 ≤ A4.G_ball := by
+  have hn_pos : 0 < setting.data.n_samples :=
+    lt_of_lt_of_le (by decide : 0 < 2) setting.data.hn_samples
+  have hball_ref : arch.InHorizonBall arch.θ_ref := by
+    dsimp [VanillaStageArchitecture.InHorizonBall]
+    rw [sub_self, norm_zero]
+    exact arch.hR_horizon_pos.le
+  exact (norm_nonneg _).trans
+    (A4.hG_ball_bd arch.θ_ref (fun _ => ⟨0, hn_pos⟩) hball_ref)
+
 lemma A4_G_Δ_nn
     {setting : VanillaSetting} {K : ℕ}
     {arch : VanillaStageArchitecture setting K}
@@ -63,22 +81,25 @@ lemma A4_G_Δ_nn
     0 ≤ A4.G_Δ s := by
   have hn_pos : 0 < setting.data.n_samples :=
     lt_of_lt_of_le (by decide : 0 < 2) setting.data.hn_samples
-  have hstep_cap_nn : 0 ≤ ((A4.totalSteps + 2 : ℕ) : ℝ) * (setting.opt.η * arch.derivedStepGradCap) :=
-    mul_nonneg (Nat.cast_nonneg _) (mul_nonneg A1.hη_pos.le arch.derivedStepGradCap_nn)
-  have hleak_nn : 0 ≤ ((A4.totalSteps + 2 : ℕ) : ℝ) * (setting.opt.η * arch.leak_trans s) :=
-    mul_nonneg (Nat.cast_nonneg _) (mul_nonneg A1.hη_pos.le arch.derivedStepGradCap_nn)
+  have hstep_cap_nn : 0 ≤ ((A4.totalSteps + 2 : ℕ) : ℝ) * (setting.opt.η * A4.G_ball) :=
+    mul_nonneg (Nat.cast_nonneg _) (mul_nonneg A1.hη_pos.le (A4_G_ball_nn A4))
   have hball0 : arch.InHorizonBall θ₀ := by
     have hbud : ‖vanillaParamsToEuclid θ₀ - vanillaParamsToEuclid arch.θ_ref‖ +
-        ((A4.totalSteps + 2 : ℕ) : ℝ) * (setting.opt.η * arch.derivedStepGradCap) ≤
+        ((A4.totalSteps + 2 : ℕ) : ℝ) * (setting.opt.η * A4.G_ball) ≤
         arch.R_horizon := A4.hball_horizon_budget
     unfold VanillaStageArchitecture.InHorizonBall
     linarith
   have htube0 : arch.InStageTube s θ₀ := by
-    have hbud : ‖Paper.Math.DynamicEoS.orthComplProj (arch.U s.castSucc) (vanillaParamsToEuclid θ₀)‖ +
-        ((A4.totalSteps + 2 : ℕ) : ℝ) * (setting.opt.η * arch.leak_trans s) ≤
-        arch.δ_tube s.castSucc := A4.htube_horizon_budget s
-    unfold VanillaStageArchitecture.InStageTube
-    linarith
+    rcases A4.htube_horizon_budget s with ⟨_, h0⟩ | ⟨hGnn, hfin⟩
+    · exact h0
+    · have hfin_eq :
+          ‖Paper.Math.DynamicEoS.orthComplProj (arch.U s.castSucc) (vanillaParamsToEuclid θ₀)‖ +
+            ((A4.totalSteps + 2 : ℕ) : ℝ) * (setting.opt.η * A4.G_trans s) ≤
+            arch.δ_tube s.castSucc := hfin
+      have htrans_nn : 0 ≤ ((A4.totalSteps + 2 : ℕ) : ℝ) * (setting.opt.η * A4.G_trans s) :=
+        mul_nonneg (Nat.cast_nonneg _) (mul_nonneg A1.hη_pos.le hGnn)
+      unfold VanillaStageArchitecture.InStageTube
+      linarith
   exact (norm_nonneg _).trans
     (A4.hg_Δw_bd_loc s θ₀ (fun _ => ⟨0, hn_pos⟩) ⟨hball0, htube0⟩)
 
@@ -93,9 +114,7 @@ lemma A4_hβ_noisy_pos
     0 < A4.β_noisy := by
   have hn_pos : (0 : ℝ) < (setting.data.n_samples : ℝ) := by
     exact_mod_cast (lt_of_lt_of_le (by decide : 0 < 2) setting.data.hn_samples)
-  have hG_pos : 0 < arch.derivedNoisyStepLip :=
-    lt_of_lt_of_le zero_lt_one (le_max_left _ _)
-  exact div_pos hG_pos hn_pos
+  exact div_pos A4.hL_noisy_ball_pos hn_pos
 
 lemma A4_hnoisy_dilution
     {setting : VanillaSetting} {K : ℕ}
@@ -105,7 +124,7 @@ lemma A4_hnoisy_dilution
     {θ₀ : VanillaParams setting.model}
     {A3 : StandingAssumption3_SmallFullRankInit setting arch A1 θ₀}
     (A4 : StandingAssumption4_DataLaplacian setting arch A1 A3) :
-    A4.β_noisy ≤ arch.derivedNoisyStepLip / (setting.data.n_samples : ℝ) :=
+    A4.β_noisy ≤ A4.L_noisy_ball / (setting.data.n_samples : ℝ) :=
   le_rfl
 
 lemma A4_hδ_noisy_nn

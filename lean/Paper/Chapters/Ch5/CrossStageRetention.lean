@@ -83,11 +83,17 @@ lemma ch5_cross_stage_retention_and_multiclass
   have hη : 0 < η := A1.hη_pos
   have hη_cat_pos : 0 < A1.η_cat := lt_trans A1.hη_pos A1.hη_lt_cat
   have hn_pos_nat : 0 < n_pool := lt_of_lt_of_le (by decide : 0 < 2) setting.data.hn_samples
+  have hG_ball_nn : 0 ≤ A4.G_ball := by
+    have href_ball : arch.InHorizonBall arch.θ_ref := by
+      unfold VanillaStageArchitecture.InHorizonBall
+      rw [sub_self, norm_zero]
+      exact arch.hR_horizon_pos.le
+    exact (norm_nonneg _).trans (A4.hG_ball_bd arch.θ_ref (fun _ => ⟨0, hn_pos_nat⟩) href_ball)
   have hθ0_ball : arch.InHorizonBall θ₀ := by
     have hnn :
         0 ≤ ((canonicalCumSteps arch θ₀ A4.G_stage A4.β_s A4.κ_pre A4.δ_stage K + 2 : ℕ) : ℝ) *
-          (η * arch.derivedStepGradCap) := by
-      have := arch.derivedStepGradCap_nn; positivity
+          (η * A4.G_ball) := by
+      positivity
     unfold VanillaStageArchitecture.InHorizonBall
     linarith [A4.hball_horizon_budget]
   have hret_loc : ∀ s : Fin K,
@@ -101,12 +107,14 @@ lemma ch5_cross_stage_retention_and_multiclass
           arch.stageMarginObs s (vanillaCESGDStep setting B θ) := by
     intro s
     have hθ0_tube : arch.InStageTube s θ₀ := by
-      have hnn :
-          0 ≤ ((canonicalCumSteps arch θ₀ A4.G_stage A4.β_s A4.κ_pre A4.δ_stage K + 2 : ℕ) : ℝ) *
-            (η * arch.leak_trans s) := by
-        have := arch.hleak_trans_nn s; positivity
-      unfold VanillaStageArchitecture.InStageTube
-      linarith [A4.htube_horizon_budget s]
+      rcases A4.htube_horizon_budget s with ⟨_, h0⟩ | ⟨hGnn, hfin⟩
+      · exact h0
+      · have hnn :
+            0 ≤ ((canonicalCumSteps arch θ₀ A4.G_stage A4.β_s A4.κ_pre A4.δ_stage K + 2 : ℕ) : ℝ) *
+              (η * A4.G_trans s) := by
+          positivity
+        unfold VanillaStageArchitecture.InStageTube
+        linarith
     have hG_Δ_nn : 0 ≤ A4.G_Δ s :=
       (norm_nonneg _).trans
         (A4.hg_Δw_bd_loc s θ₀ (fun _ => ⟨0, hn_pos_nat⟩) ⟨hθ0_ball, hθ0_tube⟩)

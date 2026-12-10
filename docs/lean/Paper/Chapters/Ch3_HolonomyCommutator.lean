@@ -1,11 +1,6 @@
 module
 
 public import Paper.Math.Commutator.ExactCommutator
-public import Paper.Math.Commutator.HelmholtzHodge
-public import Paper.Math.Commutator.NonPotentialLoopWork
-public import Paper.Math.Commutator.CalculusWitnesses
-public import Paper.Math.Commutator.CommutativityDichotomy
-public import Paper.Math.Commutator.WeightDecayAndC11
 public import Paper.Assumptions
 public import Paper.Derived.PointLocal
 import Mathlib.Tactic

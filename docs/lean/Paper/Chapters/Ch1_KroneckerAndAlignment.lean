@@ -1,17 +1,8 @@
 module
 
 public import Paper.Math.Kronecker.AsyncTransport
-public import Paper.Math.Kronecker.Parseval
-public import Paper.Math.Kronecker.SpectralTruncation
-public import Paper.Math.Kronecker.RationalRates
-public import Paper.Math.Kronecker.TensionEoS
-public import Paper.Math.Kronecker.BackpropRates
-public import Paper.Math.Kronecker.RateDuality
-public import Paper.Math.Kronecker.KFAC
-public import Paper.Math.Kronecker.ConstructiveUpgrades
 public import Paper.Math.Kronecker.AlignmentAndWarmup
 public import Paper.Assumptions
-public import Paper.Derived.PointLocal
 public import Paper.Derived.Trajectory
 import Mathlib.Tactic
 
@@ -108,15 +99,15 @@ theorem ch1_phase0_cone_alignment_and_pinch
           (4 * (arch.δ_tube 0) ^ 2) A3.E0_init) ∧
       (∀ t : ℕ, (t : ℝ) * (η * arch.G_env) ≤ A3.r_EoS - arch.r_loc θ₀ →
         ‖vanillaParamsToEuclid θ₀ - vanillaParamsToEuclid arch.θ_ref‖ +
-          (t : ℝ) * (η * arch.derivedStepGradCap) ≤ arch.R_horizon →
+          (t : ℝ) * (η * A4.G_ball) ≤ arch.R_horizon →
         arch.r_loc (vanillaCESGDTraj setting θ₀ t) ≤ A3.r_EoS ∧
         A3.S_loc (vanillaCESGDTraj setting θ₀ t) ≤ 2 / η) ∧
       (0 < T_warm ∧
         ‖vanillaParamsToEuclid θ₀ - vanillaParamsToEuclid arch.θ_ref‖ +
-          (T_warm : ℝ) * (η * arch.derivedStepGradCap) ≤ arch.R_horizon ∧
+          (T_warm : ℝ) * (η * A4.G_ball) ≤ arch.R_horizon ∧
         ∀ t : ℕ, T_warm ≤ t →
           ‖vanillaParamsToEuclid θ₀ - vanillaParamsToEuclid arch.θ_ref‖ +
-            (t : ℝ) * (η * arch.derivedStepGradCap) ≤ arch.R_horizon →
+            (t : ℝ) * (η * A4.G_ball) ≤ arch.R_horizon →
           let θ_t := vanillaCESGDTraj setting θ₀ t
           (∀ j : Fin arch.k_copy,
             A3.r_act ≤ inner ℝ (arch.w_unit j θ_t) u_phase0 ∧
@@ -155,14 +146,20 @@ theorem ch1_phase0_cone_alignment_and_pinch
   have hk_pos_nat : 0 < arch.k_copy := lt_of_lt_of_le (by decide : 0 < 2) arch.hk_copy
   have hk1_nat : 1 ≤ arch.k_copy := le_trans (by decide : 1 ≤ 2) arch.hk_copy
   have hk_pos_real : (0 : ℝ) < (arch.k_copy : ℝ) := Nat.cast_pos.mpr hk_pos_nat
+  have hn_pos_nat : 0 < n_pool := lt_of_lt_of_le (by decide : 0 < 2) setting.data.hn_samples
+  have hG_ball_nn : 0 ≤ A4.G_ball := by
+    have href_ball : arch.InHorizonBall arch.θ_ref := by
+      unfold VanillaStageArchitecture.InHorizonBall
+      rw [sub_self, norm_zero]
+      exact arch.hR_horizon_pos.le
+    exact (norm_nonneg _).trans (A4.hG_ball_bd arch.θ_ref (fun _ => ⟨0, hn_pos_nat⟩) href_ball)
   have hθ0_ball : arch.InHorizonBall θ₀ := by
     have hnn :
         0 ≤ ((canonicalCumSteps arch θ₀ A4.G_stage A4.β_s A4.κ_pre A4.δ_stage K + 2 : ℕ) : ℝ) *
-          (η * arch.derivedStepGradCap) := by
-      have := arch.derivedStepGradCap_nn; positivity
+          (η * A4.G_ball) := by
+      positivity
     unfold VanillaStageArchitecture.InHorizonBall
     linarith [A4.hball_horizon_budget]
-  have hn_pos_nat : 0 < n_pool := lt_of_lt_of_le (by decide : 0 < 2) setting.data.hn_samples
   have hξ_bar_nn : 0 ≤ A4.ξ_bar :=
     (norm_nonneg _).trans
       (A4.hξ_ub ⟨0, hk_pos_nat⟩ θ₀ (fun _ => ⟨0, hn_pos_nat⟩) hθ0_ball)
@@ -366,11 +363,41 @@ theorem ch1_phase0_cone_alignment_and_pinch
       exact ⟨hr_le, hS_le⟩
     have hTwarm_budget :
         ‖vanillaParamsToEuclid θ₀ - vanillaParamsToEuclid arch.θ_ref‖ +
-          (T_warm : ℝ) * (η * arch.derivedStepGradCap) ≤ arch.R_horizon :=
+          (T_warm : ℝ) * (η * A4.G_ball) ≤ arch.R_horizon :=
       A4.hTwarm_ball_budget
+    have hstay_Gball : ∀ t : ℕ,
+        ‖vanillaParamsToEuclid θ₀ - vanillaParamsToEuclid arch.θ_ref‖ +
+          (t : ℝ) * (η * A4.G_ball) ≤ arch.R_horizon → stayBall t := by
+      intro t ht_bud τ hτ
+      have hlin : ∀ k : ℕ, k ≤ t →
+          ‖vanillaParamsToEuclid (θ_traj k) - vanillaParamsToEuclid arch.θ_ref‖ ≤
+            ‖vanillaParamsToEuclid θ₀ - vanillaParamsToEuclid arch.θ_ref‖ + (k : ℝ) * (η * A4.G_ball) := by
+        intro k
+        induction k with
+        | zero => intro _; simp [θ_traj, vanillaCESGDTraj]
+        | succ k ih =>
+          intro hk1
+          have hk_le := Nat.le_of_succ_le hk1
+          have hpb : arch.InHorizonBall (θ_traj k) := (ih hk_le).trans
+            (by have := mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hk_le : (k : ℝ) ≤ (t : ℝ))
+                  (mul_nonneg hη.le hG_ball_nn)
+                linarith)
+          rw [(vanillaCESGDTraj_euclid_eq_sgdStep setting θ₀).2 k]; dsimp [sgdStep]
+          have htri := norm_sub_le (vanillaParamsToEuclid (θ_traj k) - vanillaParamsToEuclid arch.θ_ref)
+            (η • vanillaEuclidMiniBatchCEGrad setting (setting.opt.batches k) (vanillaParamsToEuclid (θ_traj k)))
+          rw [norm_smul, Real.norm_eq_abs, abs_of_pos hη] at htri
+          have hg := mul_le_mul_of_nonneg_left (A4.hG_ball_bd (θ_traj k) (setting.opt.batches k) hpb) hη.le
+          rw [sub_right_comm]
+          rw [show ((k + 1 : ℕ) : ℝ) * (η * A4.G_ball) =
+              (k : ℝ) * (η * A4.G_ball) + η * A4.G_ball by push_cast; ring]
+          linarith [ih hk_le]
+      exact (hlin τ hτ).trans
+        (by have := mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hτ : (τ : ℝ) ≤ (t : ℝ))
+              (mul_nonneg hη.le hG_ball_nn)
+            linarith)
     refine ⟨hact_laws, hG1_phase0.1, ?_, ?_, ?_⟩
     · intro t ht_eos ht_ball
-      have hstay_t : stayBall t := detTraj_inHorizonBall_of_budget arch A1 A3 ht_ball
+      have hstay_t : stayBall t := detTraj_inHorizonBall_of_budget arch A1 A4 ht_ball
       obtain ⟨hr_le, hS_le⟩ := hsub_eos_2a t ht_eos
       rw [hr_env_eq t hstay_t] at hr_le
       dsimp [S_seq] at hS_le
@@ -378,7 +405,7 @@ theorem ch1_phase0_cone_alignment_and_pinch
       exact ⟨hr_le, hS_le⟩
     · refine ⟨hG1_phase0.2.2.1.1, hTwarm_budget, ?_⟩
       intro t ht ht_ball
-      have hstay_t : stayBall t := detTraj_inHorizonBall_of_budget arch A1 A3 ht_ball
+      have hstay_t : stayBall t := hstay_Gball t ht_ball
       obtain ⟨hrad, hcone, hcos⟩ := hG1_phase0.2.2.1.2 t ht
       refine ⟨fun j => ?_, fun j l => ?_⟩
       · have hj1 := hrad j
@@ -395,9 +422,6 @@ theorem ch1_phase0_cone_alignment_and_pinch
         (Finset.lt_inf'_iff _).mpr fun r' _ => A2.hE₀_pos s r'
       have hE_min_le : ∀ r' : Fin arch.p_blk, A2.E_min s ≤ A2.E₀ s r' := fun r' =>
         Finset.inf'_le (A2.E₀ s) (Finset.mem_univ r')
-      have hD_max_nn : 0 ≤ A1.D_max s :=
-        (mul_nonneg hη.le (norm_nonneg _)).trans
-          (A1.hsubEoS_disp s θ_act (fun _ => ⟨0, hn_pos_nat⟩) hsub_act)
       have hδ0_le_s : arch.δ_tube 0 ≤ arch.δ_tube s.castSucc := by
         have hδ_nat : ∀ n (hn : n ≤ K), arch.δ_tube 0 ≤ arch.δ_tube ⟨n, Nat.lt_succ_of_le hn⟩ := by
           intro n
@@ -410,113 +434,15 @@ theorem ch1_phase0_cone_alignment_and_pinch
         exact hδ_nat s.val (Nat.le_of_lt s.isLt)
       have ha_cc_all : ∀ r' : Fin arch.p_blk, Paper.Ch1.IsCCAlloc (arch.a_of s θ_act r') :=
         fun r' => vanillaCCAlloc_sum_eq_one setting hk1_nat arch.layout s θ_act r'
-      have hhol_quarter_act :
-          ∑ r' : Fin arch.p_blk,
-            η ^ 4 * (Paper.Ch1.cancellationTension (arch.a_of s θ_act r')) ^ 2 *
-              (Paper.Ch1.cancellationTension (arch.a_of s θ_act r') - 1 / (arch.k_copy : ℝ)) *
-              (A2.E₀ s r' / 4) ≤
-            ‖Paper.Math.DynamicEoS.orthComplProj U_s (sgdComm g₁ g₂ η θ_E)‖ ^ 2 := by
-        have hper : ∀ r' : Fin arch.p_blk,
-            η ^ 4 * (Paper.Ch1.cancellationTension (arch.a_of s θ_act r')) ^ 2 *
-              (Paper.Ch1.cancellationTension (arch.a_of s θ_act r') - 1 / (arch.k_copy : ℝ)) *
-              (A2.E₀ s r' / 4) ≤
-            ∑ j : Fin arch.k_copy,
-              ‖arch.comm_perp_of s θ_act (A2.b₁ s) (A2.b₂ s) r' j‖ ^ 2 := by
-          intro r'
-          have hE₀_pos := A2.hE₀_pos s r'
-          obtain ⟨u_hol, hu_hol, herr_all⟩ := A1.hsubEoS_taylor s θ_act r' hsub_act
-          have herr := herr_all (A2.b₁ s) (A2.b₂ s) (A2.hb_active s)
-          let a := arch.a_of s θ_act r'
-          let err_taylor : Fin arch.k_copy → VanillaInputEuclid setting := fun j =>
-            arch.comm_perp_of s θ_act (A2.b₁ s) (A2.b₂ s) r' j -
-              (η ^ 2 * Paper.Ch1.cancellationTension a *
-                (a j - 1 / (arch.k_copy : ℝ))) • u_hol
-          have hblk_proj :
-              ∑ j : Fin arch.k_copy,
-                  ‖arch.comm_perp_of s θ_act (A2.b₁ s) (A2.b₂ s) r' j‖ ^ 2 ≤
-                ‖Paper.Math.DynamicEoS.orthComplProj U_s (sgdComm g₁ g₂ η θ_E)‖ ^ 2 :=
-            vanillaCommPerp_sq_sum_le_starProj setting (arch.layout.layer0CopyIdx arch.hlayout_ℓ0)
-              (fun s' r'' j₁ j₂ hj =>
-                (Prod.mk.inj (arch.layout.layer0CopyIdx_inj arch.hlayout_ℓ0 s' hj)).2)
-              U_s s r' (fun v hv j₁ j₂ => arch.hlayout_U_sym s v hv r' j₁ j₂)
-              θ_act (A2.b₁ s) (A2.b₂ s)
-          have hdecomp :
-              let c_gn : Fin arch.k_copy → VanillaInputEuclid setting :=
-                fun j => (η ^ 2 * Paper.Ch1.cancellationTension a * a j) • u_hol
-              let c_bar : VanillaInputEuclid setting :=
-                (1 / (arch.k_copy : ℝ)) • ∑ i : Fin arch.k_copy, c_gn i
-              ∀ j : Fin arch.k_copy,
-                arch.comm_perp_of s θ_act (A2.b₁ s) (A2.b₂ s) r' j =
-                  (c_gn j - c_bar) + err_taylor j := by
-            intro c_gn c_bar j
-            have hc_bar_eq :
-                c_bar =
-                  (η ^ 2 * Paper.Ch1.cancellationTension a * (1 / (arch.k_copy : ℝ))) • u_hol := by
-              dsimp [c_bar, c_gn]
-              have hsum :
-                  (∑ i : Fin arch.k_copy,
-                      (η ^ 2 * Paper.Ch1.cancellationTension a * a i) • u_hol) =
-                    (η ^ 2 * Paper.Ch1.cancellationTension a *
-                      ∑ i : Fin arch.k_copy, a i) • u_hol := by
-                rw [← Finset.sum_smul, Finset.mul_sum]
-              have ha1 : ∑ i : Fin arch.k_copy, a i = 1 := ha_cc_all r'
-              rw [hsum, ha1, mul_one, smul_smul]
-              congr 1; ring
-            have hdiff : c_gn j - c_bar =
-                (η ^ 2 * Paper.Ch1.cancellationTension a *
-                  (a j - 1 / (arch.k_copy : ℝ))) • u_hol := by
-              rw [hc_bar_eq]; dsimp [c_gn]; rw [← sub_smul]; congr 1; ring
-            rw [hdiff]; dsimp [err_taylor]; abel
-          have herr_t :
-              Real.sqrt (∑ j : Fin arch.k_copy, ‖err_taylor j‖ ^ 2) ≤
-                η ^ 2 * Paper.Ch1.cancellationTension a *
-                  Real.sqrt (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) *
-                  ((1 / 2 : ℝ) * Real.sqrt (A2.E₀ s r') +
-                    0 * η * Paper.Ch1.cancellationTension a * (0 : ℝ) ^ 2) := by
-            calc Real.sqrt (∑ j : Fin arch.k_copy, ‖err_taylor j‖ ^ 2)
-                ≤ (1 / 2 : ℝ) * η ^ 2 * Paper.Ch1.cancellationTension a *
-                    Real.sqrt (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) *
-                    Real.sqrt (A2.E₀ s r') := herr
-              _ = η ^ 2 * Paper.Ch1.cancellationTension a *
-                    Real.sqrt (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) *
-                    ((1 / 2 : ℝ) * Real.sqrt (A2.E₀ s r') +
-                      0 * η * Paper.Ch1.cancellationTension a * (0 : ℝ) ^ 2) := by ring
-          have hnc :=
-            Paper.Math.DynamicEoS.noncircular_subEoS_holonomy_with_taylor_validity
-              U_s arch.hk_copy (ha_cc_all r') g₁ g₂ θ_E u_hol
-              (arch.comm_perp_of s θ_act (A2.b₁ s) (A2.b₂ s) r') err_taylor
-              (Δ_res := (1 / 2 : ℝ) * Real.sqrt (A2.E₀ s r')) (C_T := 0) (G_w := 0)
-              hη hD_max_nn hE₀_pos (A1.hlam_w_pos s)
-              (A1.hsubEoS_disp s θ_act (A2.b₁ s) hsub_act)
-              (A1.hsubEoS_disp s θ_act (A2.b₂ s) hsub_act)
-              (A1.hsubEoS_seg_lip s θ_act (A2.b₁ s) (A2.b₂ s) hsub_act)
-              (A1.hsubEoS_seg_lip s θ_act (A2.b₂ s) (A2.b₁ s) hsub_act)
-              hu_hol hblk_proj hdecomp herr_t (by linarith)
-          calc η ^ 4 * (Paper.Ch1.cancellationTension (arch.a_of s θ_act r')) ^ 2 *
-                (Paper.Ch1.cancellationTension (arch.a_of s θ_act r') - 1 / (arch.k_copy : ℝ)) *
-                (A2.E₀ s r' / 4)
-              = (1 / 4 : ℝ) * η ^ 4 *
-                  (Paper.Ch1.cancellationTension (arch.a_of s θ_act r')) ^ 2 *
-                  (Paper.Ch1.cancellationTension (arch.a_of s θ_act r') - 1 / (arch.k_copy : ℝ)) *
-                  A2.E₀ s r' := by ring
-            _ ≤ ∑ j : Fin arch.k_copy,
-                  ‖arch.comm_perp_of s θ_act (A2.b₁ s) (A2.b₂ s) r' j‖ ^ 2 := hnc.2.1
-        calc ∑ r' : Fin arch.p_blk, _
-            ≤ ∑ r' : Fin arch.p_blk, ∑ j : Fin arch.k_copy,
-                ‖arch.comm_perp_of s θ_act (A2.b₁ s) (A2.b₂ s) r' j‖ ^ 2 :=
-              Finset.sum_le_sum fun r' _ => hper r'
-          _ ≤ ‖Paper.Math.DynamicEoS.orthComplProj U_s (sgdComm g₁ g₂ η θ_E)‖ ^ 2 :=
-              vanillaCommPerp_sq_sum_le_starProj_multi setting
-                (arch.layout.layer0CopyIdx arch.hlayout_ℓ0)
-                (arch.layout.layer0CopyIdx_inj arch.hlayout_ℓ0)
-                U_s s (arch.hlayout_U_sym s) θ_act (A2.b₁ s) (A2.b₂ s)
       have hpinch_act :=
         Paper.Math.DynamicEoS.subspace_tube_normal_commutator_holonomy_pinch
           U_s hk1_nat (arch.a_of s θ_act) ha_cc_all
           g₁ g₂ θ_E (fun r' => A2.E₀ s r' / 4) hη (arch.hδ_tube_nn s.castSucc)
           (div_pos hE_min_pos (by norm_num : (0 : ℝ) < 4))
           (fun r' => div_le_div_of_nonneg_right (hE_min_le r') (by norm_num))
-          h12_s h21_s hhol_quarter_act
+          h12_s h21_s
+          (arch.hhol_norm_quarter A2 A1 hη.le s θ_act (A2.b₁ s) (A2.b₂ s) hsub_act
+            (A2.hb_active s))
       set τ_r := Paper.Ch1.cancellationTension (arch.a_of s θ_act r)
       set c_k : ℝ := 1 / (arch.k_copy : ℝ)
       have hcc_r := Paper.Math.DynamicEoS.ccAlloc_normal_tension_inequalities hk1_nat (ha_cc_all r)

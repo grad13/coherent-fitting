@@ -1,9 +1,6 @@
 module
 
 public import Paper.Math.Poincare.GraphDirichletPoincare
-public import Paper.Math.Poincare.WittenAndKron
-public import Paper.Math.Poincare.PositiveDefiniteKron
-public import Paper.Math.Poincare.ContinuumBoxPoincare
 public import Paper.Assumptions
 public import Paper.Derived.PointLocal
 import Mathlib.Tactic
