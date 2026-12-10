@@ -68,9 +68,9 @@ theorem ch3_subspace_tube_holonomy_and_subEoS_compression
       A1.InSubEoSRegion s θ →
       ∀ r : Fin arch.p_blk,
         (Paper.Ch1.cancellationTension (arch.a_of s θ r) - 1 / (arch.k_copy : ℝ)) ^ 3 ≤
-          64 * (A1.D_max s) ^ 2 / (η ^ 4 * A2.E₀ s r) ∧
+          16 * (A1.L_seg s * A1.D_max s) ^ 2 / (η ^ 2 * A2.E₀ s r) ∧
         Paper.Ch1.cancellationTension (arch.a_of s θ r) - 1 / (arch.k_copy : ℝ) ≤
-          64 * (arch.k_copy : ℝ) ^ 2 * (A1.D_max s) ^ 2 / (η ^ 4 * A2.E₀ s r) ∧
+          16 * (arch.k_copy : ℝ) ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2 / (η ^ 2 * A2.E₀ s r) ∧
         1 / (arch.k_copy : ℝ) ≤ Paper.Ch1.cancellationTension (arch.a_of s θ r) ∧
         Paper.Ch1.cancellationTension (arch.a_of s θ r) < 1 ∧
         1 < 2 / (η * A1.lam_w s)) ∧
@@ -106,9 +106,9 @@ theorem ch3_subspace_tube_holonomy_and_subEoS_compression
             A2.E₀ s r ≤
           ∑ j : Fin arch.k_copy, ‖arch.comm_perp_of s θ B₁ B₂ r j‖ ^ 2 ∧
         (Paper.Ch1.cancellationTension (arch.a_of s θ r) - 1 / (arch.k_copy : ℝ)) ^ 3 ≤
-          64 * (A1.D_max s) ^ 2 / (η ^ 4 * A2.E₀ s r) ∧
+          16 * (A1.L_seg s * A1.D_max s) ^ 2 / (η ^ 2 * A2.E₀ s r) ∧
         Paper.Ch1.cancellationTension (arch.a_of s θ r) - 1 / (arch.k_copy : ℝ) ≤
-          64 * (arch.k_copy : ℝ) ^ 2 * (A1.D_max s) ^ 2 / (η ^ 4 * A2.E₀ s r) ∧
+          16 * (arch.k_copy : ℝ) ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2 / (η ^ 2 * A2.E₀ s r) ∧
         (1 / (arch.k_copy : ℝ) ≤ Paper.Ch1.cancellationTension (arch.a_of s θ r) ∧
           Paper.Ch1.cancellationTension (arch.a_of s θ r) < 1 ∧
           1 < 2 / (η * A1.lam_w s)) := by
@@ -175,6 +175,23 @@ theorem ch3_subspace_tube_holonomy_and_subEoS_compression
               Real.sqrt (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) *
               ((1 / 2 : ℝ) * Real.sqrt (A2.E₀ s r) +
                 0 * η * Paper.Ch1.cancellationTension a * (0 : ℝ) ^ 2) := by ring
+    have hL_le_2η : A1.L_seg s ≤ 2 / η := by
+      rw [le_div_iff₀ hη]
+      calc A1.L_seg s * η = η * A1.L_seg s := mul_comm _ _
+        _ ≤ A1.η_cat * A1.L_seg s := mul_le_mul_of_nonneg_right A1.hη_lt_cat.le (A1.hL_seg_nn s)
+        _ ≤ 2 := A1.hcat_L_seg s
+    have hseg12_2η :
+        ‖vanillaEuclidMiniBatchCEGrad setting B₁
+            (vanillaParamsToEuclid θ - η • vanillaEuclidMiniBatchCEGrad setting B₂ (vanillaParamsToEuclid θ)) -
+          vanillaEuclidMiniBatchCEGrad setting B₁ (vanillaParamsToEuclid θ)‖ ≤
+        (2 / η) * ‖η • vanillaEuclidMiniBatchCEGrad setting B₂ (vanillaParamsToEuclid θ)‖ :=
+      (A1.hsubEoS_seg_lip s θ B₁ B₂ hsub).trans (mul_le_mul_of_nonneg_right hL_le_2η (norm_nonneg _))
+    have hseg21_2η :
+        ‖vanillaEuclidMiniBatchCEGrad setting B₂
+            (vanillaParamsToEuclid θ - η • vanillaEuclidMiniBatchCEGrad setting B₁ (vanillaParamsToEuclid θ)) -
+          vanillaEuclidMiniBatchCEGrad setting B₂ (vanillaParamsToEuclid θ)‖ ≤
+        (2 / η) * ‖η • vanillaEuclidMiniBatchCEGrad setting B₁ (vanillaParamsToEuclid θ)‖ :=
+      (A1.hsubEoS_seg_lip s θ B₂ B₁ hsub).trans (mul_le_mul_of_nonneg_right hL_le_2η (norm_nonneg _))
     have hnoncirc :=
       Paper.Math.DynamicEoS.noncircular_subEoS_holonomy_with_taylor_validity
         (arch.U s.castSucc) arch.hk_copy ha_cc_r
@@ -188,31 +205,162 @@ theorem ch3_subspace_tube_holonomy_and_subEoS_compression
         hη (hD_max_nn s) hE₀_pos (A1.hlam_w_pos s)
         (A1.hsubEoS_disp s θ B₁ hsub)
         (A1.hsubEoS_disp s θ B₂ hsub)
-        (A1.hsubEoS_seg_lip s θ B₁ B₂ hsub)
-        (A1.hsubEoS_seg_lip s θ B₂ B₁ hsub)
+        hseg12_2η hseg21_2η
         hu_hol hblk_proj hdecomp herr_t (by linarith)
+    have hcomm_ub :
+        ‖sgdComm (vanillaEuclidMiniBatchCEGrad setting B₁)
+          (vanillaEuclidMiniBatchCEGrad setting B₂) η (vanillaParamsToEuclid θ)‖ ≤
+          2 * η * (A1.L_seg s * A1.D_max s) := by
+      let g₁ := vanillaEuclidMiniBatchCEGrad setting B₁
+      let g₂ := vanillaEuclidMiniBatchCEGrad setting B₂
+      let θ_E := vanillaParamsToEuclid θ
+      have hcomm_eq : sgdComm g₁ g₂ η θ_E =
+          η • (g₁ (θ_E - η • g₂ θ_E) - g₁ θ_E) - η • (g₂ (θ_E - η • g₁ θ_E) - g₂ θ_E) := by
+        dsimp [sgdComm, sgdStep]
+        simp only [smul_sub]
+        abel
+      rw [hcomm_eq]
+      have ht1 : ‖η • (g₁ (θ_E - η • g₂ θ_E) - g₁ θ_E)‖ ≤ η * (A1.L_seg s * A1.D_max s) := by
+        rw [norm_smul, Real.norm_eq_abs, abs_of_pos hη]
+        have h1 := A1.hsubEoS_seg_lip s θ B₁ B₂ hsub
+        have h2 : ‖η • g₂ θ_E‖ ≤ A1.D_max s := by
+          rw [norm_smul, Real.norm_eq_abs, abs_of_pos hη]; exact A1.hsubEoS_disp s θ B₂ hsub
+        have h12 := h1.trans (mul_le_mul_of_nonneg_left h2 (A1.hL_seg_nn s))
+        exact mul_le_mul_of_nonneg_left h12 hη.le
+      have ht2 : ‖η • (g₂ (θ_E - η • g₁ θ_E) - g₂ θ_E)‖ ≤ η * (A1.L_seg s * A1.D_max s) := by
+        rw [norm_smul, Real.norm_eq_abs, abs_of_pos hη]
+        have h1 := A1.hsubEoS_seg_lip s θ B₂ B₁ hsub
+        have h2 : ‖η • g₁ θ_E‖ ≤ A1.D_max s := by
+          rw [norm_smul, Real.norm_eq_abs, abs_of_pos hη]; exact A1.hsubEoS_disp s θ B₁ hsub
+        have h12 := h1.trans (mul_le_mul_of_nonneg_left h2 (A1.hL_seg_nn s))
+        exact mul_le_mul_of_nonneg_left h12 hη.le
+      have htri := norm_sub_le (η • (g₁ (θ_E - η • g₂ θ_E) - g₁ θ_E)) (η • (g₂ (θ_E - η • g₁ θ_E) - g₂ θ_E))
+      linarith
+    have horth_sq_ub :
+        ‖Paper.Math.DynamicEoS.orthComplProj (arch.U s.castSucc)
+          (sgdComm (vanillaEuclidMiniBatchCEGrad setting B₁)
+            (vanillaEuclidMiniBatchCEGrad setting B₂) η (vanillaParamsToEuclid θ))‖ ^ 2 ≤
+          4 * η ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2 := by
+      have hproj_le :
+          ‖Paper.Math.DynamicEoS.orthComplProj (arch.U s.castSucc)
+            (sgdComm (vanillaEuclidMiniBatchCEGrad setting B₁)
+              (vanillaEuclidMiniBatchCEGrad setting B₂) η (vanillaParamsToEuclid θ))‖ ≤
+          ‖sgdComm (vanillaEuclidMiniBatchCEGrad setting B₁)
+            (vanillaEuclidMiniBatchCEGrad setting B₂) η (vanillaParamsToEuclid θ)‖ := by
+        simpa [Paper.Math.DynamicEoS.orthComplProj, sub_zero] using
+          starProjection_nearest_mem (arch.U s.castSucc)
+            (sgdComm (vanillaEuclidMiniBatchCEGrad setting B₁)
+              (vanillaEuclidMiniBatchCEGrad setting B₂) η (vanillaParamsToEuclid θ))
+            0 (arch.U s.castSucc).zero_mem
+      have hle := hproj_le.trans hcomm_ub
+      have hsq := pow_le_pow_left₀ (norm_nonneg _) hle 2
+      linarith [hsq]
+    have hchain :
+        (1 / 4 : ℝ) * η ^ 4 * (Paper.Ch1.cancellationTension a) ^ 2 *
+          (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) * A2.E₀ s r ≤
+        4 * η ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2 :=
+      hnoncirc.2.1.trans (hblk_proj.trans horth_sq_ub)
+    have hτ_ge : 1 / (arch.k_copy : ℝ) ≤ Paper.Ch1.cancellationTension a := by
+      have hsq_nn : 0 ≤ ∑ j : Fin arch.k_copy, (a j - 1 / (arch.k_copy : ℝ)) ^ 2 :=
+        Finset.sum_nonneg fun j _ => sq_nonneg _
+      have hexp : ∑ j : Fin arch.k_copy, (a j - 1 / (arch.k_copy : ℝ)) ^ 2 =
+          Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ) := by
+        unfold Paper.Ch1.cancellationTension Paper.Ch1.sqNorm
+        have h1 : ∀ j : Fin arch.k_copy,
+            (a j - 1 / (arch.k_copy : ℝ)) ^ 2 =
+              a j ^ 2 - 2 / (arch.k_copy : ℝ) * a j + (1 / (arch.k_copy : ℝ)) ^ 2 := fun j => by ring
+        simp_rw [h1, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+          Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        have ha1 : ∑ j : Fin arch.k_copy, a j = 1 := ha_cc_r
+        rw [ha1]; field_simp [hk_pos_real.ne']; ring
+      linarith
+    have hgap_nn : 0 ≤ Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ) := sub_nonneg.mpr hτ_ge
+    have hgap_le_τ : Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ) ≤ Paper.Ch1.cancellationTension a := by
+      have : 0 ≤ 1 / (arch.k_copy : ℝ) := by positivity
+      linarith
+    have hden_pos : 0 < η ^ 2 * A2.E₀ s r := mul_pos (pow_pos hη 2) hE₀_pos
+    have hcub :
+        (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) ^ 3 ≤
+          16 * (A1.L_seg s * A1.D_max s) ^ 2 / (η ^ 2 * A2.E₀ s r) := by
+      rw [le_div_iff₀ hden_pos]
+      have hsq_le : (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) ^ 2 ≤
+          (Paper.Ch1.cancellationTension a) ^ 2 :=
+        pow_le_pow_left₀ hgap_nn hgap_le_τ 2
+      have hmul : (1 / 4 : ℝ) * η ^ 4 * (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) ^ 3 * A2.E₀ s r ≤
+          4 * η ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2 := by
+        calc (1 / 4 : ℝ) * η ^ 4 * (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) ^ 3 * A2.E₀ s r
+            = (1 / 4 : ℝ) * η ^ 4 * (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) ^ 2 *
+                (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) * A2.E₀ s r := by ring
+          _ ≤ (1 / 4 : ℝ) * η ^ 4 * (Paper.Ch1.cancellationTension a) ^ 2 *
+                (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) * A2.E₀ s r := by
+              refine mul_le_mul_of_nonneg_right ?_ hE₀_pos.le
+              refine mul_le_mul_of_nonneg_right ?_ hgap_nn
+              exact mul_le_mul_of_nonneg_left hsq_le (by positivity)
+          _ ≤ 4 * η ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2 := hchain
+      have hlhs : (1 / 4 : ℝ) * η ^ 4 * (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) ^ 3 * A2.E₀ s r =
+          (1 / 4 : ℝ) * η ^ 2 * ((Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) ^ 3 * (η ^ 2 * A2.E₀ s r)) := by ring
+      have hrhs : 4 * η ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2 =
+          (1 / 4 : ℝ) * η ^ 2 * (16 * (A1.L_seg s * A1.D_max s) ^ 2) := by ring
+      rw [hlhs, hrhs] at hmul
+      exact le_of_mul_le_mul_left hmul (by positivity)
+    have hlin :
+        Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ) ≤
+          16 * (arch.k_copy : ℝ) ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2 / (η ^ 2 * A2.E₀ s r) := by
+      rw [le_div_iff₀ hden_pos]
+      have hinv_sq : (1 / (arch.k_copy : ℝ)) ^ 2 ≤ (Paper.Ch1.cancellationTension a) ^ 2 :=
+        pow_le_pow_left₀ (by positivity) hτ_ge 2
+      have hmul : (1 / 4 : ℝ) * η ^ 4 * (1 / (arch.k_copy : ℝ)) ^ 2 *
+            (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) * A2.E₀ s r ≤
+          4 * η ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2 := by
+        calc (1 / 4 : ℝ) * η ^ 4 * (1 / (arch.k_copy : ℝ)) ^ 2 *
+              (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) * A2.E₀ s r
+            ≤ (1 / 4 : ℝ) * η ^ 4 * (Paper.Ch1.cancellationTension a) ^ 2 *
+                (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) * A2.E₀ s r := by
+              refine mul_le_mul_of_nonneg_right ?_ hE₀_pos.le
+              refine mul_le_mul_of_nonneg_right ?_ hgap_nn
+              exact mul_le_mul_of_nonneg_left hinv_sq (by positivity)
+          _ ≤ 4 * η ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2 := hchain
+      have hη2_pos : 0 < η ^ 2 := pow_pos hη 2
+      have hk2_pos : (0 : ℝ) < (arch.k_copy : ℝ) ^ 2 := pow_pos hk_pos_real 2
+      have hmul' := mul_le_mul_of_nonneg_right hmul hk2_pos.le
+      have hlhs :
+          (1 / 4 : ℝ) * η ^ 4 * (1 / (arch.k_copy : ℝ)) ^ 2 *
+            (Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) * A2.E₀ s r * (arch.k_copy : ℝ) ^ 2 =
+          (1 / 4 : ℝ) * η ^ 2 * ((Paper.Ch1.cancellationTension a - 1 / (arch.k_copy : ℝ)) * (η ^ 2 * A2.E₀ s r)) := by
+        field_simp [hk_pos_real.ne']
+      have hrhs :
+          4 * η ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2 * (arch.k_copy : ℝ) ^ 2 =
+          (1 / 4 : ℝ) * η ^ 2 * (16 * (arch.k_copy : ℝ) ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2) := by ring
+      rw [hlhs, hrhs] at hmul'
+      exact le_of_mul_le_mul_left hmul' (by positivity)
     have h1m_nn : 0 ≤ 1 - 1 / (arch.k_copy : ℝ) := by
       have hk_ge1 : (1 : ℝ) ≤ (arch.k_copy : ℝ) := by exact_mod_cast hk1_nat
       have hinv_le1 : 1 / (arch.k_copy : ℝ) ≤ 1 := (div_le_one hk_pos_real).mpr hk_ge1
       linarith
     have hdom_r :
-        64 * (arch.k_copy : ℝ) ^ 2 * (A1.D_max s) ^ 2 <
-          (1 - 1 / (arch.k_copy : ℝ)) * (η ^ 4 * A2.E₀ s r) := by
-      calc 64 * (arch.k_copy : ℝ) ^ 2 * (A1.D_max s) ^ 2
-          < (1 - 1 / (arch.k_copy : ℝ)) * (η ^ 4 * A2.E_min s) := A1.hhol_dom s
-        _ ≤ (1 - 1 / (arch.k_copy : ℝ)) * (η ^ 4 * A2.E₀ s r) := by
+        16 * (arch.k_copy : ℝ) ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2 <
+          (1 - 1 / (arch.k_copy : ℝ)) * (η ^ 2 * A2.E₀ s r) := by
+      calc 16 * (arch.k_copy : ℝ) ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2
+          < (1 - 1 / (arch.k_copy : ℝ)) * (η ^ 2 * A2.E_min s) := A1.hhol_dom s
+        _ ≤ (1 - 1 / (arch.k_copy : ℝ)) * (η ^ 2 * A2.E₀ s r) := by
             apply mul_le_mul_of_nonneg_left _ h1m_nn
-            exact mul_le_mul_of_nonneg_left (hE_min_le s r) (pow_pos hη 4).le
-    exact ⟨hnoncirc.2.1, hnoncirc.2.2.1.1, hnoncirc.2.2.1.2.2,
-      hnoncirc.2.2.2 (hsubEoS_η s) hdom_r⟩
+            exact mul_le_mul_of_nonneg_left (hE_min_le s r) (pow_pos hη 2).le
+    have hτ_lt1 : Paper.Ch1.cancellationTension a < 1 := by
+      have hdiv : 16 * (arch.k_copy : ℝ) ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2 / (η ^ 2 * A2.E₀ s r) <
+          1 - 1 / (arch.k_copy : ℝ) := (div_lt_iff₀ hden_pos).mpr hdom_r
+      linarith
+    have h1_lt_eos : 1 < 2 / (η * A1.lam_w s) := by
+      rw [lt_div_iff₀ (mul_pos hη (A1.hlam_w_pos s))]
+      linarith [hsubEoS_η s]
+    exact ⟨hnoncirc.2.1, hcub, hlin, hτ_ge, hτ_lt1, h1_lt_eos⟩
   have hsubEoS_all :
       ∀ (s : Fin K) (θ : VanillaParams setting.model),
         A1.InSubEoSRegion s θ →
         ∀ r : Fin arch.p_blk,
           (Paper.Ch1.cancellationTension (arch.a_of s θ r) - 1 / (arch.k_copy : ℝ)) ^ 3 ≤
-            64 * (A1.D_max s) ^ 2 / (η ^ 4 * A2.E₀ s r) ∧
+            16 * (A1.L_seg s * A1.D_max s) ^ 2 / (η ^ 2 * A2.E₀ s r) ∧
           Paper.Ch1.cancellationTension (arch.a_of s θ r) - 1 / (arch.k_copy : ℝ) ≤
-            64 * (arch.k_copy : ℝ) ^ 2 * (A1.D_max s) ^ 2 / (η ^ 4 * A2.E₀ s r) ∧
+            16 * (arch.k_copy : ℝ) ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2 / (η ^ 2 * A2.E₀ s r) ∧
           1 / (arch.k_copy : ℝ) ≤ Paper.Ch1.cancellationTension (arch.a_of s θ r) ∧
           Paper.Ch1.cancellationTension (arch.a_of s θ r) < 1 ∧
           1 < 2 / (η * A1.lam_w s) := by

@@ -22,6 +22,27 @@ open scoped BigOperators
 noncomputable section
 set_option autoImplicit false
 
+lemma tanh_theta0_margin_ge :
+    (924233 / 1000000 : ℝ) ≤ (tanhTrueMargin tanhTheta0 0 + tanhTrueMargin tanhTheta0 1) / 2 := by
+  have hp := tanh_ball_bounds tanhTheta0 (by rw [sub_self, norm_zero]; norm_num)
+  rw [hp.htrue_eq 0, hp.htrue_eq 1]
+  have hhref := tanh_href_bounds.1
+  have hz_ge : ∀ j u : Fin 2, 1 / 2 ≤ tanhZ0 tanhTheta0 j u := fun j u => by
+    fin_cases j <;> fin_cases u <;> dsimp [tanhZ0, tanhTheta0, tanhX] <;> norm_num
+  have hh_ge : ∀ j u : Fin 2, tanhHref ≤ tanhH0 tanhTheta0 j u := fun j u =>
+    tanh_mono (hz_ge j u)
+  have hd0 : tanhReadoutDiff tanhTheta0 0 = 99 / 100 := by
+    dsimp [tanhReadoutDiff, tanhTheta0]; norm_num
+  have hd1 : tanhReadoutDiff tanhTheta0 1 = 101 / 100 - 1 / (12 * 10 ^ 17) := by
+    dsimp [tanhReadoutDiff, tanhTheta0]; norm_num
+  have hMu : ∀ u : Fin 2, (924233 / 1000000 : ℝ) ≤ tanhMargin tanhTheta0 u := fun u => by
+    dsimp [tanhMargin]
+    have hb0 : (tanhTheta0 1).b 0 - (tanhTheta0 1).b 1 = 0 := by dsimp [tanhTheta0]; norm_num
+    rw [hb0, add_zero, hd0, hd1]
+    have h0 := hh_ge 0 u; have h1 := hh_ge 1 u
+    nlinarith only [hhref, h0, h1]
+  linarith only [hMu 0, hMu 1]
+
 /-- Concrete pure static `VanillaStageArchitecture tanhSetting 1` (`K = 1`, `k_copy = 2`, `.tanh`). -/
 def tanhWitnessArch : VanillaStageArchitecture tanhSetting 1 where
   U := fun s => if s = 0 then tanhU0 else ⊤
@@ -36,7 +57,7 @@ def tanhWitnessArch : VanillaStageArchitecture tanhSetting 1 where
   hk_copy := by decide
   d_feat := 1
   θ_ref := tanhTheta0
-  R_horizon := 1 / 10
+  R_horizon := 1 / 10 ^ 22
   hR_horizon_pos := by norm_num
   δ_tube := fun _ => 1 / 10
   hδ_tube0_pos := by norm_num
@@ -44,8 +65,8 @@ def tanhWitnessArch : VanillaStageArchitecture tanhSetting 1 where
   hδ_tube_mono _ := le_rfl
   ε_split := fun _ => 1 / 1000000
   hε_split_pos _ := by norm_num
-  γ₀ := 924238 / 1000000
-  hγ₀_pos := by norm_num
+  γ₀ := (tanhTrueMargin tanhTheta0 0 + tanhTrueMargin tanhTheta0 1) / 2 + 1 / 10 ^ 26
+  hγ₀_pos := by linarith only [tanh_theta0_margin_ge]
   γ_mem := 0
   rLocLayers := {0}
   h0_mem_rLocLayers := Finset.mem_singleton_self 0
@@ -104,17 +125,20 @@ def tanhWitnessA2 :
   hb_distinct _ h := absurd (congrFun h 0) (by decide)
   hb_active _ := ⟨rfl, rfl⟩
 
-/-- Concrete Standing Assumption (A1): `0 < η = 10⁻¹⁰ < η_cat = 1` & Sub-EoS regularity. -/
+/-- Concrete Standing Assumption (A1): `0 < η = 10⁻³² < η_cat = 1/500`, `InSubEoSRegion := InHorizonBall`,
+and Sub-EoS regularity (`L_seg = 1000`). -/
 def tanhWitnessA1 :
     StandingAssumption1_StepSize tanhSetting tanhWitnessArch tanhWitnessA2 where
-  η_cat := 1
+  η_cat := 1 / 500
   hη_pos := by dsimp [tanhSetting, tanhOpt]; norm_num
   hη_lt_cat := by dsimp [tanhSetting, tanhOpt]; norm_num
-  InSubEoSRegion := fun _ θ =>
-    ‖vanillaParamsToEuclid θ - vanillaParamsToEuclid tanhTheta0‖ ≤ 1 / 10 ^ 22
+  InSubEoSRegion := fun _ θ => tanhWitnessArch.InHorizonBall θ
   lam_w := fun _ => 1
   hlam_w_pos _ := by norm_num
   hcat_subEoS _ := by norm_num
+  L_seg := fun _ => 1000
+  hL_seg_nn _ := by norm_num
+  hcat_L_seg _ := by norm_num
   D_max := fun _ => 10 * tanhSetting.opt.η
   hhol_dom s := by
     have hEmin : (16 * (10 : ℝ) ^ 24) ≤ tanhWitnessA2.E_min s := by
@@ -122,23 +146,25 @@ def tanhWitnessA1 :
       refine Finset.le_inf' _ _ fun _ _ => ?_
       dsimp [tanhWitnessA2]; exact le_rfl
     have hlt :
-        64 * ((2 : ℕ) : ℝ) ^ 2 * (10 * tanhSetting.opt.η) ^ 2 <
-          (1 - 1 / ((2 : ℕ) : ℝ)) * (tanhSetting.opt.η ^ 4 * (16 * (10 : ℝ) ^ 24)) := by
+        16 * ((2 : ℕ) : ℝ) ^ 2 * (1000 * (10 * tanhSetting.opt.η)) ^ 2 <
+          (1 - 1 / ((2 : ℕ) : ℝ)) * (tanhSetting.opt.η ^ 2 * (16 * (10 : ℝ) ^ 24)) := by
       dsimp [tanhSetting, tanhOpt]; norm_num
-    have hη_nn : 0 ≤ tanhSetting.opt.η ^ 4 := by positivity
+    have hη_nn : 0 ≤ tanhSetting.opt.η ^ 2 := by positivity
     rw [show tanhWitnessArch.k_copy = 2 from rfl]
     have hmono :
-        (1 - 1 / ((2 : ℕ) : ℝ)) * (tanhSetting.opt.η ^ 4 * (16 * (10 : ℝ) ^ 24)) ≤
-          (1 - 1 / ((2 : ℕ) : ℝ)) * (tanhSetting.opt.η ^ 4 * tanhWitnessA2.E_min s) := by
+        (1 - 1 / ((2 : ℕ) : ℝ)) * (tanhSetting.opt.η ^ 2 * (16 * (10 : ℝ) ^ 24)) ≤
+          (1 - 1 / ((2 : ℕ) : ℝ)) * (tanhSetting.opt.η ^ 2 * tanhWitnessA2.E_min s) := by
       gcongr
     exact hlt.trans_le hmono
   C_ov := 0
   hC_ov_nn := le_rfl
   hsubEoS_disp s θ B hsub := by
+    dsimp only [VanillaStageArchitecture.InHorizonBall, tanhWitnessArch] at hsub
     have hg_bd := (tanh_ball_bounds θ (hsub.trans (by norm_num))).hgnorm B
     rw [mul_comm]
     exact mul_le_mul_of_nonneg_right hg_bd (by dsimp [tanhSetting, tanhOpt]; norm_num)
   hsubEoS_seg_lip s θ B₁ B₂ hsub := by
+    dsimp only [VanillaStageArchitecture.InHorizonBall, tanhWitnessArch] at hsub
     let θ' := euclidToVanillaParams
       (vanillaParamsToEuclid θ -
         tanhSetting.opt.η • vanillaEuclidMiniBatchCEGrad tanhSetting B₂ (vanillaParamsToEuclid θ))
@@ -151,7 +177,6 @@ def tanhWitnessA1 :
       rw [hθ'_step]; exact tanh_step_stays_in_larger_ball θ B₂ (hsub.trans (by norm_num))
     have hlip := tanh_grad_diff_lip θ θ' B₁ (hsub.trans (by norm_num)) hball'
     rw [hθ'_eq] at hlip
-    have hcoef : (1000 : ℝ) ≤ 2 / tanhSetting.opt.η := by dsimp [tanhSetting, tanhOpt]; norm_num
     calc ‖vanillaEuclidMiniBatchCEGrad tanhSetting B₁
             (vanillaParamsToEuclid θ -
               tanhSetting.opt.η • vanillaEuclidMiniBatchCEGrad tanhSetting B₂ (vanillaParamsToEuclid θ)) -
@@ -162,10 +187,8 @@ def tanhWitnessA1 :
               vanillaParamsToEuclid θ‖ := hlip
       _ = 1000 * ‖tanhSetting.opt.η • vanillaEuclidMiniBatchCEGrad tanhSetting B₂ (vanillaParamsToEuclid θ)‖ := by
           congr 1; rw [sub_sub_cancel_left, norm_neg]
-      _ ≤ (2 / tanhSetting.opt.η) *
-            ‖tanhSetting.opt.η • vanillaEuclidMiniBatchCEGrad tanhSetting B₂ (vanillaParamsToEuclid θ)‖ :=
-          mul_le_mul_of_nonneg_right hcoef (norm_nonneg _)
   hsubEoS_dyn_eos s θ r hsub := by
+    dsimp only [VanillaStageArchitecture.InHorizonBall, tanhWitnessArch] at hsub
     change Fin 1 at r
     obtain rfl : s = 0 := Subsingleton.elim s 0
     obtain rfl : r = 0 := Subsingleton.elim r 0
@@ -221,9 +244,10 @@ def tanhWitnessA1 :
       nlinarith only [hcoord00.1, hcoord00.2, hcoord01.1, hcoord01.2, hcoord10.1, hcoord10.2, hcoord11.1, hcoord11.2]
     have hτ1 := hτ.trans hnum_le
     change (∑ j, vanillaCCAlloc tanhSetting tanhLayout 0 θ 0 j ^ 2) * (1 : ℝ) ≤
-      2 / (1 / 10 ^ 10 : ℝ) + 0
+      2 / (1 / 10 ^ 32 : ℝ) + 0
     linarith only [hτ1]
   hsubEoS_taylor s θ r hsub := by
+    dsimp only [VanillaStageArchitecture.InHorizonBall, tanhWitnessArch] at hsub
     change Fin 1 at r
     obtain rfl : s = 0 := Subsingleton.elim s 0
     obtain rfl : r = 0 := Subsingleton.elim r 0
@@ -268,7 +292,7 @@ def tanhWitnessA1 :
 
 lemma tanh_theta0_r_loc_eq :
     vanillaWeightSubFrobNorm tanhSetting.model {0} tanhTheta0 =
-      Real.sqrt ((3 / 1000000 : ℝ) ^ 2 + (1 / 1000000 : ℝ) ^ 2) := by
+      Real.sqrt ((3 / 10 ^ 27 : ℝ) ^ 2 + (1 / 10 ^ 27 : ℝ) ^ 2) := by
   unfold vanillaWeightSubFrobNorm
   rw [Finset.sum_singleton]
   dsimp [tanhSetting, tanhModel, tanhTheta0]
@@ -280,7 +304,7 @@ lemma tanh_theta0_r_loc_pos :
   rw [tanh_theta0_r_loc_eq]; exact Real.sqrt_pos.mpr (by norm_num)
 
 lemma tanh_theta0_r_loc_le :
-    vanillaWeightSubFrobNorm tanhSetting.model {0} tanhTheta0 ≤ 32 / 10 ^ 7 := by
+    vanillaWeightSubFrobNorm tanhSetting.model {0} tanhTheta0 ≤ 32 / 10 ^ 28 := by
   rw [tanh_theta0_r_loc_eq, Real.sqrt_le_iff]; constructor <;> norm_num
 
 lemma tanh_zero_coarse_perturb (dw x : VanillaInputEuclid tanhSetting) :
@@ -289,34 +313,18 @@ lemma tanh_zero_coarse_perturb (dw x : VanillaInputEuclid tanhSetting) :
       (0 : VanillaOutputEuclid tanhSetting) dw x = 0 := by
   dsimp [symmetricSplitCoarsePerturb]; exact inner_zero_left _
 
-lemma tanh_theta0_margin_ge :
-    (924233 / 1000000 : ℝ) ≤ (tanhTrueMargin tanhTheta0 0 + tanhTrueMargin tanhTheta0 1) / 2 := by
-  have hp := tanh_ball_bounds tanhTheta0 (by rw [sub_self, norm_zero]; norm_num)
-  rw [hp.htrue_eq 0, hp.htrue_eq 1]
-  have hhref := tanh_href_bounds.1
-  have hz_ge : ∀ j u : Fin 2, 1 / 2 ≤ tanhZ0 tanhTheta0 j u := fun j u => by
-    fin_cases j <;> fin_cases u <;> dsimp [tanhZ0, tanhTheta0, tanhX] <;> norm_num
-  have hh_ge : ∀ j u : Fin 2, tanhHref ≤ tanhH0 tanhTheta0 j u := fun j u =>
-    tanh_mono (hz_ge j u)
-  have hd0 : tanhReadoutDiff tanhTheta0 0 = 99 / 100 := by
-    dsimp [tanhReadoutDiff, tanhTheta0]; norm_num
-  have hd1 : tanhReadoutDiff tanhTheta0 1 = 101 / 100 - 1 / (12 * 10 ^ 17) := by
-    dsimp [tanhReadoutDiff, tanhTheta0]; norm_num
-  have hMu : ∀ u : Fin 2, (924233 / 1000000 : ℝ) ≤ tanhMargin tanhTheta0 u := fun u => by
-    dsimp [tanhMargin]
-    have hb0 : (tanhTheta0 1).b 0 - (tanhTheta0 1).b 1 = 0 := by dsimp [tanhTheta0]; norm_num
-    rw [hb0, add_zero, hd0, hd1]
-    have h0 := hh_ge 0 u; have h1 := hh_ge 1 u
-    nlinarith only [hhref, h0, h1]
-  linarith only [hMu 0, hMu 1]
-
-lemma tanh_stageMarginObs_theta0_ge :
-    (924233 / 1000000 : ℝ) ≤ tanhWitnessArch.stageMarginObs 0 tanhTheta0 := by
+lemma tanh_stageMarginObs_theta0_eq :
+    tanhWitnessArch.stageMarginObs 0 tanhTheta0 =
+      (tanhTrueMargin tanhTheta0 0 + tanhTrueMargin tanhTheta0 1) / 2 := by
   dsimp [VanillaStageArchitecture.stageMarginObs, VanillaStageArchitecture.m_self_of,
     VanillaStageArchitecture.Δw_of, tanhWitnessArch]
   erw [tanh_subset_margin_clean tanhTheta0]
   dsimp [symmetricSplitCoarsePerturb]
   simp only [inner_zero_left, Finset.sum_const_zero, zero_div, add_zero]
+
+lemma tanh_stageMarginObs_theta0_ge :
+    (924233 / 1000000 : ℝ) ≤ tanhWitnessArch.stageMarginObs 0 tanhTheta0 := by
+  rw [tanh_stageMarginObs_theta0_eq]
   exact tanh_theta0_margin_ge
 
 lemma tanh_m_noisy_theta0_le :
@@ -336,13 +344,12 @@ def tanhWitnessA3 :
     refine lt_of_le_of_lt tanh_theta0_r_loc_le (Real.lt_sqrt_of_sq_lt ?_)
     dsimp [tanhSetting, tanhOpt]; norm_num
   hθ0_subEoS _ := by
-    dsimp only [tanhWitnessA1]
-    change ‖vanillaParamsToEuclid tanhTheta0 - vanillaParamsToEuclid tanhTheta0‖ ≤ 1 / 10 ^ 22
+    dsimp only [tanhWitnessA1, VanillaStageArchitecture.InHorizonBall, tanhWitnessArch]
     rw [sub_self, norm_zero]; norm_num
   lam_w0 := (tanhWitnessArch.r_loc tanhTheta0) ^ 2
   E0_init := (tanhWitnessArch.r_loc tanhTheta0) ^ 6
   M_unpinched := 1
-  r_act := 1 / 1000000
+  r_act := 1 / 10 ^ 26
   γ_target := 1 / 2
   γ_warm := 10
   hM_unpinched_nn := by norm_num
@@ -353,20 +360,20 @@ def tanhWitnessA3 :
   hE0_init_pos := by dsimp only [VanillaStageArchitecture.r_loc, tanhWitnessArch]; exact pow_pos tanh_theta0_r_loc_pos 6
   hsmall_eos := by
     dsimp only [VanillaStageArchitecture.r_loc, tanhWitnessArch]
-    have hsq : (vanillaWeightSubFrobNorm tanhSetting.model {0} tanhTheta0) ^ 2 ≤ (32 / 10 ^ 7 : ℝ) ^ 2 :=
+    have hsq : (vanillaWeightSubFrobNorm tanhSetting.model {0} tanhTheta0) ^ 2 ≤ (32 / 10 ^ 28 : ℝ) ^ 2 :=
       pow_le_pow_left₀ (vanillaWeightSubFrobNorm_nonneg _ _ _) tanh_theta0_r_loc_le 2
     have hη_nn : 0 ≤ tanhSetting.opt.η := by dsimp [tanhSetting, tanhOpt]; norm_num
     calc tanhSetting.opt.η * (vanillaWeightSubFrobNorm tanhSetting.model {0} tanhTheta0) ^ 2 *
           (1 + 1 / ((2 : ℕ) : ℝ))
-        ≤ tanhSetting.opt.η * (32 / 10 ^ 7 : ℝ) ^ 2 * (1 + 1 / ((2 : ℕ) : ℝ)) := by gcongr
+        ≤ tanhSetting.opt.η * (32 / 10 ^ 28 : ℝ) ^ 2 * (1 + 1 / ((2 : ℕ) : ℝ)) := by gcongr
       _ < 2 := by dsimp [tanhSetting, tanhOpt]; norm_num
   hsmall_hol := by
     dsimp only [VanillaStageArchitecture.r_loc, tanhWitnessArch]
-    have hpow : (vanillaWeightSubFrobNorm tanhSetting.model {0} tanhTheta0) ^ 6 ≤ (32 / 10 ^ 7 : ℝ) ^ 6 :=
+    have hpow : (vanillaWeightSubFrobNorm tanhSetting.model {0} tanhTheta0) ^ 6 ≤ (32 / 10 ^ 28 : ℝ) ^ 6 :=
       pow_le_pow_left₀ (vanillaWeightSubFrobNorm_nonneg _ _ _) tanh_theta0_r_loc_le 6
     calc tanhSetting.opt.η ^ 4 * (vanillaWeightSubFrobNorm tanhSetting.model {0} tanhTheta0) ^ 6 *
           (1 + 1 / ((2 : ℕ) : ℝ)) ^ 3
-        ≤ tanhSetting.opt.η ^ 4 * (32 / 10 ^ 7 : ℝ) ^ 6 * (1 + 1 / ((2 : ℕ) : ℝ)) ^ 3 := by gcongr
+        ≤ tanhSetting.opt.η ^ 4 * (32 / 10 ^ 28 : ℝ) ^ 6 * (1 + 1 / ((2 : ℕ) : ℝ)) ^ 3 := by gcongr
       _ < 4 * (1 / 10 : ℝ) ^ 2 := by dsimp [tanhSetting, tanhOpt]; norm_num
   hm_noisy0_lt := by
     calc tanhWitnessArch.m_noisy_of tanhTheta0

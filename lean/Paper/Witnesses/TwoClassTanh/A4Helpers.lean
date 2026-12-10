@@ -90,7 +90,7 @@ lemma tanh_a4_m_self_step
   dsimp [VanillaStageArchitecture.InStageActive, VanillaStageArchitecture.InHorizonBall,
     VanillaStageArchitecture.stageMarginObs, VanillaStageArchitecture.m_self_of,
     VanillaStageArchitecture.Δw_of, tanhWitnessArch] at hact ⊢
-  have hball : ‖vanillaParamsToEuclid θ - vanillaParamsToEuclid tanhTheta0‖ ≤ 1 / 10 := hact.1
+  have hball : ‖vanillaParamsToEuclid θ - vanillaParamsToEuclid tanhTheta0‖ ≤ 1 / 10 := hact.1.trans (by norm_num)
   erw [tanh_subset_margin_clean θ, tanh_subset_margin_clean (vanillaCESGDStep tanhSetting B θ)]
   have h0 := tanh_step_margin_lower_bound θ B hball 0
   have h1 := tanh_step_margin_lower_bound θ B hball 1
@@ -141,7 +141,7 @@ lemma tanh_a4_dirichlet_frob
       1 / 25000000 := by
   dsimp [VanillaStageArchitecture.InStageActive, VanillaStageArchitecture.InHorizonBall,
     tanhWitnessArch] at hact
-  have hball : ‖vanillaParamsToEuclid θ - vanillaParamsToEuclid tanhTheta0‖ ≤ 1 / 10 := hact.1
+  have hball : ‖vanillaParamsToEuclid θ - vanillaParamsToEuclid tanhTheta0‖ ≤ 1 / 10 := hact.1.trans (by norm_num)
   have hd_abs : ∀ j : Fin 2, |tanhReadoutDiff θ j| ≤ 5 / 4 := fun j => by
     have hw0 := abs_le.mp (tanhParam_coord_abs_le hball ⟨1, Sum.inl (0, j)⟩)
     have hw1 := abs_le.mp (tanhParam_coord_abs_le hball ⟨1, Sum.inl (1, j)⟩)
@@ -217,7 +217,7 @@ lemma tanh_a4_m_dir_step
   dsimp [VanillaStageArchitecture.InStageActive, VanillaStageArchitecture.InHorizonBall,
     VanillaStageArchitecture.stageMarginObs, VanillaStageArchitecture.m_self_of,
     VanillaStageArchitecture.Δw_of, tanhWitnessArch] at hact ⊢
-  have hball : ‖vanillaParamsToEuclid θ - vanillaParamsToEuclid tanhTheta0‖ ≤ 1 / 10 := hact.1
+  have hball : ‖vanillaParamsToEuclid θ - vanillaParamsToEuclid tanhTheta0‖ ≤ 1 / 10 := hact.1.trans (by norm_num)
   erw [tanh_subset_margin_clean θ, tanh_subset_margin_clean (vanillaCESGDStep tanhSetting B θ)]
   have hpert :
       ∑ u : Fin tanhSetting.data.n_samples,
@@ -235,7 +235,7 @@ lemma tanh_a4_m_dir_step
     Finset.sum_eq_zero fun u _ => tanh_zero_coarse_perturb _ _
   erw [hpert, hpert']
   change (tanhTrueMargin θ 0 + tanhTrueMargin θ 1) / 2 + 0 / 2 +
-      (1 / 10 ^ 10 : ℝ) *
+      (1 / 10 ^ 32 : ℝ) *
         inner ℝ (EuclideanSpace.single (0 : Fin 1) (1 : ℝ))
           ((1 / ((1 : ℕ) : ℝ)) •
             ∑ r : Fin 1, (EuclideanSpace.single (0 : Fin 1) (2 * tanhQ θ (B r)) : EuclideanSpace ℝ (Fin 1))) ≤
@@ -269,7 +269,7 @@ lemma tanh_a4_noisy_step_bd
   dsimp [VanillaStageArchitecture.InHorizonBall, tanhWitnessArch] at hball
   set θ' := vanillaCESGDStep tanhSetting B θ
   have hball' : ‖vanillaParamsToEuclid θ' - vanillaParamsToEuclid tanhTheta0‖ ≤ 1 / 6 :=
-    tanh_step_stays_in_larger_ball θ B hball
+    tanh_step_stays_in_larger_ball θ B (hball.trans (by norm_num))
   have hp := tanh_ball_bounds θ (hball.trans (by norm_num))
   have hp' := tanh_ball_bounds θ' hball'
   have hstep_dist : ‖vanillaParamsToEuclid θ' - vanillaParamsToEuclid θ‖ ≤ tanhSetting.opt.η * 10 := by
@@ -294,7 +294,7 @@ lemma tanh_a4_noisy_step_bd
       -((tanhTrueMargin θ' 0 - tanhTrueMargin θ 0) + (tanhTrueMargin θ' 1 - tanhTrueMargin θ 1)) / 2 by ring,
     abs_div, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
   have hadd := (abs_add_le _ _).trans (add_le_add hm0 hm1)
-  have hη : tanhSetting.opt.η = 1 / 10 ^ 10 := rfl
+  have hη : tanhSetting.opt.η = 1 / 10 ^ 32 := rfl
   rw [hη] at hadd
   linarith only [hadd]
 
@@ -309,11 +309,11 @@ lemma tanh_a4_Twarm_budget :
   have hnorm : ‖tanhWitnessArch.b_coh‖ = 1 := by
     dsimp [tanhWitnessArch]; rw [witness_single_norm, abs_one]
   rw [hnorm]
-  have hr0_le : tanhWitnessArch.r_loc tanhTheta0 ≤ 32 / 10 ^ 7 := by
+  have hr0_le : tanhWitnessArch.r_loc tanhTheta0 ≤ 32 / 10 ^ 28 := by
     dsimp [VanillaStageArchitecture.r_loc, tanhWitnessArch]; exact tanh_theta0_r_loc_le
   have hTw_le :
       Paper.Ch1.warmupHorizon (tanhWitnessArch.r_loc tanhTheta0)
-        (1 / 1000000) tanhSetting.opt.η (1 / 600) 1 0 (1 / 2) ≤ 50000001 := by
+        (1 / 10 ^ 26) tanhSetting.opt.η (1 / 600) 1 0 (1 / 2) ≤ 800000001 := by
     dsimp [Paper.Ch1.warmupHorizon, tanhSetting, tanhOpt]
     refine max_le (Nat.add_le_add_right (Nat.ceil_le.mpr ?_) 1)
       (Nat.add_le_add_right (Nat.ceil_le.mpr ?_) 1) <;> [rw [div_le_iff₀ (by norm_num)];
@@ -321,38 +321,39 @@ lemma tanh_a4_Twarm_budget :
   have hTw_real :
       (Paper.Ch1.warmupHorizon (tanhWitnessArch.r_loc tanhTheta0)
         tanhWitnessA3.r_act tanhSetting.opt.η
-        (1 / 600) 1 0 tanhWitnessA3.γ_target : ℝ) ≤ 50000001 := by
+        (1 / 600) 1 0 tanhWitnessA3.γ_target : ℝ) ≤ 800000001 := by
     dsimp only [tanhWitnessA3]
     simpa using (Nat.cast_le (α := ℝ)).mpr hTw_le
   have hdiff0 : ‖vanillaParamsToEuclid tanhTheta0 - vanillaParamsToEuclid tanhWitnessArch.θ_ref‖ = 0 := by
     dsimp [tanhWitnessArch]; rw [sub_self, norm_zero]
   rw [hdiff0, zero_add]
-  have hmul : (50000001 : ℝ) * (tanhSetting.opt.η * 10) ≤ tanhWitnessArch.R_horizon := by
+  have hmul : (800000001 : ℝ) * (tanhSetting.opt.η * 10) ≤ tanhWitnessArch.R_horizon := by
     dsimp [tanhWitnessArch, tanhSetting, tanhOpt]; norm_num
   have hη10_nn : 0 ≤ tanhSetting.opt.η * 10 := by dsimp [tanhSetting, tanhOpt]; norm_num
   exact (mul_le_mul_of_nonneg_right hTw_real hη10_nn).trans hmul
 
 lemma tanh_canonicalCumSteps_le :
     canonicalCumSteps tanhWitnessArch tanhTheta0
-      (fun _ => (2 : ℝ)) (fun _ => (1 / 50 : ℝ)) (fun _ => (0 : ℝ)) (1 / 4) 1 ≤ 10000000 := by
+      (fun _ => (2 : ℝ)) (fun _ => (1 / 50 : ℝ)) (fun _ => (0 : ℝ)) (1 / 4) 1 ≤ 200000000 := by
   dsimp [canonicalCumSteps]
   rw [zero_add]
-  have hm0 := tanh_stageMarginObs_theta0_ge
-  have hγ₀ : tanhWitnessArch.γ₀ = 924238 / 1000000 := rfl
+  have hm0_eq := tanh_stageMarginObs_theta0_eq
+  have hγ₀ : tanhWitnessArch.γ₀ =
+      (tanhTrueMargin tanhTheta0 0 + tanhTrueMargin tanhTheta0 1) / 2 + 1 / 10 ^ 26 := rfl
   have hdrift :
       Paper.Math.Splitting.Multistage.discreteStageStepCount
         tanhWitnessArch.γ₀ tanhSetting.opt.η
         (tanhWitnessArch.stageMarginObs 0 tanhTheta0 - ((0 : ℕ) : ℝ) * (tanhSetting.opt.η * 0))
-        ((1 / 50 : ℝ) / 4) ≤ 10000000 := by
+        ((1 / 50 : ℝ) / 4) ≤ 200000000 := by
     simp only [Nat.cast_zero, zero_mul, sub_zero]
     dsimp [Paper.Math.Splitting.Multistage.discreteStageStepCount, tanhSetting, tanhOpt]
-    rw [hγ₀]
+    rw [hγ₀, hm0_eq]
     refine max_le (by norm_num) (Nat.ceil_le.mpr ?_)
     rw [div_le_iff₀ (by norm_num)]
-    linarith only [hm0]
+    linarith only []
   have hconf :
       Nat.ceil (2 * (tanhSetting.opt.η * 2) ^ 2 * Real.log (1 / (1 / 4 : ℝ)) /
-          (tanhSetting.opt.η * ((1 / 50 : ℝ) / 4)) ^ 2) ≤ 10000000 := by
+          (tanhSetting.opt.η * ((1 / 50 : ℝ) / 4)) ^ 2) ≤ 200000000 := by
     have hlog4 : Real.log (1 / (1 / 4 : ℝ)) < 2 := by
       rw [one_div_one_div]
       have hexp1 : (2 : ℝ) < Real.exp 1 := by linarith only [Real.add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)]
@@ -365,12 +366,12 @@ lemma tanh_canonicalCumSteps_le :
     rw [div_le_iff₀ hdenom_pos]
     calc 2 * (tanhSetting.opt.η * 2) ^ 2 * Real.log (1 / (1 / 4 : ℝ))
         ≤ 2 * (tanhSetting.opt.η * 2) ^ 2 * 2 := mul_le_mul_of_nonneg_left hlog4.le (by positivity)
-      _ ≤ (10000000 : ℝ) * (tanhSetting.opt.η * ((1 / 50 : ℝ) / 4)) ^ 2 := by
+      _ ≤ (200000000 : ℝ) * (tanhSetting.opt.η * ((1 / 50 : ℝ) / 4)) ^ 2 := by
           dsimp [tanhSetting, tanhOpt]; norm_num
   exact max_le hdrift hconf
 
 lemma tanh_a4_delta_noisy_bound
-    (T : ℕ) (hT_pos : 0 < T) (hT_le : T ≤ 10000000) :
+    (T : ℕ) (hT_pos : 0 < T) (hT_le : T ≤ 200000000) :
     let β_n : ℝ := (220 : ℝ) / (tanhSetting.data.n_samples : ℝ)
     let Δ_noisy : ℝ :=
       (tanhWitnessArch.γ_mem - tanhWitnessArch.m_noisy_of tanhTheta0) -
@@ -380,13 +381,13 @@ lemma tanh_a4_delta_noisy_bound
   have hγm : tanhWitnessArch.γ_mem = 0 := rfl
   have hn : (tanhSetting.data.n_samples : ℝ) = 2 := by dsimp [tanhSetting, tanhData]
   have hT_real_pos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr hT_pos
-  have hT_real_le : (T : ℝ) ≤ 10000000 := by exact_mod_cast hT_le
+  have hT_real_le : (T : ℝ) ≤ 200000000 := by exact_mod_cast hT_le
   have hη_pos : 0 < tanhSetting.opt.η := by dsimp [tanhSetting, tanhOpt]; norm_num
   dsimp only
   rw [hn, hγm]
   have hdrift_le : (T : ℝ) * (tanhSetting.opt.η * (220 / 2)) ≤ 1 / 5 := by
     calc (T : ℝ) * (tanhSetting.opt.η * (220 / 2))
-        ≤ 10000000 * (tanhSetting.opt.η * 110) := by gcongr; norm_num
+        ≤ 200000000 * (tanhSetting.opt.η * 110) := by gcongr; norm_num
       _ ≤ 1 / 5 := by dsimp [tanhSetting, tanhOpt]; norm_num
   have hΔ_ge : (1 / 2 : ℝ) ≤ (0 - tanhWitnessArch.m_noisy_of tanhTheta0) -
       (T : ℝ) * (tanhSetting.opt.η * (220 / 2)) := by linarith only [hm0, hdrift_le]
@@ -395,7 +396,7 @@ lemma tanh_a4_delta_noisy_bound
   have hdenom_pos : 0 < 2 * (T : ℝ) * (tanhSetting.opt.η * 220) ^ 2 := by positivity
   have hdenom_le : 2 * (T : ℝ) * (tanhSetting.opt.η * 220) ^ 2 ≤ 1 / 12 := by
     calc 2 * (T : ℝ) * (tanhSetting.opt.η * 220) ^ 2
-        ≤ 2 * 10000000 * (tanhSetting.opt.η * 220) ^ 2 := by gcongr
+        ≤ 2 * 200000000 * (tanhSetting.opt.η * 220) ^ 2 := by gcongr
       _ ≤ 1 / 12 := by dsimp [tanhSetting, tanhOpt]; norm_num
   refine witness_exp_neg_le_quarter ?_
   rw [le_div_iff₀ hdenom_pos]

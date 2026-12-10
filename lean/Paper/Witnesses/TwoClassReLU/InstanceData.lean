@@ -115,10 +115,10 @@ def nonvacuousWitnessA2 :
     exact absurd h0 (by decide)
   hb_active _ := ⟨rfl, rfl⟩
 
-/-- Concrete Standing Assumption (A1): `0 < η = 10⁻¹⁰ < η_cat = 1` & Sub-EoS regularity. -/
+/-- Concrete Standing Assumption (A1): `0 < η = 10⁻¹⁰ < η_cat = 1 / 500` & Sub-EoS regularity. -/
 def nonvacuousWitnessA1 :
     StandingAssumption1_StepSize witnessSetting nonvacuousWitnessArch nonvacuousWitnessA2 where
-  η_cat := 1
+  η_cat := 1 / 500
   hη_pos := by dsimp [witnessSetting, witnessOpt]; norm_num
   hη_lt_cat := by dsimp [witnessSetting, witnessOpt]; norm_num
   InSubEoSRegion := fun _ θ =>
@@ -126,6 +126,9 @@ def nonvacuousWitnessA1 :
   lam_w := fun _ => 1
   hlam_w_pos _ := by norm_num
   hcat_subEoS _ := by norm_num
+  L_seg := fun _ => 1000
+  hL_seg_nn _ := by norm_num
+  hcat_L_seg _ := by norm_num
   D_max := fun _ => 10 * witnessSetting.opt.η
   hhol_dom s := by
     have hEmin : (16 * (10 : ℝ) ^ 24) ≤ nonvacuousWitnessA2.E_min s := by
@@ -134,15 +137,15 @@ def nonvacuousWitnessA1 :
       dsimp [nonvacuousWitnessA2]
       exact le_rfl
     have hlt :
-        64 * ((2 : ℕ) : ℝ) ^ 2 * (10 * witnessSetting.opt.η) ^ 2 <
-          (1 - 1 / ((2 : ℕ) : ℝ)) * (witnessSetting.opt.η ^ 4 * (16 * (10 : ℝ) ^ 24)) := by
+        16 * ((2 : ℕ) : ℝ) ^ 2 * (1000 * (10 * witnessSetting.opt.η)) ^ 2 <
+          (1 - 1 / ((2 : ℕ) : ℝ)) * (witnessSetting.opt.η ^ 2 * (16 * (10 : ℝ) ^ 24)) := by
       dsimp [witnessSetting, witnessOpt]; norm_num
-    have hη_nn : 0 ≤ witnessSetting.opt.η ^ 4 := by positivity
+    have hη_nn : 0 ≤ witnessSetting.opt.η ^ 2 := by positivity
     have hk_eq : nonvacuousWitnessArch.k_copy = 2 := rfl
     rw [hk_eq]
     have hmono :
-        (1 - 1 / ((2 : ℕ) : ℝ)) * (witnessSetting.opt.η ^ 4 * (16 * (10 : ℝ) ^ 24)) ≤
-          (1 - 1 / ((2 : ℕ) : ℝ)) * (witnessSetting.opt.η ^ 4 * nonvacuousWitnessA2.E_min s) := by
+        (1 - 1 / ((2 : ℕ) : ℝ)) * (witnessSetting.opt.η ^ 2 * (16 * (10 : ℝ) ^ 24)) ≤
+          (1 - 1 / ((2 : ℕ) : ℝ)) * (witnessSetting.opt.η ^ 2 * nonvacuousWitnessA2.E_min s) := by
       gcongr
     exact hlt.trans_le hmono
   C_ov := 0
@@ -167,8 +170,6 @@ def nonvacuousWitnessA1 :
       exact witness_step_stays_in_larger_ball θ B₂ (hsub.trans (by norm_num))
     have hlip := witness_grad_diff_lip θ θ' B₁ (hsub.trans (by norm_num)) hball'
     rw [hθ'_eq] at hlip
-    have hcoef : (1000 : ℝ) ≤ 2 / witnessSetting.opt.η := by
-      dsimp [witnessSetting, witnessOpt]; norm_num
     calc ‖vanillaEuclidMiniBatchCEGrad witnessSetting B₁
             (vanillaParamsToEuclid θ -
               witnessSetting.opt.η •
@@ -183,10 +184,6 @@ def nonvacuousWitnessA1 :
             vanillaEuclidMiniBatchCEGrad witnessSetting B₂ (vanillaParamsToEuclid θ)‖ := by
           congr 1
           rw [sub_sub_cancel_left, norm_neg]
-      _ ≤ (2 / witnessSetting.opt.η) *
-            ‖witnessSetting.opt.η •
-              vanillaEuclidMiniBatchCEGrad witnessSetting B₂ (vanillaParamsToEuclid θ)‖ :=
-          mul_le_mul_of_nonneg_right hcoef (norm_nonneg _)
   hsubEoS_dyn_eos s θ r hsub := by
     change Fin 1 at r
     have hs : s = 0 := Subsingleton.elim s 0

@@ -6,6 +6,7 @@ public import Paper.Chapters.Ch3_HolonomyCommutator
 public import Paper.Chapters.Ch4_DataPoincare
 public import Paper.Chapters.Ch5.CrossStageRetention
 public import Paper.Chapters.Ch5.TrajectoryUnion
+public import Paper.Chapters.Ch5.Phase0StochBridge
 import Mathlib.Tactic
 
 /-!
@@ -206,9 +207,9 @@ structure CoherentFittingTheoremResult
       A1.InSubEoSRegion s θ →
       ∀ r : Fin arch.p_blk,
         (Paper.Ch1.cancellationTension (arch.a_of s θ r) - 1 / (arch.k_copy : ℝ)) ^ 3 ≤
-          64 * (A1.D_max s) ^ 2 / (η ^ 4 * A2.E₀ s r) ∧
+          16 * (A1.L_seg s * A1.D_max s) ^ 2 / (η ^ 2 * A2.E₀ s r) ∧
         Paper.Ch1.cancellationTension (arch.a_of s θ r) - 1 / (arch.k_copy : ℝ) ≤
-          64 * (arch.k_copy : ℝ) ^ 2 * (A1.D_max s) ^ 2 / (η ^ 4 * A2.E₀ s r) ∧
+          16 * (arch.k_copy : ℝ) ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2 / (η ^ 2 * A2.E₀ s r) ∧
         1 / (arch.k_copy : ℝ) ≤ Paper.Ch1.cancellationTension (arch.a_of s θ r) ∧
         Paper.Ch1.cancellationTension (arch.a_of s θ r) < 1 ∧
         1 < 2 / (η * A1.lam_w s)
@@ -491,9 +492,9 @@ theorem vanilla_coherent_fitting_with_active_subEoS
        A1.InSubEoSRegion s θ_t ∧
        (∀ r : Fin arch.p_blk,
          (Paper.Ch1.cancellationTension (arch.a_of s θ_t r) - 1 / (arch.k_copy : ℝ)) ^ 3 ≤
-           64 * (A1.D_max s) ^ 2 / (η ^ 4 * A2.E₀ s r) ∧
+           16 * (A1.L_seg s * A1.D_max s) ^ 2 / (η ^ 2 * A2.E₀ s r) ∧
          Paper.Ch1.cancellationTension (arch.a_of s θ_t r) - 1 / (arch.k_copy : ℝ) ≤
-           64 * (arch.k_copy : ℝ) ^ 2 * (A1.D_max s) ^ 2 / (η ^ 4 * A2.E₀ s r) ∧
+           16 * (arch.k_copy : ℝ) ^ 2 * (A1.L_seg s * A1.D_max s) ^ 2 / (η ^ 2 * A2.E₀ s r) ∧
          1 / (arch.k_copy : ℝ) ≤ Paper.Ch1.cancellationTension (arch.a_of s θ_t r) ∧
          Paper.Ch1.cancellationTension (arch.a_of s θ_t r) < 1 ∧
          1 < 2 / (η * A1.lam_w s)) ∧
@@ -529,6 +530,52 @@ theorem vanilla_coherent_fitting_with_active_subEoS
   refine ⟨hsub_t, hres.noncircularSubEoSCompression s θ_t hsub_t, ?_⟩
   intro B₁ B₂ hact g₁ g₂ θ_E U_s h12 h21
   exact hres.tubeHolonomyPinch s θ_t B₁ B₂ hsub_t hact h12 h21
+
+/-- **Unified Single-Trajectory Corollary (`vanilla_coherent_fitting_unified_stochastic_trajectory`)**:
+Combines Phase 0 (`ch5_phase0_on_prefixStochTraj`: Sub-EoS envelope invariance and cone alignment
+for every `T_warm ≤ t ≤ A4.totalSteps + 2`), Phase 1–K (`CoherentFittingTheoremResult`: stage
+hitting, retention, noisy non-memorization, and joint union bound), and active Sub-EoS holonomy
+pinch (`vanilla_coherent_fitting_with_active_subEoS`) on the **single stochastic trajectory**
+`prefixStochTraj (vanillaStochStep setting) θ₀ ω` for **every** realization `ω`. -/
+theorem vanilla_coherent_fitting_unified_stochastic_trajectory
+    (setting : VanillaSetting)
+    (θ₀ : VanillaParams setting.model)
+    {K : ℕ}
+    (arch : VanillaStageArchitecture setting K)
+    (A2 : StandingAssumption2_DistinctMiniBatch setting arch)
+    (A1 : StandingAssumption1_StepSize setting arch A2)
+    (A3 : StandingAssumption3_SmallFullRankInit setting arch A1 θ₀)
+    (A4 : StandingAssumption4_DataLaplacian setting arch A1 A3)
+    (hactive_in_subEoS :
+      ∀ (s : Fin K) (θ : VanillaParams setting.model),
+        arch.InStageActive s θ → A1.InSubEoSRegion s θ) :
+    let η : ℝ := setting.opt.η
+    let Ω : Type := Fin setting.opt.batchSize → Fin setting.data.n_samples
+    let u_phase0 : VanillaInputEuclid setting := ‖arch.b_coh‖⁻¹ • arch.b_coh
+    let T_warm : ℕ :=
+      Paper.Ch1.warmupHorizon (arch.r_loc θ₀) A3.r_act η
+        A4.a_min ‖arch.b_coh‖ A4.ξ_bar A3.γ_target
+    CoherentFittingTheoremResult setting θ₀ arch A2 A1 A3 A4 ∧
+    (∀ (ω : Fin (A4.totalSteps + 2) → Ω) (t : ℕ) (ht : t ≤ A4.totalSteps + 2),
+      let θ_t := prefixStochTraj (vanillaStochStep setting) θ₀ ω t ht
+      ((t : ℝ) * (η * arch.G_env) ≤ A3.r_EoS - arch.r_loc θ₀ →
+        arch.r_loc θ_t ≤ A3.r_EoS ∧ A3.S_loc θ_t ≤ 2 / η) ∧
+      (T_warm ≤ t →
+        (∀ j : Fin arch.k_copy,
+          A3.r_act ≤ inner ℝ (arch.w_unit j θ_t) u_phase0 ∧
+          A3.r_act ≤ ‖arch.w_unit j θ_t‖ ∧
+          1 - (inner ℝ (arch.w_unit j θ_t) u_phase0 / ‖arch.w_unit j θ_t‖) ^ 2 ≤
+            A3.γ_target ^ 2) ∧
+        (∀ j l : Fin arch.k_copy,
+          1 - 2 * A3.γ_target ^ 2 ≤
+            inner ℝ (arch.w_unit j θ_t) (arch.w_unit l θ_t) /
+              (‖arch.w_unit j θ_t‖ * ‖arch.w_unit l θ_t‖))) ∧
+      (∀ s : Fin K, A1.InSubEoSRegion s θ_t)) := by
+  obtain ⟨hres, hsub_all⟩ :=
+    vanilla_coherent_fitting_with_active_subEoS setting θ₀ arch A2 A1 A3 A4 hactive_in_subEoS
+  have hphase0 := ch5_phase0_on_prefixStochTraj setting θ₀ arch A2 A1 A3 A4
+  refine ⟨hres, fun ω t ht => ?_⟩
+  exact ⟨(hphase0 ω t ht).1, (hphase0 ω t ht).2, fun s => (hsub_all s ω t ht).1⟩
 
 end
 

@@ -116,7 +116,7 @@ def nonvacuousWitnessA4 :
       dsimp [nonvacuousWitnessArch, Paper.Math.Splitting.Multistage.concreteCrossStageKappaRet]
       rw [inner_zero_left, abs_zero]; ring
     dsimp only [nonvacuousWitnessA1]
-    change (1 : ℝ) *
+    change (1 / 500 : ℝ) *
         Paper.Math.Splitting.Multistage.concreteCrossStageKappaRet witnessSetting.model.activation
           (nonvacuousWitnessArch.w_bar s) (vanillaDatasetInputEuclid witnessSetting)
           (inner ℝ (nonvacuousWitnessArch.u_coarse s) (nonvacuousWitnessArch.v₀ s))

@@ -103,7 +103,7 @@ def tanhWitnessA4 :
   hg_self_pos _ := by norm_num
   M_buf := fun _ => 1 / 2
   hM_buf_pos _ := by norm_num
-  hM_buf_le _ := by dsimp [tanhWitnessArch]; norm_num
+  hM_buf_le _ := by dsimp [tanhWitnessArch]; linarith only [tanh_theta0_margin_ge]
   hcat_buf s := by
     have hk :
         Paper.Math.Splitting.Multistage.concreteCrossStageKappaRet tanhSetting.model.activation
@@ -113,7 +113,7 @@ def tanhWitnessA4 :
       dsimp [tanhWitnessArch, Paper.Math.Splitting.Multistage.concreteCrossStageKappaRet]
       rw [inner_zero_left, abs_zero]; ring
     dsimp only [tanhWitnessA1]
-    change (1 : ℝ) *
+    change (1 / 500 : ℝ) *
         Paper.Math.Splitting.Multistage.concreteCrossStageKappaRet tanhSetting.model.activation
           (tanhWitnessArch.w_bar s) (vanillaDatasetInputEuclid tanhSetting)
           (inner ℝ (tanhWitnessArch.u_coarse s) (tanhWitnessArch.v₀ s))
@@ -126,7 +126,8 @@ def tanhWitnessA4 :
     dsimp [VanillaStageArchitecture.InStageActive, VanillaStageArchitecture.InHorizonBall,
       VanillaStageArchitecture.stageMarginObs, VanillaStageArchitecture.m_self_of,
       VanillaStageArchitecture.Δw_of, tanhWitnessArch] at hact ⊢
-    have hball : ‖vanillaParamsToEuclid θ - vanillaParamsToEuclid tanhTheta0‖ ≤ 1 / 10 := hact.1
+    have hball : ‖vanillaParamsToEuclid θ - vanillaParamsToEuclid tanhTheta0‖ ≤ 1 / 10 :=
+      hact.1.trans (by norm_num)
     erw [tanh_subset_margin_clean θ, tanh_subset_margin_clean (vanillaCESGDStep tanhSetting B θ),
       Finset.sum_eq_zero (fun u _ => tanh_zero_coarse_perturb (vanillaFirstLayerPairHalfDiff tanhSetting 0 1 θ)
         (vanillaDatasetInputEuclid tanhSetting u)),
@@ -201,7 +202,8 @@ def tanhWitnessA4 :
   hs_surv_loc _ θ B hact := by
     dsimp only [VanillaStageArchitecture.InStageActive, VanillaStageArchitecture.InHorizonBall,
       tanhWitnessArch, tanhWitnessA3] at hact ⊢
-    have hball : ‖vanillaParamsToEuclid θ - vanillaParamsToEuclid tanhTheta0‖ ≤ 1 / 10 := hact.1
+    have hball : ‖vanillaParamsToEuclid θ - vanillaParamsToEuclid tanhTheta0‖ ≤ 1 / 10 :=
+      hact.1.trans (by norm_num)
     have hp := tanh_ball_bounds θ (hball.trans (by norm_num))
     have hq := hp.hq_bd (B 0); have hh := hp.hh0_bd 0 (B 0)
     have hg10 : (vanillaMiniBatchCEGrad tanhSetting B θ 1).W 0 0 =
@@ -220,7 +222,7 @@ def tanhWitnessA4 :
   hv_M_lip m θ j hball := by
     dsimp only [VanillaStageArchitecture.InHorizonBall, VanillaStageArchitecture.v_M_of,
       tanhWitnessArch] at hball ⊢
-    exact tanh_hv_M_lip m θ j hball
+    exact tanh_hv_M_lip m θ j (hball.trans (by norm_num))
   δ_stage := 1 / 4
   hδ_stage_pos := by norm_num
   G_ball := 10
@@ -267,7 +269,7 @@ def tanhWitnessA4 :
     calc ((canonicalCumSteps tanhWitnessArch tanhTheta0
             (fun _ => (2 : ℝ)) (fun _ => (1 / 50 : ℝ)) (fun _ => (0 : ℝ)) (1 / 4) 1 + 2 : ℕ) : ℝ) *
           (tanhSetting.opt.η * 10)
-        ≤ (((10000000 : ℕ) + 2 : ℕ) : ℝ) * (tanhSetting.opt.η * 10) := by gcongr
+        ≤ (((200000000 : ℕ) + 2 : ℕ) : ℝ) * (tanhSetting.opt.η * 10) := by gcongr
       _ ≤ tanhWitnessArch.R_horizon := by dsimp [tanhWitnessArch, tanhSetting, tanhOpt]; norm_num
   htube_horizon_budget s := by
     obtain rfl : s = 0 := Subsingleton.elim s 0
@@ -282,7 +284,7 @@ def tanhWitnessA4 :
           ((canonicalCumSteps tanhWitnessArch tanhTheta0
               (fun _ => (2 : ℝ)) (fun _ => (1 / 50 : ℝ)) (fun _ => (0 : ℝ)) (1 / 4) 1 + 2 : ℕ) : ℝ) *
             (tanhSetting.opt.η * 10)
-        ≤ (1 / 50 : ℝ) + (((10000000 : ℕ) + 2 : ℕ) : ℝ) * (tanhSetting.opt.η * 10) := by gcongr
+        ≤ (1 / 50 : ℝ) + (((200000000 : ℕ) + 2 : ℕ) : ℝ) * (tanhSetting.opt.η * 10) := by gcongr
       _ ≤ tanhWitnessArch.δ_tube (0 : Fin 1).castSucc := by
           dsimp [tanhWitnessArch, tanhSetting, tanhOpt]; norm_num
   hnoisy_exp_dilution θ hball := by
@@ -292,8 +294,8 @@ def tanhWitnessA4 :
       dsimp [VanillaStageArchitecture.noisyMarginStepDiff, VanillaStageArchitecture.m_noisy_of,
         tanhWitnessArch]
       erw [tanh_subset_margin_noisy (vanillaCESGDStep tanhSetting B θ), tanh_subset_margin_noisy θ]
-      have h0 := tanh_step_margin_lower_bound θ B hball 0
-      have h1 := tanh_step_margin_lower_bound θ B hball 1
+      have h0 := tanh_step_margin_lower_bound θ B (hball.trans (by norm_num)) 0
+      have h1 := tanh_step_margin_lower_bound θ B (hball.trans (by norm_num)) 1
       have hq := (tanh_ball_bounds θ (hball.trans (by norm_num))).hq_bd (B 0)
       have hnn : 0 ≤ 2 * tanhSetting.opt.η * tanhQ θ (B 0) := by
         have := hq.1; have := tanhWitnessA1.hη_pos; positivity
@@ -316,8 +318,8 @@ def tanhWitnessA4 :
         2 * ((canonicalCumSteps tanhWitnessArch tanhTheta0
               (fun _ => (2 : ℝ)) (fun _ => (1 / 50 : ℝ)) (fun _ => (0 : ℝ)) (1 / 4) 1 : ℕ) : ℝ) *
             (tanhSetting.opt.η * 220) ≤
-          2 * ((10000000 : ℕ) : ℝ) * (tanhSetting.opt.η * 220) := by gcongr
-    have hLHS_lt : 2 * ((10000000 : ℕ) : ℝ) * (tanhSetting.opt.η * 220) < 2 * (9 / 10 : ℝ) := by
+          2 * ((200000000 : ℕ) : ℝ) * (tanhSetting.opt.η * 220) := by gcongr
+    have hLHS_lt : 2 * ((200000000 : ℕ) : ℝ) * (tanhSetting.opt.η * 220) < 2 * (9 / 10 : ℝ) := by
       dsimp [tanhSetting, tanhOpt]; norm_num
     have hn : (tanhSetting.data.n_samples : ℝ) = 2 := by dsimp [tanhSetting, tanhData]
     rw [hn, hγm]; linarith only [hm0, hLHS, hLHS_lt]
@@ -409,7 +411,7 @@ theorem nonvacuous_tanh_witness_joint_success :
     by_cases h0 : tanhWitnessA4.totalSteps = 0
     · rw [ite_eq_left h0]; norm_num
     · rw [ite_eq_right h0]
-      have hT_le : tanhWitnessA4.totalSteps ≤ 10000000 := by
+      have hT_le : tanhWitnessA4.totalSteps ≤ 200000000 := by
         dsimp [StandingAssumption4_DataLaplacian.totalSteps,
           StandingAssumption4_DataLaplacian.cumSteps, tanhWitnessA4]
         exact tanh_canonicalCumSteps_le
@@ -482,6 +484,96 @@ theorem four_assumptions_tanh_nonvacuous_witness :
   ⟨tanhSetting, tanhTheta0, tanhWitnessArch,
     tanhWitnessA2, tanhWitnessA1, tanhWitnessA3, tanhWitnessA4,
     nonvacuous_tanh_witness_joint_success⟩
+
+/-- Direct constructive instantiation of `vanilla_coherent_fitting_with_active_subEoS` on the
+`.tanh` witness, using `InSubEoSRegion := InHorizonBall` (`hactive_in_subEoS := fun _ _ h => h.1`). -/
+theorem tanh_witness_active_subEoS_trajectory :
+    CoherentFittingTheoremResult tanhSetting tanhTheta0 tanhWitnessArch
+      tanhWitnessA2 tanhWitnessA1 tanhWitnessA3 tanhWitnessA4 ∧
+    (let η : ℝ := tanhSetting.opt.η
+     let Ω : Type := Fin tanhSetting.opt.batchSize → Fin tanhSetting.data.n_samples
+     ∀ (s : Fin 1) (ω : Fin (tanhWitnessA4.totalSteps + 2) → Ω)
+       (t : ℕ) (ht : t ≤ tanhWitnessA4.totalSteps + 2),
+       let θ_t := prefixStochTraj (vanillaStochStep tanhSetting) tanhTheta0 ω t ht
+       tanhWitnessA1.InSubEoSRegion s θ_t ∧
+       (∀ r : Fin tanhWitnessArch.p_blk,
+         (Paper.Ch1.cancellationTension (tanhWitnessArch.a_of s θ_t r) -
+             1 / (tanhWitnessArch.k_copy : ℝ)) ^ 3 ≤
+           16 * (tanhWitnessA1.L_seg s * tanhWitnessA1.D_max s) ^ 2 /
+             (η ^ 2 * tanhWitnessA2.E₀ s r) ∧
+         Paper.Ch1.cancellationTension (tanhWitnessArch.a_of s θ_t r) -
+             1 / (tanhWitnessArch.k_copy : ℝ) ≤
+           16 * (tanhWitnessArch.k_copy : ℝ) ^ 2 *
+               (tanhWitnessA1.L_seg s * tanhWitnessA1.D_max s) ^ 2 /
+             (η ^ 2 * tanhWitnessA2.E₀ s r) ∧
+         1 / (tanhWitnessArch.k_copy : ℝ) ≤
+           Paper.Ch1.cancellationTension (tanhWitnessArch.a_of s θ_t r) ∧
+         Paper.Ch1.cancellationTension (tanhWitnessArch.a_of s θ_t r) < 1 ∧
+         1 < 2 / (η * tanhWitnessA1.lam_w s)) ∧
+       (∀ (B₁ B₂ : Ω),
+         tanhWitnessA2.ActiveHolonomyPair s B₁ B₂ →
+         let g₁ := vanillaEuclidMiniBatchCEGrad tanhSetting B₁
+         let g₂ := vanillaEuclidMiniBatchCEGrad tanhSetting B₂
+         let θ_E := vanillaParamsToEuclid θ_t
+         let U_s := tanhWitnessArch.U s.castSucc
+         ‖sgdStep g₂ η (sgdStep g₁ η θ_E) -
+           (U_s.starProjection (sgdStep g₂ η (sgdStep g₁ η θ_E)) :
+             VanillaParamSpace tanhSetting.model)‖ ≤ tanhWitnessArch.δ_tube s.castSucc →
+         ‖sgdStep g₁ η (sgdStep g₂ η θ_E) -
+           (U_s.starProjection (sgdStep g₁ η (sgdStep g₂ η θ_E)) :
+             VanillaParamSpace tanhSetting.model)‖ ≤ tanhWitnessArch.δ_tube s.castSucc →
+         ‖Paper.Math.DynamicEoS.orthComplProj U_s (sgdComm g₁ g₂ η θ_E)‖ ^ 2 ≤
+           4 * (tanhWitnessArch.δ_tube s.castSucc) ^ 2 ∧
+         (∀ r : Fin tanhWitnessArch.p_blk,
+           (Paper.Ch1.cancellationTension (tanhWitnessArch.a_of s θ_t r) -
+               1 / (tanhWitnessArch.k_copy : ℝ)) ^ 3 ≤
+             16 * (tanhWitnessArch.δ_tube s.castSucc) ^ 2 / (η ^ 4 * tanhWitnessA2.E_min s) ∧
+           Paper.Ch1.cancellationTension (tanhWitnessArch.a_of s θ_t r) -
+               1 / (tanhWitnessArch.k_copy : ℝ) ≤
+             16 * (tanhWitnessArch.k_copy : ℝ) ^ 2 * (tanhWitnessArch.δ_tube s.castSucc) ^ 2 /
+               (η ^ 4 * tanhWitnessA2.E_min s)) ∧
+         (tanhWitnessArch.δ_tube s.castSucc = 0 →
+           ∀ r : Fin tanhWitnessArch.p_blk,
+             Paper.Ch1.cancellationTension (tanhWitnessArch.a_of s θ_t r) =
+               1 / (tanhWitnessArch.k_copy : ℝ)))) :=
+  vanilla_coherent_fitting_with_active_subEoS
+    tanhSetting tanhTheta0 tanhWitnessArch
+    tanhWitnessA2 tanhWitnessA1 tanhWitnessA3 tanhWitnessA4 (fun _ _ h => h.1)
+
+/-- Direct constructive instantiation of `vanilla_coherent_fitting_unified_stochastic_trajectory`
+on the `.tanh` witness, proving Phase-0 cone alignment, Phase-1 coherent fitting, and active
+Sub-EoS holonomy pinch simultaneously along every stochastic trajectory `prefixStochTraj`. -/
+theorem tanh_witness_unified_stochastic_trajectory :
+    let η : ℝ := tanhSetting.opt.η
+    let Ω : Type := Fin tanhSetting.opt.batchSize → Fin tanhSetting.data.n_samples
+    let u_phase0 : VanillaInputEuclid tanhSetting :=
+      ‖tanhWitnessArch.b_coh‖⁻¹ • tanhWitnessArch.b_coh
+    let T_warm : ℕ :=
+      Paper.Ch1.warmupHorizon (tanhWitnessArch.r_loc tanhTheta0) tanhWitnessA3.r_act η
+        tanhWitnessA4.a_min ‖tanhWitnessArch.b_coh‖ tanhWitnessA4.ξ_bar tanhWitnessA3.γ_target
+    CoherentFittingTheoremResult tanhSetting tanhTheta0 tanhWitnessArch
+      tanhWitnessA2 tanhWitnessA1 tanhWitnessA3 tanhWitnessA4 ∧
+    (∀ (ω : Fin (tanhWitnessA4.totalSteps + 2) → Ω)
+      (t : ℕ) (ht : t ≤ tanhWitnessA4.totalSteps + 2),
+      let θ_t := prefixStochTraj (vanillaStochStep tanhSetting) tanhTheta0 ω t ht
+      ((t : ℝ) * (η * tanhWitnessArch.G_env) ≤
+          tanhWitnessA3.r_EoS - tanhWitnessArch.r_loc tanhTheta0 →
+        tanhWitnessArch.r_loc θ_t ≤ tanhWitnessA3.r_EoS ∧
+          tanhWitnessA3.S_loc θ_t ≤ 2 / η) ∧
+      (T_warm ≤ t →
+        (∀ j : Fin tanhWitnessArch.k_copy,
+          tanhWitnessA3.r_act ≤ inner ℝ (tanhWitnessArch.w_unit j θ_t) u_phase0 ∧
+          tanhWitnessA3.r_act ≤ ‖tanhWitnessArch.w_unit j θ_t‖ ∧
+          1 - (inner ℝ (tanhWitnessArch.w_unit j θ_t) u_phase0 /
+              ‖tanhWitnessArch.w_unit j θ_t‖) ^ 2 ≤ tanhWitnessA3.γ_target ^ 2) ∧
+        (∀ j l : Fin tanhWitnessArch.k_copy,
+          1 - 2 * tanhWitnessA3.γ_target ^ 2 ≤
+            inner ℝ (tanhWitnessArch.w_unit j θ_t) (tanhWitnessArch.w_unit l θ_t) /
+              (‖tanhWitnessArch.w_unit j θ_t‖ * ‖tanhWitnessArch.w_unit l θ_t‖))) ∧
+      (∀ s : Fin 1, tanhWitnessA1.InSubEoSRegion s θ_t)) :=
+  vanilla_coherent_fitting_unified_stochastic_trajectory
+    tanhSetting tanhTheta0 tanhWitnessArch
+    tanhWitnessA2 tanhWitnessA1 tanhWitnessA3 tanhWitnessA4 (fun _ _ h => h.1)
 
 end
 end

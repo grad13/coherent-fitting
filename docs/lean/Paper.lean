@@ -53,5 +53,5 @@ Strict 5-layer one-way architecture (`0` `sorry`, `0` `admit`, standard foundati
 - **Layer 2 (`Paper/Derived/**`)**: Chapter-spanning derived lemmas.
 - **Layer 3 (`Paper/Chapters/Ch1..Ch5`)**: Chapter theorems (`Ch1`–`Ch5`) and flagship master
   theorem `vanilla_coherent_fitting_strict_four_assumptions`.
-- **Layer 4 (`Paper/Witnesses/**`)**: Constructive 2-layer `ReLU` non-vacuity witnesses.
+- **Layer 4 (`Paper/Witnesses/**`)**: Constructive 2-layer `ReLU` and `tanh` non-vacuity witnesses (`TwoClassReLU`, `ThreeClassNoisyReLU`, `TwoClassTanh`).
 -/

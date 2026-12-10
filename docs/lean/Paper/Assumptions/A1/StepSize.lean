@@ -30,9 +30,10 @@ structure StandingAssumption1_StepSize
   hη_pos : 0 < setting.opt.η
   hη_lt_cat : setting.opt.η < η_cat
   hcat_subEoS : ∀ s : Fin K, η_cat * lam_w s ≤ 2
+  hcat_L_seg : ∀ s : Fin K, η_cat * L_seg s ≤ 2
   hhol_dom : ∀ s : Fin K,
-    64 * (arch.k_copy : ℝ) ^ 2 * (D_max s) ^ 2 <
-      (1 - 1 / (arch.k_copy : ℝ)) * (setting.opt.η ^ 4 * A2.E_min s)
+    16 * (arch.k_copy : ℝ) ^ 2 * (L_seg s * D_max s) ^ 2 <
+      (1 - 1 / (arch.k_copy : ℝ)) * (setting.opt.η ^ 2 * A2.E_min s)
 
 end
 end

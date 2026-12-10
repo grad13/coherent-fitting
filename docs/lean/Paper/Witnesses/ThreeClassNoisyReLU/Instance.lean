@@ -225,26 +225,36 @@ def witness2A4 :
       _ ≤ (1 / 10 : ℝ) := by dsimp [witness2Setting, witness2Opt]; norm_num
   hnoisy_exp_dilution θ hball := by
     dsimp [VanillaStageArchitecture.InHorizonBall, witness2Arch] at hball
-    have hdiff_le : ∀ u : Fin 4,
-        witness2Arch.noisyMarginStepDiff θ (fun _ => u) ≤
-          if u = 3 then witness2Setting.opt.η * 5 else 0 := by
-      intro u
+    have hdiff_le : ∀ B : Fin 1 → Fin 4,
+        witness2Arch.noisyMarginStepDiff θ B ≤
+          if B 0 = 3 then witness2Setting.opt.η * 5 else 0 := by
+      intro B
       dsimp [VanillaStageArchitecture.noisyMarginStepDiff, VanillaStageArchitecture.m_noisy_of, witness2Arch]
-      erw [witness2_subset_margin_noisy (vanillaCESGDStep witness2Setting (fun _ => u) θ),
+      erw [witness2_subset_margin_noisy (vanillaCESGDStep witness2Setting B θ),
         witness2_subset_margin_noisy θ]
-      have hstep := witness2_step_margin_bounds θ (fun _ => u) hball
+      have hstep := witness2_step_margin_bounds θ B hball
       dsimp only at hstep; split_ifs at hstep ⊢ <;> linarith [hstep.2.2.2]
-    have hsum_fn : ∀ f : (Fin 1 → Fin 4) → ℝ,
-        (∑ B : Fin 1 → Fin 4, f B) = ∑ u : Fin 4, f (fun _ => u) := fun f =>
-      (Fintype.sum_equiv
-        (Equiv.mk (fun (u : Fin 4) (_ : Fin 1) => u) (fun (B : Fin 1 → Fin 4) => B 0)
-          (fun _ => rfl) (fun B => by ext r; fin_cases r; rfl)) _ _ (fun _ => rfl)).symm
-    rw [hsum_fn, Fin.sum_univ_four]
-    have h0 := hdiff_le 0; have h1 := hdiff_le 1; have h2 := hdiff_le 2; have h3 := hdiff_le 3
-    simp only [Fin.reduceEq, ↓reduceIte] at h0 h1 h2 h3
-    dsimp [Paper.Ch5.finitePoolBatchProb, witness2Setting, witness2Data, witness2Opt]
-    dsimp [witness2Setting, witness2Opt] at h0 h1 h2 h3
-    linarith [h0, h1, h2, h3, witness2_derivedNoisyStepLip_bounds.1]
+    have hη_nn : 0 ≤ witness2Setting.opt.η := by dsimp [witness2Setting, witness2Opt]; norm_num
+    have hL5 : 5 ≤ witness2Arch.derivedNoisyStepLip := witness2_derivedNoisyStepLip_bounds.1
+    have hηL : 0 ≤ witness2Setting.opt.η * witness2Arch.derivedNoisyStepLip :=
+      mul_nonneg hη_nn (by linarith)
+    refine (noisy_exp_dilution_singleton_batch1 witness2Arch rfl θ (3 : Fin 4)
+      witness2Arch.derivedNoisyStepLip hηL ?_ ?_).trans_eq (by ring)
+    · intro B hclean
+      have h0 : B (0 : Fin 1) ≠ (3 : Fin 4) := by
+        simpa [witness2Setting, witness2Opt, witness2Data] using
+          hclean ⟨0, witness2Setting.opt.hbatchSize⟩
+      have hB := hdiff_le B
+      simp only [h0, ↓reduceIte] at hB
+      exact hB
+    · intro B ⟨i, hi⟩
+      have hi0 : i = ⟨0, witness2Setting.opt.hbatchSize⟩ := Subsingleton.elim i _
+      subst hi0
+      have hB := hdiff_le B
+      have hi' : B (0 : Fin 1) = (3 : Fin 4) := by
+        simpa [witness2Setting, witness2Opt, witness2Data] using hi
+      simp only [hi', ↓reduceIte] at hB
+      exact hB.trans (mul_le_mul_of_nonneg_left hL5 hη_nn)
   hpool_capacity := by
     have hlip_le := witness2_derivedNoisyStepLip_bounds.2
     have hlip_nn : 0 ≤ witness2Arch.derivedNoisyStepLip := by linarith [witness2_derivedNoisyStepLip_bounds.1]

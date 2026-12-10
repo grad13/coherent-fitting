@@ -212,8 +212,8 @@ lemma tanh_term_Df_bounds
     have hz_x01 : ∀ j : Fin 2, |tanhZ0 θ j 1 - tanhZ0 θ j 0| ≤ 1 / 10 ^ 9 := fun j => by
       have hw0 := abs_le.mp (hcoord ⟨0, Sum.inl (0, 0)⟩)
       have hw1 := abs_le.mp (hcoord ⟨0, Sum.inl (1, 0)⟩)
-      change -(1 / 10 ^ 22) ≤ (θ 0).W 0 0 - 3 / 1000000 ∧ (θ 0).W 0 0 - 3 / 1000000 ≤ 1 / 10 ^ 22 at hw0
-      change -(1 / 10 ^ 22) ≤ (θ 0).W 1 0 - 1 / 1000000 ∧ (θ 0).W 1 0 - 1 / 1000000 ≤ 1 / 10 ^ 22 at hw1
+      change -(1 / 10 ^ 22) ≤ (θ 0).W 0 0 - 3 / 10 ^ 27 ∧ (θ 0).W 0 0 - 3 / 10 ^ 27 ≤ 1 / 10 ^ 22 at hw0
+      change -(1 / 10 ^ 22) ≤ (θ 0).W 1 0 - 1 / 10 ^ 27 ∧ (θ 0).W 1 0 - 1 / 10 ^ 27 ≤ 1 / 10 ^ 22 at hw1
       fin_cases j <;> dsimp [tanhZ0, tanhX] <;> rw [abs_le] <;> constructor <;> linarith only [hw0.1, hw0.2, hw1.1, hw1.2]
     have hh_x01 : ∀ j : Fin 2, |tanhH0 θ j 1 - tanhH0 θ j 0| ≤ 1 / 10 ^ 9 := fun j =>
       (vanillaActivation_eval_one_lipschitz .tanh _ _).trans (hz_x01 j)

@@ -33,6 +33,8 @@ structure LocalSmoothness
   InSubEoSRegion : Fin K → VanillaParams setting.model → Prop
   lam_w : Fin K → ℝ
   hlam_w_pos : ∀ s : Fin K, 0 < lam_w s
+  L_seg : Fin K → ℝ
+  hL_seg_nn : ∀ s : Fin K, 0 ≤ L_seg s
   D_max : Fin K → ℝ
   C_ov : ℝ
   hC_ov_nn : 0 ≤ C_ov
@@ -47,7 +49,7 @@ structure LocalSmoothness
     let g₂ := vanillaEuclidMiniBatchCEGrad setting B₂
     let θ_E := vanillaParamsToEuclid θ
     ‖g₁ (θ_E - setting.opt.η • g₂ θ_E) - g₁ θ_E‖ ≤
-      (2 / setting.opt.η) * ‖setting.opt.η • g₂ θ_E‖
+      L_seg s * ‖setting.opt.η • g₂ θ_E‖
   hsubEoS_dyn_eos : ∀ (s : Fin K) (θ : VanillaParams setting.model) (r : Fin arch.p_blk),
     InSubEoSRegion s θ →
     Paper.Ch1.cancellationTension (vanillaCCAlloc setting arch.layout s θ r) * lam_w s ≤

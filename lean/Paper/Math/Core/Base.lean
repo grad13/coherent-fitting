@@ -10,6 +10,8 @@ public import Paper.Math.VanillaBounds.SubsetMarginAndSlices
 public import Paper.Math.VanillaBounds.CCAllocAndCommPerp
 public import Paper.Math.VanillaBounds.PermEquivariance
 public import Paper.Math.VanillaBounds.LipschitzBounds
+public import Paper.Math.VanillaBounds.BackpropCorrectness
+public import Paper.Math.VanillaBounds.DiscreteSecant
 
 /-!
 # Paper.Math.Base — Layer 0 Base Umbrella

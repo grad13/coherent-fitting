@@ -10,9 +10,9 @@
   "github_repo": "grad13/coherent-fitting",
   "arxiv_id": "2612.13660",
   "lean_verification": {
-    "modules": 162,
+    "modules": 168,
     "total_declarations": 2032,
-    "axiom_gate_declarations": 1951,
+    "axiom_gate_declarations": 1992,
     "sorry_count": 0,
     "standard_axioms": [
       "propext",

@@ -109,17 +109,20 @@ def witness2A2 :
   hb_distinct _ h := absurd (congrFun h 0) (by decide)
   hb_active _ := ⟨rfl, rfl⟩
 
-/-- Concrete Standing Assumption (A1) (`15` fields, `0 < η = 1/(4·10⁹) < η_cat = 1`). -/
+/-- Concrete Standing Assumption (A1) (`0 < η = 1/(4·10⁹) < η_cat = 1/5000`, `L_seg = 10000`). -/
 def witness2A1 :
     StandingAssumption1_StepSize witness2Setting witness2Arch witness2A2 where
-  η_cat := 1
+  η_cat := 1 / 5000
   hη_pos := by dsimp [witness2Setting, witness2Opt]; norm_num
   hη_lt_cat := by dsimp [witness2Setting, witness2Opt]; norm_num
   InSubEoSRegion := fun _ θ =>
     ‖vanillaParamsToEuclid θ - vanillaParamsToEuclid witness2Theta0‖ ≤ 1 / 10 ^ 18
   lam_w := fun _ => 1
   hlam_w_pos _ := by norm_num
+  L_seg := fun _ => 10000
+  hL_seg_nn _ := by norm_num
   hcat_subEoS _ := by norm_num
+  hcat_L_seg _ := by norm_num
   D_max := fun _ => 3 * witness2Setting.opt.η
   hhol_dom s := by
     have hEmin : witness2A2.E_min s = 16 * (10 : ℝ) ^ 22 := by
@@ -152,8 +155,6 @@ def witness2A1 :
       exact witness2_step_stays_in_larger_ball θ B₂ (hsub.trans (by norm_num))
     have hlip := witness2_grad_diff_lip θ θ' B₁ (hsub.trans (by norm_num)) hball'
     rw [hθ'_eq] at hlip
-    have hcoef : (10000 : ℝ) ≤ 2 / witness2Setting.opt.η := by
-      dsimp [witness2Setting, witness2Opt]; norm_num
     calc ‖vanillaEuclidMiniBatchCEGrad witness2Setting B₁
             (vanillaParamsToEuclid θ -
               witness2Setting.opt.η •
@@ -167,10 +168,6 @@ def witness2A1 :
       _ = 10000 * ‖witness2Setting.opt.η •
             vanillaEuclidMiniBatchCEGrad witness2Setting B₂ (vanillaParamsToEuclid θ)‖ := by
           congr 1; rw [sub_sub_cancel_left, norm_neg]
-      _ ≤ (2 / witness2Setting.opt.η) *
-            ‖witness2Setting.opt.η •
-              vanillaEuclidMiniBatchCEGrad witness2Setting B₂ (vanillaParamsToEuclid θ)‖ :=
-          mul_le_mul_of_nonneg_right hcoef (norm_nonneg _)
   hsubEoS_dyn_eos s θ r hsub := by
     change Fin 1 at r
     have hs : s = 0 := Subsingleton.elim s 0

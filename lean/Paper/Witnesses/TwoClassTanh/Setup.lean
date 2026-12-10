@@ -43,9 +43,9 @@ abbrev tanhData :
   X := tanhX
   Y := fun _ => 0
 
-/-- Concrete plain vanilla mini-batch CE-SGD optimizer (`η = 10⁻¹⁰`, `batchSize = 1`). -/
+/-- Concrete plain vanilla mini-batch CE-SGD optimizer (`η = 10⁻³²`, `batchSize = 1`). -/
 abbrev tanhOpt : VanillaOptimizerConfig tanhData.n_samples where
-  η := (1 : ℝ) / 10 ^ 10
+  η := (1 : ℝ) / 10 ^ 32
   batchSize := 1
   hbatchSize := by decide
   batches := fun t _ => if t % 2 = 0 then 0 else 1
@@ -56,10 +56,10 @@ abbrev tanhSetting : VanillaSetting where
   data := tanhData
   opt := tanhOpt
 
-/-- Small asymmetric first-layer full-rank initialization `θ₀` (`w₀ = 3e-6`, `w₁ = 1e-6`, `b₀ = 1/2`). -/
+/-- Small asymmetric first-layer full-rank initialization `θ₀` (`w₀ = 3e-27`, `w₁ = 1e-27`, `b₀ = 1/2`). -/
 def tanhTheta0 : VanillaParams tanhSetting.model := fun i =>
   if i.val = 0 then
-    { W := Matrix.of fun j _ => if j = 0 then (3 / 1000000 : ℝ) else (1 / 1000000 : ℝ)
+    { W := Matrix.of fun j _ => if j = 0 then (3 / 10 ^ 27 : ℝ) else (1 / 10 ^ 27 : ℝ)
       b := fun _ => (1 / 2 : ℝ) }
   else
     { W := Matrix.of fun c j =>
@@ -70,7 +70,7 @@ def tanhTheta0 : VanillaParams tanhSetting.model := fun i =>
 /-- Nearest symmetric reference point in `tanhU0`. -/
 def tanhThetaSym : VanillaParams tanhSetting.model := fun i =>
   if i.val = 0 then
-    { W := Matrix.of fun _ _ => (2 / 1000000 : ℝ)
+    { W := Matrix.of fun _ _ => (2 / 10 ^ 27 : ℝ)
       b := fun _ => (1 / 2 : ℝ) }
   else
     { W := Matrix.of fun c _ => if c = 0 then (1 : ℝ) else (0 : ℝ)

@@ -149,8 +149,8 @@ lemma tanh_step_prox_bounds
     have h110 := abs_le.mp (hϕ ⟨1, Sum.inl (1, 0)⟩)
     have h101 := abs_le.mp (hϕ ⟨1, Sum.inl (0, 1)⟩)
     have h111 := abs_le.mp (hϕ ⟨1, Sum.inl (1, 1)⟩)
-    change -(2 / 10 ^ 9) ≤ (ϕ 0).W 0 0 - 3 / 1000000 ∧ (ϕ 0).W 0 0 - 3 / 1000000 ≤ 2 / 10 ^ 9 at hw0
-    change -(2 / 10 ^ 9) ≤ (ϕ 0).W 1 0 - 1 / 1000000 ∧ (ϕ 0).W 1 0 - 1 / 1000000 ≤ 2 / 10 ^ 9 at hw1
+    change -(2 / 10 ^ 9) ≤ (ϕ 0).W 0 0 - 3 / 10 ^ 27 ∧ (ϕ 0).W 0 0 - 3 / 10 ^ 27 ≤ 2 / 10 ^ 9 at hw0
+    change -(2 / 10 ^ 9) ≤ (ϕ 0).W 1 0 - 1 / 10 ^ 27 ∧ (ϕ 0).W 1 0 - 1 / 10 ^ 27 ≤ 2 / 10 ^ 9 at hw1
     change -(2 / 10 ^ 9) ≤ (ϕ 1).W 0 0 - 1 ∧ (ϕ 1).W 0 0 - 1 ≤ 2 / 10 ^ 9 at h100
     change -(2 / 10 ^ 9) ≤ (ϕ 1).W 1 0 - 1 / 100 ∧ (ϕ 1).W 1 0 - 1 / 100 ≤ 2 / 10 ^ 9 at h110
     change -(2 / 10 ^ 9) ≤ (ϕ 1).W 0 1 - (1 - 1 / (12 * 10 ^ 17)) ∧
@@ -353,8 +353,8 @@ lemma tanh_margin_step_diff_bounds
         |tanhZ0 θ 0 0 - tanhZ0 θ 0 1| ≤ 1 / 10 ^ 8 ∧ |tanhZ0 θ 1 0 - tanhZ0 θ 1 1| ≤ 1 / 10 ^ 8 := by
       have hw0 := abs_le.mp (hcoord ⟨0, Sum.inl (0, 0)⟩)
       have hw1 := abs_le.mp (hcoord ⟨0, Sum.inl (1, 0)⟩)
-      change -(1 / 10 ^ 22) ≤ (θ 0).W 0 0 - 3 / 1000000 ∧ (θ 0).W 0 0 - 3 / 1000000 ≤ 1 / 10 ^ 22 at hw0
-      change -(1 / 10 ^ 22) ≤ (θ 0).W 1 0 - 1 / 1000000 ∧ (θ 0).W 1 0 - 1 / 1000000 ≤ 1 / 10 ^ 22 at hw1
+      change -(1 / 10 ^ 22) ≤ (θ 0).W 0 0 - 3 / 10 ^ 27 ∧ (θ 0).W 0 0 - 3 / 10 ^ 27 ≤ 1 / 10 ^ 22 at hw0
+      change -(1 / 10 ^ 22) ≤ (θ 0).W 1 0 - 1 / 10 ^ 27 ∧ (θ 0).W 1 0 - 1 / 10 ^ 27 ≤ 1 / 10 ^ 22 at hw1
       dsimp [tanhZ0, tanhX]; constructor <;> rw [abs_le] <;> constructor <;> linarith only [hw0.1, hw0.2, hw1.1, hw1.2]
     have hz_step_diff : ∀ j : Fin 2,
         |(tanhZ0 θ₂ j 0 - tanhZ0 θ j 0) - (tanhZ0 θ₁ j 1 - tanhZ0 θ j 1)| ≤ 5 / 10 ^ 7 * η := by
