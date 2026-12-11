@@ -230,7 +230,7 @@ lemma VanillaStageArchitecture.hw_unit_step
     (arch : VanillaStageArchitecture setting K)
     (j : Fin arch.k_copy) (θ : VanillaParams setting.model)
     (B : Fin setting.opt.batchSize → Fin setting.data.n_samples)
-    (_hball : ‖vanillaParamsToEuclid θ - vanillaParamsToEuclid arch.θ_ref‖ ≤ arch.R_horizon) :
+    (_hball : arch.InParamBall θ) :
     arch.w_unit j (vanillaCESGDStep setting B θ) =
       arch.w_unit j θ +
         setting.opt.η • (arch.a_gain_loc j θ B • arch.b_coh + arch.ξ_loc j θ B) :=
@@ -242,9 +242,8 @@ lemma VanillaStageArchitecture.hΔw_step_loc
     (arch : VanillaStageArchitecture setting K)
     (s : Fin K) (θ : VanillaParams setting.model)
     (B : Fin setting.opt.batchSize → Fin setting.data.n_samples)
-    (_ : ‖vanillaParamsToEuclid θ - vanillaParamsToEuclid arch.θ_ref‖ ≤ arch.R_horizon)
-    (_ : ‖Paper.Math.DynamicEoS.orthComplProj (arch.U s.castSucc) (vanillaParamsToEuclid θ)‖ ≤
-      arch.δ_tube s.castSucc) :
+    (_ : arch.InParamBall θ)
+    (_ : arch.InStageTube s θ) :
     arch.Δw_of s (vanillaCESGDStep setting B θ) =
       arch.Δw_of s θ - setting.opt.η • arch.g_Δw_of s θ B :=
   vanillaFirstLayerPairHalfDiff_step_eq setting (arch.splitPair s).1 (arch.splitPair s).2 B θ
@@ -255,8 +254,7 @@ lemma VanillaStageArchitecture.hΔw_bd_loc
     {setting : VanillaSetting} {K : ℕ}
     (arch : VanillaStageArchitecture setting K)
     (s : Fin K) (θ : VanillaParams setting.model)
-    (htube : ‖Paper.Math.DynamicEoS.orthComplProj (arch.U s.castSucc) (vanillaParamsToEuclid θ)‖ ≤
-      arch.δ_tube s.castSucc) :
+    (htube : arch.InStageTube s θ) :
     ‖arch.Δw_of s θ‖ ≤ arch.r_split s := by
   have horth :=
     vanillaFirstLayerPairHalfDiff_norm_sq_le_orthCompl setting (arch.U s.castSucc)
@@ -273,19 +271,19 @@ lemma VanillaStageArchitecture.derivedStepGradCap_nn
     {setting : VanillaSetting} {K : ℕ}
     (arch : VanillaStageArchitecture setting K) :
     0 ≤ arch.derivedStepGradCap :=
-  vanillaBallGradBound_nonneg setting arch.θ_ref arch.R_horizon arch.R_x
+  vanillaBallGradBound_nonneg setting (euclidToVanillaParams 0) arch.R_par setting.R_x
 
 lemma VanillaStageArchitecture.hG_env_pos
     {setting : VanillaSetting} {K : ℕ}
     (arch : VanillaStageArchitecture setting K) :
     0 < arch.G_env :=
-  vanillaBallGradBound_pos setting arch.θ_ref arch.R_horizon arch.R_x
+  vanillaBallGradBound_pos setting (euclidToVanillaParams 0) arch.R_par setting.R_x
 
 lemma VanillaStageArchitecture.hr_loc_nn
     {setting : VanillaSetting} {K : ℕ}
     (arch : VanillaStageArchitecture setting K)
     (θ : VanillaParams setting.model)
-    (_ : ‖vanillaParamsToEuclid θ - vanillaParamsToEuclid arch.θ_ref‖ ≤ arch.R_horizon) :
+    (_ : arch.InParamBall θ) :
     0 ≤ arch.r_loc θ :=
   vanillaWeightSubFrobNorm_nonneg setting.model arch.rLocLayers θ
 
@@ -295,9 +293,14 @@ lemma VanillaStageArchitecture.hr_loc_step
     (θ : VanillaParams setting.model)
     (B : Fin setting.opt.batchSize → Fin setting.data.n_samples)
     (hη : 0 ≤ setting.opt.η)
-    (hball : ‖vanillaParamsToEuclid θ - vanillaParamsToEuclid arch.θ_ref‖ ≤ arch.R_horizon) :
-    arch.r_loc (vanillaCESGDStep setting B θ) ≤ arch.r_loc θ + setting.opt.η * arch.G_env :=
-  vanillaWeightSubFrobNorm_step_le_on_ball setting arch.rLocLayers arch.θ_ref arch.hX_bd θ B hη hball
+    (hball : arch.InParamBall θ) :
+    arch.r_loc (vanillaCESGDStep setting B θ) ≤ arch.r_loc θ + setting.opt.η * arch.G_env := by
+  have hzero :
+      vanillaParamsToEuclid (euclidToVanillaParams (0 : VanillaParamSpace setting.model)) = 0 := by
+    ext ⟨i, s⟩; cases s <;> rfl
+  exact vanillaWeightSubFrobNorm_step_le_on_ball setting arch.rLocLayers
+    (euclidToVanillaParams 0) setting.dataset_input_norm_le_R_x θ B hη
+    (by rwa [hzero, sub_zero])
 
 lemma VanillaStageArchitecture.hw_unit_norm_le_r_loc
     {setting : VanillaSetting} {K : ℕ}

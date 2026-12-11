@@ -1,13 +1,15 @@
 module
 
 public import Paper.Derived.TubeStay
+public import Paper.Derived.OneStepDynamics
+public import Paper.Math.Ratchet.MinibatchMGF
 import Mathlib.Tactic
 
 /-!
-# Paper.Derived.NoisyAzumaTail — Layer 2b.2: Stopped Azuma–Hoeffding Noisy Upper Tail
+# Paper.Derived.NoisyAzumaTail — Layer 2b.2: Stopped Minibatch Azuma–Hoeffding Noisy Upper Tail
 
-Stopped Azuma–Hoeffding concentration upper tail for stochastic noisy-channel memorization
-under `1 / setting.data.n_samples` batch-expectation dilution.
+Stopped minibatch Azuma–Hoeffding concentration upper tail for stochastic noisy-channel
+memorization under `1 / setting.data.n_samples` affine sample-average dilution.
 -/
 
 namespace Paper.CoherentFitting
@@ -20,8 +22,12 @@ open scoped BigOperators
 noncomputable section
 set_option autoImplicit false
 
-/-- Stopped Azuma–Hoeffding upper tail for stochastic noisy-channel memorization over the full
-`T_tot = A4.totalSteps` product measure under `1 / setting.data.n_samples` batch-expectation dilution. -/
+section
+open Classical
+
+/-- Stopped Azuma–Hoeffding upper tail for stochastic noisy-channel memorization conditioned on
+staying in `arch.InAllCorridors` over the full `T_tot = A4.totalSteps` product measure under
+`1 / setting.data.n_samples` batch-expectation dilution. -/
 lemma noisy_azuma_hoeffding_fail_prob_le
     {setting : VanillaSetting} {K : ℕ}
     (arch : VanillaStageArchitecture setting K)
@@ -35,31 +41,24 @@ lemma noisy_azuma_hoeffding_fail_prob_le
     let Ω := Fin m_b → Fin n_pool
     let T_tot := A4.totalSteps
     let P_tot := prodProb (Paper.Ch5.finitePoolBatchProb n_pool m_b) T_tot
-    let noisyFailEvent : Finset (Fin T_tot → Ω) :=
+    let noisyFailInCorridorEvent : Finset (Fin T_tot → Ω) :=
       Finset.univ.filter (fun ω : Fin T_tot → Ω =>
+        (∀ (t : ℕ) (ht : t ≤ T_tot),
+          arch.InAllCorridors (prefixStochTraj (vanillaStochStep setting) θ₀ ω t ht)) ∧
         ∃ (t : ℕ) (ht : t ≤ T_tot),
           arch.γ_mem ≤
             arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀ ω t ht))
-    ∑ ω ∈ noisyFailEvent, P_tot ω ≤ A4.δ_noisy := by
-  classical
-  intro n_pool m_b Ω T_tot P_tot noisyFailEvent
+    ∑ ω ∈ noisyFailInCorridorEvent, P_tot ω ≤ A4.δ_noisy := by
+  intro n_pool m_b Ω T_tot P_tot noisyFailInCorridorEvent
   have hη : 0 < setting.opt.η := A1.hη_pos
   have hn_pos_nat : 0 < n_pool := lt_of_lt_of_le (by decide : 0 < 2) setting.data.hn_samples
   have hn_pos : (0 : ℝ) < (n_pool : ℝ) := Nat.cast_pos.mpr hn_pos_nat
-  have hnm_pos : (0 : ℝ) < (n_pool : ℝ) ^ m_b := pow_pos hn_pos m_b
-  let p : Ω → ℝ := Paper.Ch5.finitePoolBatchProb n_pool m_b
-  have hp_nn : ∀ u : Ω, 0 ≤ p u := fun _ => inv_nonneg.mpr hnm_pos.le
-  have hp_sum : ∑ u : Ω, p u = 1 := by
-    dsimp [p, Paper.Ch5.finitePoolBatchProb, Ω]
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_pi, Finset.prod_const,
-      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    simp [Nat.cast_pow, mul_inv_cancel₀ hnm_pos.ne']
   have hm_noisy_θ0_lt : arch.m_noisy_of θ₀ < arch.γ_mem := A3.hm_noisy0_lt
   by_cases hT0 : T_tot = 0
-  · have hempty : noisyFailEvent = ∅ := by
+  · have hempty : noisyFailInCorridorEvent = ∅ := by
       rw [Finset.eq_empty_iff_forall_notMem]
       intro ω hω
-      rcases (Finset.mem_filter.mp hω).2 with ⟨t, ht, hge⟩
+      rcases (Finset.mem_filter.mp hω).2 with ⟨_, t, ht, hge⟩
       have ht0 : t = 0 := by omega
       subst ht0
       simp only [prefixStochTraj] at hge
@@ -67,35 +66,32 @@ lemma noisy_azuma_hoeffding_fail_prob_le
     rw [hempty, Finset.sum_empty]
     exact A4_hδ_noisy_nn A4
   · have hT_pos : 1 ≤ T_tot := Nat.pos_of_ne_zero hT0
+    have hL_pos : 0 < A4.L_noisy_ball := lt_of_lt_of_le zero_lt_one (le_max_left 1 _)
+    have hβ_noisy_pos : 0 < A4.β_noisy := by
+      dsimp [StandingAssumption4_DataLaplacian.β_noisy]
+      have hcard_pos : (0 : ℝ) < max 1 (A4.noisy_support.card : ℝ) :=
+        lt_of_lt_of_le zero_lt_one (le_max_left 1 _)
+      exact add_pos_of_pos_of_nonneg (div_pos (mul_pos hcard_pos hL_pos) hn_pos) A4.hc_curv_noisy_nn
     set Δ_noisy : ℝ :=
       (arch.γ_mem - arch.m_noisy_of θ₀) - (T_tot : ℝ) * (setting.opt.η * A4.β_noisy)
     have hΔ_nn : 0 ≤ Δ_noisy := by
-      have hβ_mul : (n_pool : ℝ) * A4.β_noisy ≤ A4.L_noisy_ball := by
-        have h1 : A4.β_noisy * (n_pool : ℝ) ≤ A4.L_noisy_ball :=
-          (le_div_iff₀ hn_pos).mp (A4_hnoisy_dilution A4)
-        linarith
-      have hT_dil :
-          (n_pool : ℝ) * (2 * (T_tot : ℝ) * (setting.opt.η * A4.β_noisy)) ≤
-            2 * (T_tot : ℝ) * (setting.opt.η * A4.L_noisy_ball) := by
-        have hfac : 0 ≤ 2 * (T_tot : ℝ) * setting.opt.η := by positivity
-        have hmul := mul_le_mul_of_nonneg_left hβ_mul hfac
-        linarith
-      have hcap : 2 * (T_tot : ℝ) * (setting.opt.η * A4.L_noisy_ball) <
-          (n_pool : ℝ) * (arch.γ_mem - arch.m_noisy_of θ₀) := A4.hpool_capacity
-      have hstep_lt : 2 * (T_tot : ℝ) * (setting.opt.η * A4.β_noisy) <
-          arch.γ_mem - arch.m_noisy_of θ₀ :=
-        lt_of_mul_lt_mul_left (lt_of_le_of_lt hT_dil hcap) hn_pos.le
-      have hhalf_nn : 0 ≤ (T_tot : ℝ) * (setting.opt.η * A4.β_noisy) := by
-        have := A4_hβ_noisy_pos A4; positivity
+      have hcap : 2 * (T_tot : ℝ) * (setting.opt.η * A4.β_noisy) <
+          arch.γ_mem - arch.m_noisy_of θ₀ := A4.hpool_capacity
+      have hhalf_nn : 0 ≤ (T_tot : ℝ) * (setting.opt.η * A4.β_noisy) :=
+        mul_nonneg (Nat.cast_nonneg _) (mul_nonneg hη.le hβ_noisy_pos.le)
       dsimp [Δ_noisy]
       linarith
     set R_noisy : ℝ := setting.opt.η * A4.L_noisy_ball
-    have hR_pos : 0 < R_noisy := mul_pos hη A4.hL_noisy_ball_pos
+    have hR_pos : 0 < R_noisy := mul_pos hη hL_pos
     let Y_neg : Fin T_tot → (Fin T_tot → Ω) → ℝ := fun k ω =>
-      if ∀ (j : ℕ) (hj : j ≤ k.val),
-          arch.m_noisy_of
-            (prefixStochTraj (vanillaStochStep setting) θ₀ ω j
-              (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem
+      if (∀ (j : ℕ) (hj : j ≤ k.val),
+            arch.InAllCorridors
+              (prefixStochTraj (vanillaStochStep setting) θ₀ ω j
+                (Nat.le_trans hj (Nat.le_of_lt k.isLt)))) ∧
+          (∀ (j : ℕ) (hj : j ≤ k.val),
+            arch.m_noisy_of
+              (prefixStochTraj (vanillaStochStep setting) θ₀ ω j
+                (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem)
       then
         -arch.noisyMarginStepDiff
           (prefixStochTraj (vanillaStochStep setting) θ₀ ω k.val (Nat.le_of_lt k.isLt))
@@ -116,33 +112,50 @@ lemma noisy_azuma_hoeffding_fail_prob_le
         exact hEq r (le_trans (Nat.le_of_lt hr) hj)
       have hcur : ω₁ k = ω₂ k := hEq k le_rfl
       have hiff :
+          ((∀ (j : ℕ) (hj : j ≤ k.val),
+              arch.InAllCorridors (prefixStochTraj (vanillaStochStep setting) θ₀ ω₁ j
+                (Nat.le_trans hj (Nat.le_of_lt k.isLt)))) ∧
+            (∀ (j : ℕ) (hj : j ≤ k.val),
+              arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀ ω₁ j
+                (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem)) ↔
+          ((∀ (j : ℕ) (hj : j ≤ k.val),
+              arch.InAllCorridors (prefixStochTraj (vanillaStochStep setting) θ₀ ω₂ j
+                (Nat.le_trans hj (Nat.le_of_lt k.isLt)))) ∧
+            (∀ (j : ℕ) (hj : j ≤ k.val),
+              arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀ ω₂ j
+                (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem)) := by
+        constructor <;> rintro ⟨hc, hm⟩
+        · exact ⟨fun j hj => by rw [← hpref j hj]; exact hc j hj,
+            fun j hj => by rw [← hpref j hj]; exact hm j hj⟩
+        · exact ⟨fun j hj => by rw [hpref j hj]; exact hc j hj,
+            fun j hj => by rw [hpref j hj]; exact hm j hj⟩
+      by_cases h1 :
+          (∀ (j : ℕ) (hj : j ≤ k.val),
+            arch.InAllCorridors (prefixStochTraj (vanillaStochStep setting) θ₀ ω₁ j
+              (Nat.le_trans hj (Nat.le_of_lt k.isLt)))) ∧
           (∀ (j : ℕ) (hj : j ≤ k.val),
             arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀ ω₁ j
-              (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem) ↔
-          (∀ (j : ℕ) (hj : j ≤ k.val),
-            arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀ ω₂ j
-              (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem) := by
-        constructor <;> intro h j hj
-        · rw [← hpref j hj]; exact h j hj
-        · rw [hpref j hj]; exact h j hj
-      by_cases h1 : ∀ (j : ℕ) (hj : j ≤ k.val),
-          arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀ ω₁ j
-            (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem
+              (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem)
       · have h2 := hiff.mp h1
         split_ifs
         rw [hpref k.val le_rfl, hcur]
-      · have h2 : ¬ ∀ (j : ℕ) (hj : j ≤ k.val),
-            arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀ ω₂ j
-              (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem :=
+      · have h2 : ¬ ((∀ (j : ℕ) (hj : j ≤ k.val),
+              arch.InAllCorridors (prefixStochTraj (vanillaStochStep setting) θ₀ ω₂ j
+                (Nat.le_trans hj (Nat.le_of_lt k.isLt)))) ∧
+            (∀ (j : ℕ) (hj : j ≤ k.val),
+              arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀ ω₂ j
+                (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem)) :=
           fun h => h1 (hiff.mpr h)
         split_ifs
         rfl
     have hcond : ∀ (k : Fin T_tot) (ω_pre : Fin T_tot → Ω),
-        ∃ a b : ℝ, b - a ≤ 2 * R_noisy ∧
-          (∀ u : Ω, a ≤ Y_neg k (Function.update ω_pre k u) ∧
-            Y_neg k (Function.update ω_pre k u) ≤ b) ∧
+        ∃ (X_neg : Fin n_pool → ℝ) (c_curv_neg : ℝ),
+          (∀ u : Fin n_pool, |X_neg u| ≤ R_noisy) ∧
           -(setting.opt.η * A4.β_noisy) ≤
-            ∑ u : Ω, p u * Y_neg k (Function.update ω_pre k u) := by
+            (n_pool : ℝ)⁻¹ * ∑ u : Fin n_pool, X_neg u - c_curv_neg ∧
+          (∀ B : Ω,
+            (m_b : ℝ)⁻¹ * ∑ r : Fin m_b, X_neg (B r) - c_curv_neg ≤
+              Y_neg k (Function.update ω_pre k B)) := by
       intro k ω_pre
       have hupd_eq : ∀ (u : Ω) (j : ℕ) (hj : j ≤ k.val),
           prefixStochTraj (vanillaStochStep setting) θ₀ (Function.update ω_pre k u) j
@@ -157,61 +170,96 @@ lemma noisy_azuma_hoeffding_fail_prob_le
           omega
         exact Function.update_of_ne hrk u ω_pre
       set θ_k := prefixStochTraj (vanillaStochStep setting) θ₀ ω_pre k.val (Nat.le_of_lt k.isLt)
-      have hθ_k_ball : arch.InHorizonBall θ_k :=
-        (prefixStochTraj_inStageActive arch A1 A4 (start_step := 0) (N := T_tot) (by omega) θ₀
-          (by simp) (A4_TubeStayInv_zero A4)
-          ω_pre k.val (Nat.le_of_lt k.isLt)).2.1
       by_cases hok :
-          ∀ (j : ℕ) (hj : j ≤ k.val),
+          (∀ (j : ℕ) (hj : j ≤ k.val),
+            arch.InAllCorridors (prefixStochTraj (vanillaStochStep setting) θ₀ ω_pre j
+              (Nat.le_trans hj (Nat.le_of_lt k.isLt)))) ∧
+          (∀ (j : ℕ) (hj : j ≤ k.val),
             arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀ ω_pre j
-              (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem
+              (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem)
       · have heval :
             ∀ u : Ω, Y_neg k (Function.update ω_pre k u) = -arch.noisyMarginStepDiff θ_k u := by
           intro u
           have hok_u :
-              ∀ (j : ℕ) (hj : j ≤ k.val),
+              (∀ (j : ℕ) (hj : j ≤ k.val),
+                arch.InAllCorridors (prefixStochTraj (vanillaStochStep setting) θ₀
+                  (Function.update ω_pre k u) j
+                  (Nat.le_trans hj (Nat.le_of_lt k.isLt)))) ∧
+              (∀ (j : ℕ) (hj : j ≤ k.val),
                 arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀
                   (Function.update ω_pre k u) j
-                  (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem := by
-            intro j hj
-            rw [hupd_eq u j hj]
-            exact hok j hj
+                  (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem) := by
+            refine ⟨fun j hj => ?_, fun j hj => ?_⟩
+            · rw [hupd_eq u j hj]; exact hok.1 j hj
+            · rw [hupd_eq u j hj]; exact hok.2 j hj
           dsimp [Y_neg]
           split_ifs
           · rw [hupd_eq u k.val le_rfl, Function.update_self]
           · contradiction
-        refine ⟨-R_noisy, R_noisy, by linarith, fun u => ?_, ?_⟩
-        · rw [heval u, ← abs_le, abs_neg]
-          exact A4.hL_noisy_ball_bd θ_k u hθ_k_ball
-        · simp_rw [heval, mul_neg, Finset.sum_neg_distrib]
-          exact neg_le_neg (A4.hnoisy_exp_dilution θ_k hθ_k_ball)
+        obtain ⟨X, hX_bd, hX_clean, hX_ub⟩ := A4.hnoisy_affine_ub θ_k (hok.1 k.val le_rfl)
+        refine ⟨fun u => -X u, setting.opt.η * A4.c_curv_noisy, ?_, ?_, ?_⟩
+        · intro u
+          rw [abs_neg]
+          exact hX_bd u
+        · have hpt_X : ∀ u : Fin n_pool, X u ≤ if u ∈ A4.noisy_support then R_noisy else 0 := by
+            intro u
+            split_ifs with hu
+            · exact (le_abs_self _).trans (hX_bd u)
+            · exact hX_clean u hu
+          have hsum_X : ∑ u : Fin n_pool, X u ≤ (A4.noisy_support.card : ℝ) * R_noisy := by
+            calc ∑ u : Fin n_pool, X u
+                ≤ ∑ u : Fin n_pool, (if u ∈ A4.noisy_support then R_noisy else 0) :=
+                  Finset.sum_le_sum fun u _ => hpt_X u
+              _ = ∑ _u ∈ A4.noisy_support, R_noisy := by
+                  rw [Finset.sum_ite_mem, Finset.univ_inter]
+              _ = (A4.noisy_support.card : ℝ) * R_noisy := by
+                  rw [Finset.sum_const, nsmul_eq_mul]
+          have havg_X : (n_pool : ℝ)⁻¹ * ∑ u : Fin n_pool, X u ≤
+              (n_pool : ℝ)⁻¹ * (max 1 (A4.noisy_support.card : ℝ) * R_noisy) :=
+            mul_le_mul_of_nonneg_left
+              (hsum_X.trans (mul_le_mul_of_nonneg_right (le_max_right 1 _) hR_pos.le))
+              (inv_nonneg.mpr hn_pos.le)
+          have hβ_eq : setting.opt.η * A4.β_noisy =
+              (n_pool : ℝ)⁻¹ * (max 1 (A4.noisy_support.card : ℝ) * R_noisy) +
+                setting.opt.η * A4.c_curv_noisy := by
+            dsimp [StandingAssumption4_DataLaplacian.β_noisy, R_noisy]
+            ring
+          rw [Finset.sum_neg_distrib, mul_neg]
+          linarith
+        · intro B
+          rw [heval B, Finset.sum_neg_distrib, mul_neg]
+          have hB := hX_ub B
+          dsimp only [VanillaStageArchitecture.noisyMarginStepDiff]
+          linarith
       · have heval : ∀ u : Ω,
             Y_neg k (Function.update ω_pre k u) = -(setting.opt.η * A4.β_noisy) := by
           intro u
           have hnot_u :
-              ¬ ∀ (j : ℕ) (hj : j ≤ k.val),
-                arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀
-                  (Function.update ω_pre k u) j
-                  (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem := by
-            intro h
+              ¬ ((∀ (j : ℕ) (hj : j ≤ k.val),
+                  arch.InAllCorridors (prefixStochTraj (vanillaStochStep setting) θ₀
+                    (Function.update ω_pre k u) j
+                    (Nat.le_trans hj (Nat.le_of_lt k.isLt)))) ∧
+                (∀ (j : ℕ) (hj : j ≤ k.val),
+                  arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀
+                    (Function.update ω_pre k u) j
+                    (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem)) := by
+            rintro ⟨hc, hm⟩
             apply hok
-            intro j hj
-            rw [← hupd_eq u j hj]
-            exact h j hj
+            refine ⟨fun j hj => ?_, fun j hj => ?_⟩
+            · rw [← hupd_eq u j hj]; exact hc j hj
+            · rw [← hupd_eq u j hj]; exact hm j hj
           dsimp [Y_neg]
           split_ifs
           · contradiction
           · rfl
-        refine ⟨-(setting.opt.η * A4.β_noisy), -(setting.opt.η * A4.β_noisy),
-          by linarith [hR_pos], fun u => by rw [heval u]; exact ⟨le_rfl, le_rfl⟩, ?_⟩
-        simp_rw [heval, ← Finset.sum_mul, hp_sum, one_mul]
-        exact le_rfl
-    have hfail_dev : ∀ ω ∈ noisyFailEvent,
+        refine ⟨fun _ => 0, setting.opt.η * A4.β_noisy,
+          fun _ => by rw [abs_zero]; exact hR_pos.le, by simp, fun B => ?_⟩
+        rw [heval B]
+        simp
+    have hfail_dev : ∀ ω ∈ noisyFailInCorridorEvent,
         ∑ k : Fin T_tot, Y_neg k ω ≤ (T_tot : ℝ) * (-(setting.opt.η * A4.β_noisy)) - Δ_noisy := by
       intro ω hω
-      have hex : ∃ t : ℕ, ∃ ht : t ≤ T_tot,
-          arch.γ_mem ≤ arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀ ω t ht) :=
-        (Finset.mem_filter.mp hω).2
+      obtain ⟨hcorr, hex⟩ := (Finset.mem_filter.mp hω).2
       let t_first : ℕ := Nat.find hex
       have hspec := Nat.find_spec hex
       rcases hspec with ⟨ht_le, ht_ge⟩
@@ -261,18 +309,21 @@ lemma noisy_azuma_hoeffding_fail_prob_le
             rw [Finset.sum_add_distrib, Finset.sum_ite_eq']
             simp only [Finset.mem_univ, ↓reduceIte]
           have hok_m :
-              ∀ (j : ℕ) (hj : j ≤ k_m.val),
+              (∀ (j : ℕ) (hj : j ≤ k_m.val),
+                arch.InAllCorridors (prefixStochTraj (vanillaStochStep setting) θ₀ ω j
+                  (Nat.le_trans hj (Nat.le_of_lt k_m.isLt)))) ∧
+              (∀ (j : ℕ) (hj : j ≤ k_m.val),
                 arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀ ω j
-                  (Nat.le_trans hj (Nat.le_of_lt k_m.isLt))) < arch.γ_mem := fun j hj =>
-            hbefore j (lt_of_le_of_lt hj hm1)
+                  (Nat.le_trans hj (Nat.le_of_lt k_m.isLt))) < arch.γ_mem) :=
+            ⟨fun j hj => hcorr j (Nat.le_trans hj (Nat.le_of_lt k_m.isLt)),
+              fun j hj => hbefore j (lt_of_le_of_lt hj hm1)⟩
           have hY_km :
               Y_neg k_m ω =
                 -arch.noisyMarginStepDiff
                   (prefixStochTraj (vanillaStochStep setting) θ₀ ω m (le_trans hm_le ht_le))
                   (ω k_m) := by
             dsimp [Y_neg]
-            split_ifs
-            rfl
+            rw [ite_eq_left hok_m]
           rw [hsum_split, hY_km]
           dsimp only [VanillaStageArchitecture.noisyMarginStepDiff]
           change _ ≤ arch.m_noisy_of θ₀ -
@@ -286,15 +337,18 @@ lemma noisy_azuma_hoeffding_fail_prob_le
         refine Finset.sum_nonpos fun k _ => ?_
         split_ifs with hk_ge
         · have hnot_ok :
-              ¬ ∀ (j : ℕ) (hj : j ≤ k.val),
-                arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀ ω j
-                  (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem := by
-            intro h
+              ¬ ((∀ (j : ℕ) (hj : j ≤ k.val),
+                  arch.InAllCorridors (prefixStochTraj (vanillaStochStep setting) θ₀ ω j
+                    (Nat.le_trans hj (Nat.le_of_lt k.isLt)))) ∧
+                (∀ (j : ℕ) (hj : j ≤ k.val),
+                  arch.m_noisy_of (prefixStochTraj (vanillaStochStep setting) θ₀ ω j
+                    (Nat.le_trans hj (Nat.le_of_lt k.isLt))) < arch.γ_mem)) := by
+            rintro ⟨_, h⟩
             have := h t_first hk_ge
             linarith
           dsimp [Y_neg]
-          split_ifs
-          have := A4_hβ_noisy_pos A4
+          rw [ite_eq_right hnot_ok]
+          have := hβ_noisy_pos
           nlinarith [hη]
         · exact le_rfl
       have hsum_split_all :
@@ -311,11 +365,13 @@ lemma noisy_azuma_hoeffding_fail_prob_le
       dsimp [Δ_noisy]
       linarith
     have htail :=
-      adapted_azuma_hoeffding_lower_tail p hp_nn hp_sum hT_pos Y_neg hR_pos hΔ_nn
-        hadapt hcond noisyFailEvent hfail_dev
+      adapted_minibatch_azuma_hoeffding_lower_tail hn_pos_nat setting.opt.hbatchSize
+        hT_pos Y_neg hR_pos hΔ_nn hadapt hcond noisyFailInCorridorEvent hfail_dev
     exact htail.trans_eq (by
-      dsimp [StandingAssumption4_DataLaplacian.δ_noisy, Δ_noisy, R_noisy, T_tot]
+      dsimp [StandingAssumption4_DataLaplacian.δ_noisy, Δ_noisy, R_noisy, T_tot, m_b]
       rw [ite_eq_right hT0])
+
+end
 
 end
 end

@@ -22,7 +22,7 @@ set_option autoImplicit false
 
 /-- Coordinate-slice equivalence decomposing `[0, T_tot)` into stage-`s` prefix `[0, T_s)`,
 active stage `[T_s, T_s + N_s)`, and tail `[T_s + N_s, T_tot)`. -/
-private def splitStageEquiv (Ω : Type*) {T_s N_s T_tot : ℕ} (hle : T_s + N_s ≤ T_tot) :
+def splitStageEquiv (Ω : Type*) {T_s N_s T_tot : ℕ} (hle : T_s + N_s ≤ T_tot) :
     (Fin T_s → Ω) × (Fin N_s → Ω) × (Fin (T_tot - (T_s + N_s)) → Ω) ≃ (Fin T_tot → Ω) where
   toFun x i :=
     if h1 : i.val < T_s then x.1 ⟨i.val, h1⟩
@@ -53,7 +53,7 @@ private def splitStageEquiv (Ω : Type*) {T_s N_s T_tot : ℕ} (hle : T_s + N_s 
       · simp only [h1, h2, ↓reduceDIte]
         congr 1; ext; dsimp; omega
 
-private lemma prefixStochTraj_splitStageEquiv_pre
+lemma prefixStochTraj_splitStageEquiv_pre
     {setting : VanillaSetting} {T_s N_s T_tot : ℕ} (hle : T_s + N_s ≤ T_tot)
     (θ₀ : VanillaParams setting.model)
     (ω_pre : Fin T_s → (Fin setting.opt.batchSize → Fin setting.data.n_samples))
@@ -77,7 +77,7 @@ private lemma prefixStochTraj_splitStageEquiv_pre
     dsimp [splitStageEquiv]
     simp only [ht_lt, ↓reduceDIte]
 
-private lemma prefixStochTraj_splitStageEquiv_mid
+lemma prefixStochTraj_splitStageEquiv_mid
     {setting : VanillaSetting} {T_s N_s T_tot : ℕ} (hle : T_s + N_s ≤ T_tot)
     (θ₀ : VanillaParams setting.model)
     (ω_pre : Fin T_s → (Fin setting.opt.batchSize → Fin setting.data.n_samples))

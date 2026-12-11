@@ -1,5 +1,10 @@
 module
 
+public import Paper.Derived.PoolMeanExpectation
+public import Paper.Derived.CorridorSupBounds
+public import Paper.Derived.CorridorAzuma
+public import Paper.Derived.RetentionAzuma
+public import Paper.Derived.OneStepDynamics
 public import Paper.Derived.TubeStay
 public import Paper.Derived.NoisyAzumaTail
 public import Paper.Derived.StageHittingUnion

@@ -9,10 +9,12 @@ public import Paper.Chapters.Ch2_SingularValley
 public import Paper.Chapters.Ch3_HolonomyCommutator
 public import Paper.Chapters.Ch4_DataPoincare
 public import Paper.Chapters.Ch5_CoherentFitting
-public import Paper.Witnesses.Common.Helpers
-public import Paper.Witnesses.TwoClassReLU.Instance
-public import Paper.Witnesses.ThreeClassNoisyReLU.Instance
-public import Paper.Witnesses.TwoClassTanh.Instance
+public import Paper.Chapters.Ch5.ActiveCorridor
+public import Paper.Witnesses.Common.Algebra.EuclideanNorms
+public import Paper.Witnesses.TwoClassReLU.Main
+public import Paper.Witnesses.ThreeClassNoisyReLU.Main
+public import Paper.Witnesses.TwoClassTanh.Main
+public import Paper.Witnesses.TwoStageTanh.Main
 
 -- Standalone Chapter-Section Theorems (outside the Ch5 master theorem dependency cone)
 public import Paper.Math.Kronecker.Parseval
@@ -53,5 +55,5 @@ Strict 5-layer one-way architecture (`0` `sorry`, `0` `admit`, standard foundati
 - **Layer 2 (`Paper/Derived/**`)**: Chapter-spanning derived lemmas.
 - **Layer 3 (`Paper/Chapters/Ch1..Ch5`)**: Chapter theorems (`Ch1`–`Ch5`) and flagship master
   theorem `vanilla_coherent_fitting_strict_four_assumptions`.
-- **Layer 4 (`Paper/Witnesses/**`)**: Constructive 2-layer `ReLU` and `tanh` non-vacuity witnesses (`TwoClassReLU`, `ThreeClassNoisyReLU`, `TwoClassTanh`).
+- **Layer 4 (`Paper/Witnesses/**`)**: Constructive 2-layer `ReLU` and `tanh` non-vacuity witnesses (`TwoClassReLU`, `ThreeClassNoisyReLU`, `TwoClassTanh`, `TwoStageTanh`).
 -/

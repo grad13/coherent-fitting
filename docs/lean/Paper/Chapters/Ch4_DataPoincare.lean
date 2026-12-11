@@ -26,8 +26,8 @@ set_option autoImplicit false
 
 /-- **Chapter 4 Theorem (`ch4_data_graph_poincare_and_double_suppression_snr`)**:
 Uniform finite-pool batch normalization, discrete data-graph Poincaré variance compression, and
-double-suppression SNR expected margin drift `≥ η * (β_s s / 2)` on `InStageActive` and
-pre-saturation `m_obs < γ₀` (`(C5)` of `vanilla_coherent_fitting_strict_four_assumptions`). -/
+double-suppression SNR expected margin drift `≥ η * (β_s s / 2)` on `StageCorridor` (`InStageActive`)
+and pre-saturation `m_obs < γ₀` (`(C5)` of `vanilla_coherent_fitting_four_assumptions`). -/
 theorem ch4_data_graph_poincare_and_double_suppression_snr
     (setting : VanillaSetting)
     {K : ℕ}
@@ -45,11 +45,12 @@ theorem ch4_data_graph_poincare_and_double_suppression_snr
       ∑ ω : Ω, Paper.Ch5.finitePoolBatchProb n_pool m_b ω = 1) ∧
     (∀ (s : Fin K) (θ : VanillaParams setting.model),
       arch.InStageActive s θ →
+      0 < arch.s_pos_of s θ →
       arch.stageMarginObs s θ < arch.γ₀ →
-      vecVar (uniformPoolProb n_pool) (A4.g_pool s θ) ≤
-        A4.lam_in⁻¹ * Paper.Ch4.weightedVecDirichlet A4.W_graph (A4.g_pool s θ) ∧
-      vecVar (uniformPoolProb n_pool) (A4.g_pool s θ) ≤
-        A4.M_frob_sq s / A4.lam_in ∧
+      vecVar (uniformPoolProb n_pool) (arch.g_pool_of s θ) ≤
+        A4.lam_in⁻¹ * Paper.Ch4.weightedVecDirichlet A4.W_graph (arch.g_pool_of s θ) ∧
+      vecVar (uniformPoolProb n_pool) (arch.g_pool_of s θ) ≤
+        arch.M_frob_sq_sup A4.W_graph s / A4.lam_in ∧
       0 < η * (A4.β_s s / 2) ∧
       η * (A4.β_s s / 2) ≤
         ∑ B : Ω,
@@ -70,23 +71,23 @@ theorem ch4_data_graph_poincare_and_double_suppression_snr
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     simp [Nat.cast_pow, mul_inv_cancel₀ hnm_pos.ne']
   refine ⟨⟨hn_ge2, hm_ge1, hbatch_prob_sum⟩, ?_⟩
-  intro s θ hact hlt_γ
+  intro s θ hact hseed hlt_γ
   obtain ⟨ha_zero, hvar_dir, hvar_eq, hvar_frob⟩ :=
     uniform_graph_poincare_variance_and_centered_fluctuation hn_ge1
       A4.W_graph A4.hW_sym A4.hlam_in_pos A4.hpoincare_gap
-      (A4.g_pool s θ) (A4.hdirichlet_frob s θ hact)
+      (arch.g_pool_of s θ) (arch.le_M_frob_sq_sup A4.W_graph s θ hact)
   let p_u := uniformPoolProb n_pool
-  let B_coh := vecMean p_u (A4.g_pool s θ)
+  let B_coh := vecMean p_u (arch.g_pool_of s θ)
   let a_pool : Fin n_pool → EuclideanSpace ℝ (Fin arch.d_feat) :=
-    fun u => A4.g_pool s θ u - B_coh
+    fun u => arch.g_pool_of s θ u - B_coh
   have hΔm_cs : ∀ B : Ω,
-      η * (inner ℝ (A4.u_dir s) B_coh -
-        ‖A4.u_dir s‖ * ‖(1 / (m_b : ℝ)) • ∑ r : Fin m_b, a_pool (B r)‖) ≤
+      η * (inner ℝ (A4.u_dir s θ) B_coh -
+        ‖A4.u_dir s θ‖ * ‖(1 / (m_b : ℝ)) • ∑ r : Fin m_b, a_pool (B r)‖) ≤
       A4.localMarginIncrement s θ B := by
     intro B
     have hm_ne : (m_b : ℝ) ≠ 0 := (Nat.cast_pos.mpr hm_pos_nat).ne'
     have hdecomp :
-        (1 / (m_b : ℝ)) • ∑ r : Fin m_b, A4.g_pool s θ (B r) =
+        (1 / (m_b : ℝ)) • ∑ r : Fin m_b, arch.g_pool_of s θ (B r) =
           B_coh + (1 / (m_b : ℝ)) • ∑ r : Fin m_b, a_pool (B r) := by
       dsimp [a_pool]
       rw [Finset.sum_sub_distrib, smul_sub, Finset.sum_const, Finset.card_univ,
@@ -96,22 +97,19 @@ theorem ch4_data_graph_poincare_and_double_suppression_snr
     dsimp [StandingAssumption4_DataLaplacian.localMarginIncrement]
     rw [hdecomp, inner_add_right]
     have hcs :
-        -(‖A4.u_dir s‖ * ‖(1 / (m_b : ℝ)) • ∑ r : Fin m_b, a_pool (B r)‖) ≤
-          inner ℝ (A4.u_dir s) ((1 / (m_b : ℝ)) • ∑ r : Fin m_b, a_pool (B r)) :=
+        -(‖A4.u_dir s θ‖ * ‖(1 / (m_b : ℝ)) • ∑ r : Fin m_b, a_pool (B r)‖) ≤
+          inner ℝ (A4.u_dir s θ) ((1 / (m_b : ℝ)) • ∑ r : Fin m_b, a_pool (B r)) :=
       neg_le_of_abs_le (abs_real_inner_le_norm _ _)
     have hmul := mul_le_mul_of_nonneg_left
-      (add_le_add_left hcs (inner ℝ (A4.u_dir s) B_coh)) hη.le
+      (add_le_add_left hcs (inner ℝ (A4.u_dir s θ) B_coh)) hη.le
     linarith
-  have hM_frob_nn : 0 ≤ A4.M_frob_sq s := by
-    have hvar_nn : 0 ≤ (∑ u : Fin n_pool, ‖a_pool u‖ ^ 2) / (n_pool : ℝ) :=
-      div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) (Nat.cast_nonneg _)
-    have hmul := mul_nonneg (hvar_nn.trans hvar_frob) A4.hlam_in_pos.le
-    rwa [div_mul_cancel₀ _ A4.hlam_in_pos.ne'] at hmul
+  have hM_frob_nn : 0 ≤ arch.M_frob_sq_sup A4.W_graph s :=
+    arch.M_frob_sq_sup_nonneg A4.W_graph s
   have hsnr :=
     stochastic_snr_implies_stage_margin_growth hn_pos_nat hm_pos_nat
       a_pool ha_zero hη A4.hlam_in_pos hM_frob_nn
       (A4.hβ_s_pos s) (by norm_num : (0 : ℝ) < 1) hvar_frob
-      B_coh (A4.u_dir s) (A4.hu_dir_bd s) (A4.hcoh_sig s θ hact hlt_γ)
+      B_coh (A4.u_dir s θ) (A4.hu_dir_bd s θ hact) (A4.hcoh_sig s θ hact hseed hlt_γ)
       (by simpa using A4.hdouble_supp_snr s) (A4.localMarginIncrement s θ) hΔm_cs
   rw [← hvar_eq]
   exact ⟨by rwa [hvar_eq], hvar_frob, hsnr.2.2.1.2, hsnr.2.2.2⟩
