@@ -12,8 +12,8 @@ import Mathlib.Tactic
 Exports the exact finite-step SGD commutator, local curl decomposition, `C^3` non-potential
 theorem, three-way commutativity dichotomy, and weight-decay grokking separation over
 `Paper.Math.Commutator.*` and `Paper.Assumptions` / `Paper.Derived.*`, and proves
-`ch3_subspace_tube_holonomy_and_subEoS_compression` (`(C3)` of
-`vanilla_coherent_fitting_four_assumptions`, via `CommutatorTaylor.lean` and `A1.R_taylor` / `A1.D_max`).
+`ch3_subspace_tube_holonomy_and_subEoS_compression` and `ch3_noncircular_subEoS_of_pairSmooth`
+via `CommutatorTaylor.lean` and `A1.R_taylor` / `A1.D_max`.
 -/
 
 namespace Paper.CoherentFitting
@@ -28,7 +28,7 @@ set_option autoImplicit false
 /-- **Chapter 3 Theorem (`ch3_subspace_tube_holonomy_and_subEoS_compression`)**:
 Additive-remainder dichotomy subspace-tube `orthComplProj` holonomy pinch and non-circular
 Sub-EoS tension compression (`1 / k_copy ≤ τ_k < 1 < 2 / (η * lam_w)`) across `InSubEoSRegion`
-and at `θ₀` (`(C3)` of `vanilla_coherent_fitting_four_assumptions`). -/
+and at `θ₀`. -/
 theorem ch3_subspace_tube_holonomy_and_subEoS_compression
     (setting : VanillaSetting)
     (θ₀ : VanillaParams setting.model)

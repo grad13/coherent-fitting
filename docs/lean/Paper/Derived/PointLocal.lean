@@ -1,18 +1,18 @@
 module
 
 public import Paper.Derived.PointLocalSlices
-public import Paper.Derived.OneStepDynamics
 public import Paper.Derived.CommutatorTaylor
 public import Paper.Derived.BackpropLipschitz
 public import Paper.Derived.CorridorSupBounds
 import Mathlib.Tactic
 
 /-!
-# Paper.Derived.PointLocal — Layer 2a.2: Sub-EoS Holonomy, Leakage & Step-Retention Bounds
+# Paper.Derived.PointLocal — Layer 2a.2: Sub-EoS Holonomy, Leakage & Margin Bounds
 
-Point-local Layer-1 positivity consequences, non-circular Sub-EoS holonomy compression via
-`CommutatorTaylor` + `A1.R_taylor`, parameter-ball leakage bounds, stage margin upper bounds,
-and cross-stage step-retention lemmas built on `PointLocalSlices` and `OneStepDynamics`.
+Point-local Layer-1 positivity consequences (`A2.E_min`, `A1.D_max`, `A4.G_stage`), non-circular
+Sub-EoS holonomy compression via `CommutatorTaylor` + `A1.R_taylor`, parameter-ball leakage bounds,
+and stage margin upper bounds built purely on `PointLocalSlices`, `CommutatorTaylor`,
+`BackpropLipschitz`, and `CorridorSupBounds`.
 -/
 
 namespace Paper.CoherentFitting
@@ -73,40 +73,6 @@ lemma A1_hhol_dom_block
     div_nonneg hnum_nn (Real.sqrt_nonneg _)
   exact (pow_le_pow_left₀ hdiv_nn hdiv_le 2).trans_lt (A1.hhol_dom s)
 
-lemma A4_G_corridor_nn
-    {setting : VanillaSetting} {K : ℕ}
-    {arch : VanillaStageArchitecture setting K}
-    {A2 : StandingAssumption2_DistinctMiniBatch setting arch}
-    {A1 : StandingAssumption1_StepSize setting arch A2}
-    {θ₀ : VanillaParams setting.model}
-    {A3 : StandingAssumption3_SmallFullRankInit setting arch A1 θ₀}
-    (A4 : StandingAssumption4_DataLaplacian setting arch A1 A3) :
-    0 ≤ A4.G_corridor :=
-  arch.G_corridor_sup_nonneg
-
-lemma A4_G_Δ_nn
-    {setting : VanillaSetting} {K : ℕ}
-    {arch : VanillaStageArchitecture setting K}
-    {A2 : StandingAssumption2_DistinctMiniBatch setting arch}
-    {A1 : StandingAssumption1_StepSize setting arch A2}
-    {θ₀ : VanillaParams setting.model}
-    {A3 : StandingAssumption3_SmallFullRankInit setting arch A1 θ₀}
-    (A4 : StandingAssumption4_DataLaplacian setting arch A1 A3)
-    (s : Fin K) :
-    0 ≤ A4.G_Δ s :=
-  arch.G_Δ_sup_nonneg s
-
-lemma A4_L_noisy_ball_pos
-    {setting : VanillaSetting} {K : ℕ}
-    {arch : VanillaStageArchitecture setting K}
-    {A2 : StandingAssumption2_DistinctMiniBatch setting arch}
-    {A1 : StandingAssumption1_StepSize setting arch A2}
-    {θ₀ : VanillaParams setting.model}
-    {A3 : StandingAssumption3_SmallFullRankInit setting arch A1 θ₀}
-    (_A4 : StandingAssumption4_DataLaplacian setting arch A1 A3) :
-    0 < _A4.L_noisy_ball :=
-  lt_of_lt_of_le zero_lt_one (le_max_left 1 _)
-
 lemma A4_G_stage_pos
     {setting : VanillaSetting} {K : ℕ}
     {arch : VanillaStageArchitecture setting K}
@@ -118,62 +84,6 @@ lemma A4_G_stage_pos
     (s : Fin K) :
     0 < _A4.G_stage s :=
   lt_of_lt_of_le zero_lt_one (le_max_left 1 _)
-
-lemma A4_L_trans_nn
-    {setting : VanillaSetting} {K : ℕ}
-    {arch : VanillaStageArchitecture setting K}
-    {A2 : StandingAssumption2_DistinctMiniBatch setting arch}
-    {A1 : StandingAssumption1_StepSize setting arch A2}
-    {θ₀ : VanillaParams setting.model}
-    {A3 : StandingAssumption3_SmallFullRankInit setting arch A1 θ₀}
-    (_A4 : StandingAssumption4_DataLaplacian setting arch A1 A3)
-    (s : Fin K) :
-    0 ≤ _A4.L_trans s :=
-  arch.L_trans_sup_nonneg s
-
-lemma A4_hβ_noisy_pos
-    {setting : VanillaSetting} {K : ℕ}
-    {arch : VanillaStageArchitecture setting K}
-    {A2 : StandingAssumption2_DistinctMiniBatch setting arch}
-    {A1 : StandingAssumption1_StepSize setting arch A2}
-    {θ₀ : VanillaParams setting.model}
-    {A3 : StandingAssumption3_SmallFullRankInit setting arch A1 θ₀}
-    (A4 : StandingAssumption4_DataLaplacian setting arch A1 A3) :
-    0 < A4.β_noisy := by
-  have hn_pos : (0 : ℝ) < (setting.data.n_samples : ℝ) := by
-    exact_mod_cast (lt_of_lt_of_le (by decide : 0 < 2) setting.data.hn_samples)
-  have hfac_pos : (0 : ℝ) < max 1 (A4.noisy_support.card : ℝ) :=
-    lt_of_lt_of_le zero_lt_one (le_max_left _ _)
-  exact add_pos_of_pos_of_nonneg
-    (div_pos (mul_pos hfac_pos (A4_L_noisy_ball_pos A4)) hn_pos)
-    A4.hc_curv_noisy_nn
-
-lemma A4_hnoisy_dilution
-    {setting : VanillaSetting} {K : ℕ}
-    {arch : VanillaStageArchitecture setting K}
-    {A2 : StandingAssumption2_DistinctMiniBatch setting arch}
-    {A1 : StandingAssumption1_StepSize setting arch A2}
-    {θ₀ : VanillaParams setting.model}
-    {A3 : StandingAssumption3_SmallFullRankInit setting arch A1 θ₀}
-    (A4 : StandingAssumption4_DataLaplacian setting arch A1 A3) :
-    A4.β_noisy ≤
-      (max 1 (A4.noisy_support.card : ℝ)) * A4.L_noisy_ball / (setting.data.n_samples : ℝ) +
-        A4.c_curv_noisy :=
-  le_rfl
-
-lemma A4_hδ_noisy_nn
-    {setting : VanillaSetting} {K : ℕ}
-    {arch : VanillaStageArchitecture setting K}
-    {A2 : StandingAssumption2_DistinctMiniBatch setting arch}
-    {A1 : StandingAssumption1_StepSize setting arch A2}
-    {θ₀ : VanillaParams setting.model}
-    {A3 : StandingAssumption3_SmallFullRankInit setting arch A1 θ₀}
-    (A4 : StandingAssumption4_DataLaplacian setting arch A1 A3) :
-    0 ≤ A4.δ_noisy := by
-  dsimp [StandingAssumption4_DataLaplacian.δ_noisy]
-  split_ifs
-  · exact le_rfl
-  · exact (Real.exp_pos _).le
 
 /-- Concrete arbitrary-depth 1-step Euclidean CE gradient bound on `InParamBall`,
 discharged directly from `vanillaEuclidMiniBatchCEGrad_norm_le_on_ball`. -/

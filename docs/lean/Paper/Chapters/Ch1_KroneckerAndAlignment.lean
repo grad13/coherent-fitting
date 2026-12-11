@@ -3,7 +3,8 @@ module
 public import Paper.Math.Kronecker.AsyncTransport
 public import Paper.Math.Kronecker.AlignmentAndWarmup
 public import Paper.Assumptions
-public import Paper.Derived.Trajectory
+public import Paper.Derived.PointLocal
+public import Paper.Derived.PoolMeanExpectation
 public import Paper.Derived.CommutatorTaylor
 import Mathlib.Tactic
 
@@ -13,7 +14,7 @@ import Mathlib.Tactic
 Exports the Kronecker transport, Parseval filtration, rational effective-rate law, CC-fiber EoS
 compactification, and Phase-0 cone-alignment results over `Paper.Math.Kronecker.*` and
 `Paper.Assumptions` / `Paper.Derived.*`, and proves `ch1_phase0_cone_alignment_and_pinch`
-covering `(C1)` and `(C2)` of `vanilla_coherent_fitting_four_assumptions`.
+from the clean four Standing Assumptions (`A1`–`A4`).
 -/
 
 namespace Paper.CoherentFitting
@@ -32,7 +33,7 @@ open Classical
 /-- **Chapter 1 Theorem (`ch1_phase0_cone_alignment_and_pinch`)**:
 Establishes concrete `VanillaSetting` trajectory & first-layer slice step laws `(C1)` together with
 small-initialization activation laws, Phase-0 bounded-horizon cone alignment, and Phase-1 `τ_k`
-pinch activation `(C2)`. -/
+pinch activation `(C2)` directly from `(A1, A2, A3, A4)`. -/
 theorem ch1_phase0_cone_alignment_and_pinch
     (setting : VanillaSetting)
     (θ₀ : VanillaParams setting.model)
@@ -104,7 +105,6 @@ theorem ch1_phase0_cone_alignment_and_pinch
         arch.r_loc (vanillaCESGDTraj setting θ₀ t) ≤ A3.r_EoS ∧
         A3.S_loc (vanillaCESGDTraj setting θ₀ t) ≤ 2 / η) ∧
       (0 < T_warm ∧
-        ‖vanillaParamsToEuclid θ₀‖ + (T_warm : ℝ) * (η * A4.G_corridor) ≤ arch.R_par ∧
         (∀ (θ : VanillaParams setting.model) (j : Fin arch.k_copy),
           arch.InAllCorridors θ →
           (∀ s : Fin K, arch.stageMarginObs s θ < arch.γ₀) →
@@ -171,24 +171,10 @@ theorem ch1_phase0_cone_alignment_and_pinch
   have hk1_nat : 1 ≤ arch.k_copy := le_trans (by decide : 1 ≤ 2) arch.hk_copy
   have hk_pos_real : (0 : ℝ) < (arch.k_copy : ℝ) := Nat.cast_pos.mpr hk_pos_nat
   have hn_pos_nat : 0 < n_pool := lt_of_lt_of_le (by decide : 0 < 2) setting.data.hn_samples
-  have hm_pos_nat : 0 < m_b := lt_of_lt_of_le Nat.zero_lt_one setting.opt.hbatchSize
-  have hG_corr_nn : 0 ≤ A4.G_corridor := A4_G_corridor_nn A4
-  have hθ0_ball : arch.InParamBall θ₀ := by
-    have hbud :
-        ‖vanillaParamsToEuclid θ₀‖ +
-          ((canonicalCumSteps arch A4.m_entry A4.β_s A4.κ_hit A4.δ_stage K + 2 : ℕ) : ℝ) *
-            (η * A4.G_corridor) ≤ arch.R_par :=
-      A4.hball_horizon_budget
-    have hnn :
-        0 ≤ ((canonicalCumSteps arch A4.m_entry A4.β_s A4.κ_hit A4.δ_stage K + 2 : ℕ) : ℝ) *
-          (η * A4.G_corridor) := by
-      positivity
-    unfold VanillaStageArchitecture.InParamBall
-    linarith [hbud, hnn]
   have hξ_bar_nn : 0 ≤ A4.ξ_bar :=
     (norm_nonneg _).trans (A4.hξ_ub ⟨0, hk_pos_nat⟩ θ₀ A3.hθ0_corridor)
   have hr_EoS_pos : 0 < A3.r_EoS :=
-    (arch.hr_loc_nn θ₀ hθ0_ball).trans_lt A3.hr0_lt_EoS
+    (arch.hr_loc_nn θ₀).trans_lt A3.hr0_lt_EoS
   have hC_S_pos : 0 < A3.C_S := by
     unfold SmallInitEnvelope.C_S
     positivity
@@ -315,9 +301,9 @@ theorem ch1_phase0_cone_alignment_and_pinch
         (by simpa using A3.hsmall_eos) (by simpa using A3.hsmall_hol)
         (fun _ => arch.r_loc θ₀) (fun _ => (0 : ℝ))
         (r_EoS := arch.r_loc θ₀ + 1) (G_env := 1) (C_S := 2 / η)
-        (arch.hr_loc_nn θ₀ hθ0_ball) (lt_add_one _) zero_lt_one (div_pos two_pos hη)
+        (arch.hr_loc_nn θ₀) (lt_add_one _) zero_lt_one (div_pos two_pos hη)
         (by simp) rfl
-        (fun _ => ⟨arch.hr_loc_nn θ₀ hθ0_ball, le_add_of_nonneg_right (mul_nonneg hη.le zero_le_one)⟩)
+        (fun _ => ⟨arch.hr_loc_nn θ₀, le_add_of_nonneg_right (mul_nonneg hη.le zero_le_one)⟩)
         (fun _ => by simp; exact (div_pos two_pos hη).le)
         (fun j => arch.w_unit j θ₀) arch.b_coh arch.hb_coh_pos
         a_gain ξ_seq A4.ha_min_pos hξ_bar_nn A3.hr_act_pos
@@ -345,9 +331,6 @@ theorem ch1_phase0_cone_alignment_and_pinch
         have hcast : ((m + 1 : ℕ) : ℝ) = (m : ℝ) + 1 := by push_cast; ring
         rw [hcast]
         exact hstep.trans (by linarith [ih hball_m])
-    have hTwarm_budget :
-        ‖vanillaParamsToEuclid θ₀‖ + (T_warm : ℝ) * (η * A4.G_corridor) ≤ arch.R_par :=
-      A4.hTwarm_ball_budget
     have hpool_snr : ∀ (θ : VanillaParams setting.model) (j : Fin arch.k_copy),
         arch.InAllCorridors θ →
         (∀ s : Fin K, arch.stageMarginObs s θ < arch.γ₀) →
@@ -399,7 +382,7 @@ theorem ch1_phase0_cone_alignment_and_pinch
         _ ≤ A3.C_S * A3.r_EoS ^ (2 * setting.model.depth) :=
             mul_le_mul_of_nonneg_left hpow hC_S_pos.le
         _ = 2 / η := hEoS_wall
-    · refine ⟨hG1_phase0.2.2.1.1, hTwarm_budget, hpool_snr, ?_⟩
+    · refine ⟨hG1_phase0.2.2.1.1, hpool_snr, ?_⟩
       intro t ht hstay hpre
       obtain ⟨hrad, hcone, hcos⟩ := hG1_phase0.2.2.1.2 t ht
       refine ⟨fun j => ?_, fun j l => ?_⟩
@@ -424,9 +407,9 @@ theorem ch1_phase0_cone_alignment_and_pinch
           (by simpa using A3.hsmall_eos) (by simpa using A3.hsmall_hol)
           (fun _ => arch.r_loc θ₀) (fun _ => (0 : ℝ))
           (r_EoS := arch.r_loc θ₀ + 1) (G_env := 1) (C_S := 2 / η)
-          (arch.hr_loc_nn θ₀ hθ0_ball) (lt_add_one _) zero_lt_one (div_pos two_pos hη)
+          (arch.hr_loc_nn θ₀) (lt_add_one _) zero_lt_one (div_pos two_pos hη)
           (by simp) rfl
-          (fun _ => ⟨arch.hr_loc_nn θ₀ hθ0_ball, le_add_of_nonneg_right (mul_nonneg hη.le zero_le_one)⟩)
+          (fun _ => ⟨arch.hr_loc_nn θ₀, le_add_of_nonneg_right (mul_nonneg hη.le zero_le_one)⟩)
           (fun _ => by simp; exact (div_pos two_pos hη).le)
           (fun j => arch.w_unit j θ₀) arch.b_coh arch.hb_coh_pos
           a_gain ξ_seq A4.ha_min_pos hξ_bar_nn A3.hr_act_pos

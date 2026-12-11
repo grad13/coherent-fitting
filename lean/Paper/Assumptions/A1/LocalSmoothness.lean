@@ -5,14 +5,13 @@ public import Paper.Assumptions.A2.DistinctMiniBatch
 /-!
 # Paper.Assumptions.A1.LocalSmoothness — Sub-EoS Region & Additive Taylor Cap (A1a)
 
-Slimmed local regularity interface for Standing Assumption (A1): `InSubEoSRegion` (for `.relu`
+Minimal local regularity interface for Standing Assumption (A1): `InSubEoSRegion` (for `.relu`
 kink-avoidance or `arch.StageCorridor`), local curvature scale `lam_w > 0`, overshoot buffer
-`C_ov ≥ 0`, and additive commutator Taylor remainder cap `R_taylor ≥ 0` (from §3.1 of the
-redesign guideline).
+`C_ov ≥ 0`, and additive commutator Taylor remainder cap `R_taylor ≥ 0`.
 
 All derivative, Lipschitz, displacement, and 2nd-order commutator Taylor expansion bounds are
 derived as Layer-0 / Layer-2 theorems (`ModelRegularity`, `CommutatorTaylor`).
-Contains **zero** proofs. See `Paper/Assumptions/A1/README.md`.
+Contains **zero** proofs.
 -/
 
 namespace Paper.CoherentFitting

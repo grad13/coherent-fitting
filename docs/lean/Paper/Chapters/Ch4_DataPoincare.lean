@@ -11,8 +11,8 @@ import Mathlib.Tactic
 Exports the reversible graph Dirichlet Poincaré–Cross-Hessian inequality, Witten/Kron split,
 continuum box Poincaré & 1D ReLU kink counterexample over `Paper.Math.Poincare.*` and
 `Paper.Assumptions` / `Paper.Derived.*`, and proves
-`ch4_data_graph_poincare_and_double_suppression_snr` (the discrete data-graph Poincaré variance
-compression and double-suppression SNR drift part of `(C5)`).
+`ch4_data_graph_poincare_and_double_suppression_snr` directly from the slimmed data-Laplacian
+standing assumption `StandingAssumption4_DataLaplacian`.
 -/
 
 namespace Paper.CoherentFitting
@@ -27,7 +27,7 @@ set_option autoImplicit false
 /-- **Chapter 4 Theorem (`ch4_data_graph_poincare_and_double_suppression_snr`)**:
 Uniform finite-pool batch normalization, discrete data-graph Poincaré variance compression, and
 double-suppression SNR expected margin drift `≥ η * (β_s s / 2)` on `StageCorridor` (`InStageActive`)
-and pre-saturation `m_obs < γ₀` (`(C5)` of `vanilla_coherent_fitting_four_assumptions`). -/
+and pre-saturation `m_obs < γ₀`. -/
 theorem ch4_data_graph_poincare_and_double_suppression_snr
     (setting : VanillaSetting)
     {K : ℕ}
@@ -72,7 +72,7 @@ theorem ch4_data_graph_poincare_and_double_suppression_snr
     simp [Nat.cast_pow, mul_inv_cancel₀ hnm_pos.ne']
   refine ⟨⟨hn_ge2, hm_ge1, hbatch_prob_sum⟩, ?_⟩
   intro s θ hact hseed hlt_γ
-  obtain ⟨ha_zero, hvar_dir, hvar_eq, hvar_frob⟩ :=
+  obtain ⟨ha_zero, _hvar_dir, hvar_eq, hvar_frob⟩ :=
     uniform_graph_poincare_variance_and_centered_fluctuation hn_ge1
       A4.W_graph A4.hW_sym A4.hlam_in_pos A4.hpoincare_gap
       (arch.g_pool_of s θ) (arch.le_M_frob_sq_sup A4.W_graph s θ hact)

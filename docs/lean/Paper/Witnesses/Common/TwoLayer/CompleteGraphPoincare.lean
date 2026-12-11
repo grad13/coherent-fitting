@@ -8,7 +8,7 @@ import Mathlib.Tactic
 /-!
 # Paper.Witnesses.Common.TwoLayer.CompleteGraphPoincare — Complete-Graph `DataGraphPoincare` Builder
 
-Shared Layer-0 builder (`CompleteGraphPoincareSpec`, `witness_mkDataGraphPoincare_completeGraph`)
+Shared builder (`CompleteGraphPoincareSpec`, `witness_mkDataGraphPoincare_completeGraph`)
 for instantiating `DataGraphPoincare setting arch` on the unweighted complete data graph
 `W_graph := completeGraphMatrix setting.data.n_samples` (`lam_in = n_samples ^ 2` via
 `complete_graph_spectral_gap`), together with `M_frob_sq_sup` upper-bound helpers from uniform

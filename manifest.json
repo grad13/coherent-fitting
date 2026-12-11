@@ -10,9 +10,9 @@
   "github_repo": "grad13/coherent-fitting",
   "arxiv_id": "2612.13660",
   "lean_verification": {
-    "modules": 210,
-    "total_declarations": 2834,
-    "axiom_gate_declarations": 2834,
+    "modules": 147,
+    "total_declarations": 2039,
+    "axiom_gate_declarations": 2039,
     "sorry_count": 0,
     "standard_axioms": [
       "propext",
@@ -143,6 +143,19 @@
             "exp149",
             "exp150"
           ]
+        },
+        {
+          "id": "Theorem 2.14",
+          "title": "Jacobian-Frame Sensitivity Blow-Up vs. CC-Fiber Quotient Stability",
+          "lean_theorems": [
+            "Paper.Derived.FrameSensitivityBridge.cc_fiber_frob_norm_sq",
+            "Paper.Derived.FrameSensitivityBridge.frame4_sensitivity_exceeds_any_kappa",
+            "Paper.Derived.FrameSensitivityBridge.orthogonal_decomp_stableRank_le"
+          ],
+          "experiments": [
+            "exp137",
+            "exp151"
+          ]
         }
       ],
       "experiments": [
@@ -212,6 +225,21 @@
           "experiments": [
             "exp136"
           ]
+        },
+        {
+          "id": "Theorem 2.18",
+          "title": "Finite-Step Tension Relaxation, Zero-Mean Curl, and CC-Fiber IGR Descent",
+          "lean_theorems": [
+            "Paper.Derived.ConservationBreaking.relu_oneStep_conservation_breaking",
+            "Paper.Derived.ConservationBreaking.relu_readout_heavy_uniform_recovery",
+            "Paper.Derived.ConservationBreaking.hessian_grad_curl_uniform_expectation_eq_zero",
+            "Paper.Derived.ConservationBreaking.igr_drift_inner_radial_neg"
+          ],
+          "experiments": [
+            "exp139",
+            "exp140",
+            "exp144"
+          ]
         }
       ],
       "experiments": [
@@ -252,6 +280,20 @@
           ],
           "experiments": [
             "exp142"
+          ]
+        },
+        {
+          "id": "Theorem 2.24",
+          "title": "Translation-Shared CNN vs. Unshared MLP Quotient-Valley Dichotomy",
+          "lean_theorems": [
+            "Paper.Derived.QuotientValleyDichotomy.cnn_orbit_commutator_eq_zero",
+            "Paper.Derived.QuotientValleyDichotomy.cnn_d4_relu_strict_separation",
+            "Paper.Derived.QuotientValleyDichotomy.mlp_d4_relu_counterexample"
+          ],
+          "experiments": [
+            "exp142",
+            "exp147",
+            "exp152"
           ]
         }
       ],
@@ -426,18 +468,24 @@
       "lean_module": "lean/Paper.lean",
       "statements": [
         {
-          "id": "Assumption 2.27, Theorem 2.28 & Cor. 2.29 (Bridge 5D)",
-          "title": "4-Assumption VanillaSetting Master Ratchet, Azuma-Hoeffding Hitting & Pythagorean Stage Handoff",
+          "id": "Assumption 2.27, Theorems 2.28–2.33, Corollaries 2.34–2.35 & Theorem 2.37",
+          "title": "Four-Assumption Stage Relaxation, Single-Trajectory Multistage CE Condensation, Full-Rank Balanced Witnesses, and Interlocking Three-Limit Collapse Trilemma",
           "lean_theorems": [
             "Paper.CoherentFitting.VanillaStageArchitecture",
             "Paper.CoherentFitting.StandingAssumption1_StepSize",
             "Paper.CoherentFitting.StandingAssumption2_DistinctMiniBatch",
             "Paper.CoherentFitting.StandingAssumption3_SmallFullRankInit",
             "Paper.CoherentFitting.StandingAssumption4_DataLaplacian",
-            "Paper.CoherentFitting.vanilla_coherent_fitting_strict_four_assumptions",
-            "Paper.CoherentFitting.trajectory_tube_residence_and_joint_union_bound",
-            "Paper.CoherentFitting.four_assumptions_nonvacuous_witness",
-            "Paper.CoherentFitting.four_assumptions_richer_nonvacuous_witness",
+            "Paper.Chapters.Ch5_CoherentFitting.ch5_general_four_assumptions_stage_relaxation_and_snr",
+            "Paper.Chapters.Ch5_CoherentFittingV2.unified_single_trajectory_multistage_ce_condensation",
+            "Paper.Derived.StageDriftDerivation.stage_am_gm_barrier_retention",
+            "Paper.Derived.TubeGeneralization.tube_effective_dim_population_margin_generalization",
+            "Paper.Derived.InterlockingLimitCollapse.interlocking_three_limit_collapse_and_passive_tube_trilemma",
+            "Paper.Witnesses.FlagshipTwoStageReLU.flagship_relu_balanced_nonvacuous_witness",
+            "Paper.Witnesses.FlagshipTwoStageReLU.flagshipW0_span_eq_top",
+            "Paper.Witnesses.FlagshipTwoStageReLU.flagship_distinct_minibatches_and_gradients",
+            "Paper.Witnesses.FlagshipTwoStageReLU.flagship_completeGraph_poincare_spectral_gap",
+            "Paper.Witnesses.TanhInterpolationFiber.fiber_tangent_dissipation",
             "Paper.CoherentFitting.pythagorean_stage_handoff_strict_contraction",
             "Paper.CoherentFitting.first_exit_local_tube_bootstrap",
             "Paper.CoherentFitting.stochastic_snr_implies_stage_margin_growth",
@@ -447,7 +495,9 @@
             "exp143",
             "exp144",
             "exp150",
-            "exp151"
+            "exp151",
+            "exp152",
+            "exp153"
           ]
         }
       ],

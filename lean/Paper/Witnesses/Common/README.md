@@ -1,10 +1,10 @@
-# `Paper/Witnesses/Common/` — Layer 0: Shared Witness Toolkit
+# `Paper/Witnesses/Common/` — Shared Witness Gates & Complete-Graph Poincaré Toolkit
 
-Reusable generic algebra, 2-layer MLP backprop/subspace/witness-builder, smoothness, and holonomy lemmas shared across all constructive witnesses (`14` single-responsibility `.lean` files across `4` subdirectories, **0** witness-specific definitions, **0** imports of any witness).
+Reusable witness non-degeneracy gates, prototype-cluster reductions, and complete-graph
+`DataGraphPoincare` builders shared across constructive witnesses.
 
-| Sub-Directory | Files | Responsibility |
-|---|---|---|
-| [`Algebra/`](Algebra/README.md) | `AzumaHorizonBounds.lean`, `ClusterPoolSums.lean`, `EuclideanNorms.lean`, `LogisticExpBounds.lean`, `TanhBounds.lean` | Azuma/horizon bounds, cluster-pool reductions, Euclidean norms, `Real.exp`/logistic bounds, and `Real.tanh` calculus |
-| [`TwoLayer/`](TwoLayer/README.md) | `BackpropIdentities.lean`, `CompleteGraphPoincare.lean`, `LinearConeDrift.lean`, `SwapSubspaceGeometry.lean`, `WitnessAssumptionBuilders.lean` | 2-layer forward/backprop identities, swap-symmetry subspaces, linear box-cone drift, complete-graph Poincaré, and macro `A1`–`A3` builders |
-| [`Smoothness/`](Smoothness/README.md) | `LogitDerivatives.lean`, `TransverseBounds.lean` | 2-layer logit `HasFDerivAt` and transverse/noisy-step bounds |
-| [`Holonomy/`](Holonomy/README.md) | `CommutatorDecomposition.lean`, `CopyAllocationError.lean` | `sgdComm` gradient-difference identities and `k = 2` allocation error |
+| File / Sub-Directory | Responsibility |
+|---|---|
+| `NonDegenerateWitnessGateV2.lean` | `NonDegenerateWitnessGate_v2` quantitative macro non-degeneracy gate |
+| [`Algebra/`](Algebra/README.md) | `ClusterPoolSums.lean` — prototype-cluster sum reductions, `completeGraphMatrix`, and exact `lam_in = n²` spectral gap |
+| [`TwoLayer/`](TwoLayer/README.md) | `CompleteGraphPoincare.lean` — `CompleteGraphPoincareSpec` and `witness_mkDataGraphPoincare_completeGraph` builder |

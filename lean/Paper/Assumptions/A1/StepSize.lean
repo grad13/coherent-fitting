@@ -8,7 +8,7 @@ public import Paper.Assumptions.A1.LocalSmoothness
 Non-catapult step size (`0 < η < η_cat`, `η_cat * lam_w ≤ 2`, additive Taylor dominance
 `hhol_dom`) extending `Paper.Assumptions.A1.LocalSmoothness` (7 + 5 = 12 fields total).
 `D_max` is derived as a pure `def` (`setting.opt.η * arch.derivedStepGradCap`).
-Depends only on Layer 0 + `A2`. Contains **zero** proofs. See `Paper/Assumptions/A1/README.md`.
+Depends only on Layer 0 + `A2`. Contains **zero** proofs.
 -/
 
 namespace Paper.CoherentFitting

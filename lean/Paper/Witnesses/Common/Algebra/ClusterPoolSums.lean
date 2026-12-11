@@ -10,11 +10,11 @@ import Mathlib.Tactic
 /-!
 # Paper.Witnesses.Common.Algebra.ClusterPoolSums — Prototype-Cluster Reductions & Complete-Graph Poincaré
 
-Reusable algebra and spectral-gap helpers for prototype-replicated finite datasets (e.g. `n = 64`
-partitioned into `m` clusters via `proto : Fin n → Fin m`), reducing sums over `Fin n`, `vecMean`,
+Reusable algebra and spectral-gap helpers for prototype-replicated finite datasets partitioned into
+`m` clusters via `proto : Fin n → Fin m`, reducing sums over `Fin n`, `vecMean`,
 `weightedVecDirichlet`, `vanillaSubsetMargin`, and `finitePoolBatchProb` directly to sums over
-`Fin m` without `fin_cases` on `Fin n`. Also defines `NonDegenerateWitnessGate` and
-`NonDegenerateTwoStageSplitGate` encoding the quantitative macro witness gates.
+`Fin m` without `fin_cases` on `Fin n`, and proving the exact unweighted complete-graph spectral
+gap `lam_in = n²` (`complete_graph_spectral_gap`).
 -/
 
 namespace Paper.CoherentFitting
@@ -229,34 +229,6 @@ lemma finitePoolBatchProb_sum_univ {n m : ℕ} (hn : 0 < n) :
     nsmul_eq_mul, Nat.cast_pow]
   have hn_ne : (n : ℝ) ≠ 0 := (Nat.cast_pos.mpr hn).ne'
   exact mul_inv_cancel₀ (pow_ne_zero m hn_ne)
-
-/-! ## Section 4: Quantitative Macro Non-Degenerate Witness Gates (§4) -/
-
-/-- **Quantitative Non-Degenerate Witness Gate (`NonDegenerateWitnessGate`)**:
-Machine-checked quantitative bounds ruling out microscopic step sizes (`η < 10⁻³`),
-vanishing margin progress (`Δγ < 1/10`), inflated tubes (`10 * δ_tube > R_par`),
-single-sample batches (`batchSize < 2`), empty noisy pools, and tiny datasets (`n < 16`). -/
-structure NonDegenerateWitnessGate {K : ℕ}
-    (η R_par γ₀ : ℝ) (batchSize n_samples : ℕ)
-    (δ_tube : Fin (K + 1) → ℝ)
-    (initStageMargin : Fin K → ℝ)
-    (noisyPool : Finset (Fin n_samples)) : Prop where
-  hη_macro : (1 / 1000 : ℝ) ≤ η
-  hΔγ_macro : ∀ s : Fin K, (1 / 10 : ℝ) ≤ γ₀ - initStageMargin s
-  hδ_tube_thin : ∀ s : Fin (K + 1), 0 < δ_tube s ∧ 10 * δ_tube s ≤ R_par
-  hbatch_ge2 : 2 ≤ batchSize
-  hnoisy_nonempty : noisyPool.Nonempty
-  hn_samples_ge16 : 16 ≤ n_samples
-
-/-- **Two-Stage Coarse/Fine Orthogonal Split Gate (`NonDegenerateTwoStageSplitGate`)**:
-For `K = 2` witnesses, verifies nontrivial orthogonal coarse readout `u_coarse 0 ≠ 0`
-and fine sibling split direction `Δv 0 ≠ 0` with `⟪u_coarse 0, Δv 0⟫ = 0`. -/
-structure NonDegenerateTwoStageSplitGate {V : Type*}
-    [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    (u_coarse Δv : Fin 2 → V) : Prop where
-  hu_coarse_ne : u_coarse 0 ≠ 0
-  hΔv_ne : Δv 0 ≠ 0
-  horth : inner ℝ (u_coarse 0) (Δv 0) = 0
 
 end
 end

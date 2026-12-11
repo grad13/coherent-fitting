@@ -10,8 +10,8 @@ import Mathlib.Tactic
 /-!
 # Paper.Derived.PointLocalSlices — Layer 2a.1: Core Point-Local & 1-Step Slice Bounds
 
-Shared point-local lemmas derived strictly from `Paper.Assumptions` and Layer 0 (`Paper.Math.*`,
-`Paper.Vanilla.*`).
+Shared point-local lemmas derived strictly from `Paper.Assumptions` (`A1`–`A4`) and Layer 0
+(`Paper.Math.*`, `Paper.Vanilla.*`).
 -/
 
 namespace Paper.CoherentFitting
@@ -24,7 +24,7 @@ open scoped BigOperators
 noncomputable section
 set_option autoImplicit false
 
-/-! ## Section 2: Point-Local Helper Lemmas (Zero Trajectory Recurrence Assumptions) -/
+/-! ## Point-Local Helper Lemmas (Zero Trajectory Recurrence Assumptions) -/
 
 /-- Exact agreement between `prefixStochTraj (vanillaStochStep setting)` on the realized batch
 schedule `setting.opt.batches` and `vanillaCESGDTraj setting θ₀`, plus Euclidean `sgdStep` update
@@ -282,8 +282,7 @@ lemma VanillaStageArchitecture.hG_env_pos
 lemma VanillaStageArchitecture.hr_loc_nn
     {setting : VanillaSetting} {K : ℕ}
     (arch : VanillaStageArchitecture setting K)
-    (θ : VanillaParams setting.model)
-    (_ : arch.InParamBall θ) :
+    (θ : VanillaParams setting.model) :
     0 ≤ arch.r_loc θ :=
   vanillaWeightSubFrobNorm_nonneg setting.model arch.rLocLayers θ
 

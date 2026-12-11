@@ -1,17 +1,16 @@
 module
 
-public import Paper.Assumptions
 public import Paper.Derived.EquivariantTube
-public import Paper.Derived.PointLocal
+public import Paper.Math.Ratchet.MasterRatchet
 import Mathlib.Tactic
 
 /-!
 # Paper.Chapters.Ch2_SingularValley — Chapter 2 (Section 2.2)
 
 Exports the singular-valley Moore–Penrose Schur complement, Gauss–Newton Cross-Hessian rank,
-and spectral variance bounds over `Paper.Math.Spectral.*` and `Paper.Assumptions` / `Paper.Derived.*`,
+and spectral variance bounds over `Paper.Math.Spectral.*` and `Paper.Derived.*`,
 and proves `ch2_stableRank_confinement_on_param_ball` (width-independent `stableRank`
-confinement on `InParamBall` from `(C5)` via `derived_hv_M_lip_and_sym_inv`).
+confinement on `InParamBall` via `derived_hv_M_lip_and_sym_inv`).
 -/
 
 namespace Paper.CoherentFitting

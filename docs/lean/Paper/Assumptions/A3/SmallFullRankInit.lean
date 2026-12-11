@@ -6,7 +6,8 @@ public import Paper.Assumptions.A3.StageSeeds
 /-!
 # Paper.Assumptions.A3.SmallFullRankInit — Standing Assumption (A3)
 
-Thin bundle combining `SmallInitEnvelope` (A3a) and `StageSeeds` (A3b).
+Thin bundle combining `SmallInitEnvelope` (A3a) and `StageSeeds` (A3b), together with the
+first-layer full-rank span predicate `FullRankFirstLayer` for witness verification.
 Depends only on Layer 0 + `A1` (+ `A2`). Contains **zero** proofs.
 -/
 
@@ -17,6 +18,14 @@ open Paper.Vanilla
 @[expose] public section
 noncomputable section
 set_option autoImplicit false
+
+/-- First-layer full-rank initialization predicate (`FullRankFirstLayer`):
+the rows of `(θ₀ 0).W` span the ambient input space `VanillaInputEuclid setting`
+(`rank(W₁(0)) = d_in` when `d_in ≤ widths 1`). -/
+def FullRankFirstLayer (setting : VanillaSetting) (θ₀ : VanillaParams setting.model) : Prop :=
+  Submodule.span ℝ
+    (Set.range fun r : Fin (setting.model.widths 1) =>
+      vanillaFirstLayerUnitWeight setting r θ₀) = ⊤
 
 /-- **Standing Assumption (A3): Small Full-Rank Initialization (`t = 0`)**:
 Combines `SmallInitEnvelope` (small initial radius below the Sub-EoS wall `r_EoS` and unpinched

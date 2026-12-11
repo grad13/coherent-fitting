@@ -1,0 +1,3 @@
+# `Paper/Witnesses/FlagshipTwoStageReLU/` — Balanced Full-Rank Two-Stage ReLU Witness
+
+- `Main.lean`: Constructive `256`-sample balanced `84:84:84 + 4` noisy 3-class two-stage ReLU witness (`η = 1 / 200`, `batchSize = 64`) with genuinely full-rank initial hidden weights (`flagshipW0_four_linearIndependent`, `flagshipW0_span_eq_top` in `ℝ⁴`), distinct mini-batches (`flagship_distinct_minibatches_and_gradients`), complete-graph Poincaré spectral gap `lam_in = 256²` (`flagship_completeGraph_poincare_spectral_gap`), and joint single-trajectory condensation probability `≥ 0.8971 ≥ 1 / 2` (`flagship_relu_balanced_nonvacuous_witness`).

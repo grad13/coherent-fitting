@@ -121,6 +121,49 @@ theorem vanillaCELoss_properties {C : ℕ} (z : Fin C → ℝ) (y : Fin C) :
     ring
   exact ⟨hce_nn, ⟨hsm_pos, hsm_sum⟩, hderiv⟩
 
+/-! ## Finite 4-Stratum Dataset Partition & Hierarchical Prototype Helpers -/
+
+/-- Number of dataset samples in partition stratum `k : Fin 4`
+(`0, 1, 2` = clean classes `D₀, D₁, D₂`; `3` = mislabeled subset `D_noisy`). -/
+def classCount (n : ℕ) (part : Fin n → Fin 4) (k : Fin 4) : ℕ :=
+  (Finset.univ.filter fun i : Fin n => part i = k).card
+
+/-- Empirical fraction `n_c / n` of clean class `c : Fin 3`. -/
+def cleanFrac (n : ℕ) (part : Fin n → Fin 4) (c : Fin 3) : ℝ :=
+  (classCount n part c.castSucc : ℝ) / (n : ℝ)
+
+/-- Minimum clean class fraction `p_min = min_{c ∈ {0, 1, 2}} n_c / n`. -/
+def pMin (n : ℕ) (part : Fin n → Fin 4) : ℝ :=
+  min (cleanFrac n part 0) (min (cleanFrac n part 1) (cleanFrac n part 2))
+
+/-- Mislabeling fraction `ρ = n_noisy / n`. -/
+def noiseRate (n : ℕ) (part : Fin n → Fin 4) : ℝ :=
+  (classCount n part 3 : ℝ) / (n : ℝ)
+
+/-- Four mutually orthogonal unit vectors `e₁, e₂, e₃, e₄ ∈ ℝ^d` (0-indexed as `e 0, e 1, e 2, e 3`). -/
+def IsOrthonormalFrame {d : ℕ} (e : Fin 4 → EuclideanSpace ℝ (Fin d)) : Prop :=
+  (∀ k : Fin 4, ‖e k‖ = 1) ∧ ∀ k l : Fin 4, k ≠ l → inner ℝ (e k) (e l) = 0
+
+/-- Prototype vector for partition stratum `k : Fin 4` in frame `e = (e₁, e₂, e₃, e₄)`
+with hierarchical fine-to-coarse ratio `α` and idiosyncratic noise amplitude `r_id`. -/
+def hierarchyPrototype {d : ℕ}
+    (e : Fin 4 → EuclideanSpace ℝ (Fin d)) (α r_id : ℝ) (k : Fin 4) :
+    EuclideanSpace ℝ (Fin d) :=
+  match k.val with
+  | 0 => (1 / 2 : ℝ) • e 0 + (1 / 2 : ℝ) • e 2
+  | 1 => (-(1 / 2) : ℝ) • e 0 + (α / 2) • e 1 + (1 / 2 : ℝ) • e 2
+  | 2 => (-(1 / 2) : ℝ) • e 0 - (α / 2) • e 1 + (1 / 2 : ℝ) • e 2
+  | _ => (1 / 2 : ℝ) • e 0 + (1 / 2 : ℝ) • e 2 + r_id • e 3
+
+/-- Canonical class label for partition stratum `k : Fin 4`
+(clean classes `0, 1, 2`, and mislabeled stratum `3` carrying label `1`). -/
+def hierarchyLabel (k : Fin 4) : Fin 3 :=
+  match k.val with
+  | 0 => 0
+  | 1 => 1
+  | 2 => 2
+  | _ => 1
+
 end
 end
 end Paper.Vanilla

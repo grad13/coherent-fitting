@@ -92,6 +92,13 @@ def vanillaBackpropGrad (cfg : VanillaModelConfig) (θ : VanillaParams cfg)
     { W := fun r col => δ i r * h i.castSucc col
       b := fun r => δ i r }
 
+/-- Class-separated bias-free 2-layer ReLU network logits (`C = 3`, `m_c = 2` units per class). -/
+def classSeparatedReLULogits {d : ℕ}
+    (w : Fin 3 → Fin 2 → EuclideanSpace ℝ (Fin d))
+    (a : Fin 3 → Fin 2 → ℝ)
+    (x : EuclideanSpace ℝ (Fin d)) : Fin 3 → ℝ :=
+  fun c => ∑ j : Fin 2, a c j * Paper.Vanilla.relu (inner ℝ (w c j) x)
+
 end
 end
 end Paper.Vanilla
