@@ -12,30 +12,6 @@
 - **Standalone Lean 4 Formalization (Mathlib `v4.35.0`, `0 sorry`)**: [`lean/`](lean/)
 - **14-Suite Empirical Archive**: [`experiments/`](experiments/)
 
-<details>
-  <summary>
-    <strong>Click preview to expand &amp; read Section 1 (pp. 1–7) inline on this page</strong><br><br>
-    <picture><img src="paper/preview/page-01.png" width="24%" alt="Preview page 1"/></picture>
-    <picture><img src="paper/preview/page-02.png" width="24%" alt="Preview page 2"/></picture>
-    <picture><img src="paper/preview/page-03.png" width="24%" alt="Preview page 3"/></picture>
-    <picture><img src="paper/preview/page-04.png" width="24%" alt="Preview page 4"/></picture>
-  </summary>
-  <br>
-  <picture><img src="paper/preview/page-01.png" width="100%" alt="Manuscript page 1"/></picture>
-  <hr>
-  <picture><img src="paper/preview/page-02.png" width="100%" alt="Manuscript page 2"/></picture>
-  <hr>
-  <picture><img src="paper/preview/page-03.png" width="100%" alt="Manuscript page 3"/></picture>
-  <hr>
-  <picture><img src="paper/preview/page-04.png" width="100%" alt="Manuscript page 4"/></picture>
-  <hr>
-  <picture><img src="paper/preview/page-05.png" width="100%" alt="Manuscript page 5"/></picture>
-  <hr>
-  <picture><img src="paper/preview/page-06.png" width="100%" alt="Manuscript page 6"/></picture>
-  <hr>
-  <picture><img src="paper/preview/page-07.png" width="100%" alt="Manuscript page 7"/></picture>
-</details>
-
 ---
 
 ## Abstract
