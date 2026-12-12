@@ -9,7 +9,7 @@
 
 - **arXiv Preprint**: [arXiv:2612.13660](https://arxiv.org/abs/2612.13660)
 - **Compiled Paper PDF**: [`paper/main.pdf`](paper/main.pdf)
-- **Direct Browser PDF & X Share Link**: [`grad13.github.io/coherent-fitting/paper.pdf`](https://grad13.github.io/coherent-fitting/paper.pdf) *(X preview card URL: [`grad13.github.io/coherent-fitting/`](https://grad13.github.io/coherent-fitting/))*
+- **Direct PDF URL**: [`grad13.github.io/coherent-fitting/paper.pdf`](https://grad13.github.io/coherent-fitting/paper.pdf)
 - **Standalone Lean 4 Formalization (Mathlib `v4.35.0`, `0 sorry`)**: [`lean/`](lean/)
 - **14-Suite Empirical Archive**: [`experiments/`](experiments/)
 

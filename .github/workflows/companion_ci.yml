@@ -120,7 +120,7 @@ jobs:
           PY
 
   deploy-pdf-pages:
-    name: Publish Direct PDF & X Preview Card to GitHub Pages
+    name: Publish Direct paper.pdf to GitHub Pages
     needs: verify-companion
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -141,65 +141,11 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Stage direct PDF and X summary_large_image card
+      - name: Stage direct paper.pdf only (no HTML site)
         run: |
-          python3 - <<'PY'
-          import html
-          import json
-          import os
-          import shutil
-          from pathlib import Path
-
-          manifest = json.loads(Path("manifest.json").read_text(encoding="utf-8"))
-          repo = os.environ.get("GITHUB_REPOSITORY", manifest.get("github_repo", "grad13/coherent-fitting"))
-          owner, name = (repo.split("/", 1) if "/" in repo else ("grad13", "coherent-fitting"))
-          base_url = f"https://{owner}.github.io/{name}"
-          title = html.escape(manifest["title"])
-          author = html.escape(manifest.get("author", "Takuo Hamaguchi"))
-          desc = html.escape(
-              f"{manifest['title']} — {manifest.get('author', 'Takuo Hamaguchi')} ({manifest.get('year', 2026)}). "
-              "Manuscript PDF, standalone Lean 4 formalization (0 sorry), and empirical reproduction suite."
-          )
-
-          out = Path("/tmp/gh-pages-pdf")
-          out.mkdir(parents=True, exist_ok=True)
-          shutil.copy2("paper/main.pdf", out / "paper.pdf")
-          card_img = Path("paper/preview/x-card.png")
-          if not card_img.is_file():
-              card_img = Path("paper/preview/page-01.png")
-          img_meta = ""
-          if card_img.is_file():
-              shutil.copy2(card_img, out / card_img.name)
-              img_url = f"{base_url}/{card_img.name}"
-              img_meta = (
-                  f'  <meta property="og:image" content="{img_url}">\n'
-                  f'  <meta name="twitter:image" content="{img_url}">\n'
-              )
-
-          index_html = f"""<!DOCTYPE html>
-          <html lang="en">
-          <head>
-            <meta charset="utf-8">
-            <title>{title}</title>
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <meta property="og:type" content="article">
-            <meta property="og:title" content="{title}">
-            <meta property="og:description" content="{desc}">
-            <meta property="og:url" content="{base_url}/">
-            <meta name="twitter:card" content="summary_large_image">
-            <meta name="twitter:title" content="{title}">
-            <meta name="twitter:description" content="{desc}">
-          {img_meta}  <meta http-equiv="refresh" content="0; url=paper.pdf">
-            <script>window.location.replace("paper.pdf");</script>
-          </head>
-          <body style="font-family:system-ui,-apple-system,sans-serif;padding:2rem;text-align:center;">
-            <p>Opening <a href="paper.pdf"><strong>{title}</strong> (PDF)</a> by {author}&hellip;</p>
-          </body>
-          </html>
-          """
-          (out / "index.html").write_text(index_html.strip() + "\n", encoding="utf-8")
-          (out / ".nojekyll").write_text("", encoding="utf-8")
-          PY
+          mkdir -p /tmp/gh-pages-pdf
+          cp paper/main.pdf /tmp/gh-pages-pdf/paper.pdf
+          : > /tmp/gh-pages-pdf/.nojekyll
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
