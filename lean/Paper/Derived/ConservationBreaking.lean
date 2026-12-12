@@ -21,11 +21,16 @@ Self-contained Layer-2 formalization of **Theorem I.2** (ZERO imports from `Pape
    - Zero-mean curl under uniform / symmetric batch-pair sampling and off-diagonal RR sampling
      (`antisym_pair_sum_eq_zero`, `antisym_pair_uniform_expectation_eq_zero`,
      `antisym_offdiag_sum_eq_zero`, `hessian_grad_curl_sum_eq_zero`,
-     `hessian_grad_curl_uniform_expectation_eq_zero`).
-   - CC-fiber cancellation tension `τ_k(a)` floor identity and symmetric IGR descent direction
-     strictly decreasing `τ_k(a)` toward `1 / k` (`cancellationTension_eq_floor_add_dist_sq`,
-     `cancellationTension_grad_inner_radial`, `cancellationTension_grad_inner_radial_pos`,
-     `igr_drift_inner_radial_neg`, `igr_tangent_flow_hasDerivAt_tension`).
+     `hessian_grad_curl_uniform_expectation_eq_zero`), plus second-moment curl energy positivity
+     (`batchPairCurl_second_moment_pos_iff`).
+   - CC-fiber **Redundancy Tension** `τ_k(a)` (`redundancyTension`, alias for `cancellationTension`)
+     and **Excess Redundancy Tension** (`excessRedundancyTension`) floor identity, Kronecker midpoint
+     stationarity and unique global minimality (`kroneckerMidpoint_stationary_and_unique_global_min`),
+     second-moment Rayleigh instability (`cc_fiber_second_moment_rayleigh_instability`), and symmetric
+     IGR descent direction strictly decreasing `τ_k(a)` toward `1 / k`
+     (`cancellationTension_eq_floor_add_dist_sq`, `cancellationTension_grad_inner_radial`,
+     `cancellationTension_grad_inner_radial_pos`, `igr_drift_inner_radial_neg`,
+     `igr_tangent_flow_hasDerivAt_tension`).
 -/
 
 namespace Paper.CoherentFitting
@@ -266,11 +271,48 @@ theorem hessian_grad_curl_uniform_expectation_eq_zero {ι V : Type*} [Fintype ι
     ((Fintype.card ι : ℝ) ^ 2)⁻¹ • (∑ b₁ : ι, ∑ b₂ : ι, batchPairCurl H g b₁ b₂) = 0 :=
   antisym_pair_uniform_expectation_eq_zero (batchPairCurl H g) (batchPairCurl_antisym H g)
 
-/-! ## Section 3: Theorem I.2(b) — CC-Fiber Cancellation Tension `τ_k` & Symmetric IGR Descent -/
+/-- **Theorem I.2(c) (Second-Moment Curl Energy)**:
+The squared norm sum `∑ b₁, ∑ b₂, ‖batchPairCurl H g b₁ b₂‖²` is always nonnegative and is
+strictly positive if and only if some batch pair exhibits non-zero Hessian-gradient curl
+`H b₂ (g b₁) ≠ H b₁ (g b₂)`. -/
+theorem batchPairCurl_second_moment_pos_iff {ι E : Type*} [Fintype ι] [NormedAddCommGroup E]
+    (H : ι → E → E) (g : ι → E) :
+    (0 ≤ ∑ b₁ : ι, ∑ b₂ : ι, ‖batchPairCurl H g b₁ b₂‖ ^ 2) ∧
+    ((∃ b₁ b₂ : ι, H b₂ (g b₁) ≠ H b₁ (g b₂)) ↔
+      0 < ∑ b₁ : ι, ∑ b₂ : ι, ‖batchPairCurl H g b₁ b₂‖ ^ 2) := by
+  refine ⟨Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _, ⟨?_, ?_⟩⟩
+  · rintro ⟨b₁, b₂, hne⟩
+    have hsq : 0 < ‖batchPairCurl H g b₁ b₂‖ ^ 2 :=
+      sq_pos_of_ne_zero (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hne))
+    have hinner : 0 < ∑ b₂' : ι, ‖batchPairCurl H g b₁ b₂'‖ ^ 2 :=
+      lt_of_lt_of_le hsq (Finset.single_le_sum
+        (f := fun b₂' : ι => ‖batchPairCurl H g b₁ b₂'‖ ^ 2)
+        (fun _ _ => sq_nonneg _) (Finset.mem_univ b₂))
+    exact lt_of_lt_of_le hinner (Finset.single_le_sum
+      (f := fun b₁' : ι => ∑ b₂' : ι, ‖batchPairCurl H g b₁' b₂'‖ ^ 2)
+      (fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _) (Finset.mem_univ b₁))
+  · intro hpos; by_contra hnone
+    have hzero : ∑ b₁ : ι, ∑ b₂ : ι, ‖batchPairCurl H g b₁ b₂‖ ^ 2 = 0 :=
+      Finset.sum_eq_zero fun b₁ _ => Finset.sum_eq_zero fun b₂ _ => by
+        have heq : H b₂ (g b₁) = H b₁ (g b₂) := by by_contra hne; exact hnone ⟨b₁, b₂, hne⟩
+        simp [batchPairCurl, heq]
+    linarith
 
-/-- Cancellation Tension `τ_k(a) := ∑ j, a_j²` on `ℝ^k`. -/
+/-! ## Section 3: Theorem I.2(b) — CC-Fiber Redundancy Tension `τ_k` & Symmetric IGR Descent -/
+
+/-- Cancellation Tension / **Redundancy Tension** `τ_k(a) := ∑ j, a_j²` on `ℝ^k`. -/
 def cancellationTension {k : ℕ} (a : Fin k → ℝ) : ℝ :=
   ∑ j : Fin k, a j ^ 2
+
+/-- **Redundancy Tension** `τ_k(a) := ∑ j, a_j²` on `ℝ^k` (paper-facing alias for
+`cancellationTension`). -/
+abbrev redundancyTension {k : ℕ} (a : Fin k → ℝ) : ℝ :=
+  cancellationTension a
+
+/-- **Excess Redundancy Tension** `∑ j, (a_j - 1/k)²` measuring the squared CC-fiber distance from
+the Kronecker midpoint `a^K`. -/
+def excessRedundancyTension {k : ℕ} (a : Fin k → ℝ) : ℝ :=
+  ∑ j : Fin k, (a j - (k : ℝ)⁻¹) ^ 2
 
 /-- The Kronecker midpoint `a^K := (1/k, ..., 1/k) ∈ ℝ^k`. -/
 def kroneckerMidpoint (k : ℕ) : Fin k → ℝ :=
@@ -422,6 +464,81 @@ theorem igr_tangent_flow_hasDerivAt_tension {k : ℕ} (hk : k ≠ 0)
       mul_pos (mul_pos hη hEg) hdiff
     linarith
   exact ⟨hhyper, hderiv, hneg⟩
+
+/-- **Theorem I.2(b)(ii) (Kronecker Midpoint Stationarity & Unique Global Minimality)**:
+For `k ≠ 0`, `a^K := kroneckerMidpoint k` lies on the CC fiber `∑ j, a^K_j = 1`, achieves tension
+`τ_k(a^K) = 1 / k`, is stationary along every CC-tangent vector `v` (`∑ j, v_j = 0`), and is the
+strict global minimizer of `redundancyTension` on `∑ j, a_j = 1`. -/
+theorem kroneckerMidpoint_stationary_and_unique_global_min {k : ℕ} (hk : k ≠ 0) :
+    (∑ j : Fin k, kroneckerMidpoint k j = 1) ∧
+    (redundancyTension (kroneckerMidpoint k) = (k : ℝ)⁻¹) ∧
+    (∀ v : Fin k → ℝ, ∑ j : Fin k, v j = 0 →
+      ∑ j : Fin k, (2 * kroneckerMidpoint k j) * v j = 0) ∧
+    (∀ a : Fin k → ℝ, ∑ j : Fin k, a j = 1 → a ≠ kroneckerMidpoint k →
+      (k : ℝ)⁻¹ < redundancyTension a) := by
+  have hk_ne : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hk
+  have hsum_mid : ∑ j : Fin k, kroneckerMidpoint k j = 1 := by
+    dsimp [kroneckerMidpoint]
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_inv_cancel₀ hk_ne]
+  have hτ_mid : redundancyTension (kroneckerMidpoint k) = (k : ℝ)⁻¹ := by
+    dsimp [redundancyTension]
+    rw [cancellationTension_eq_floor_add_dist_sq hk (kroneckerMidpoint k) hsum_mid]
+    simp [kroneckerMidpoint]
+  refine ⟨hsum_mid, hτ_mid, ?_, ?_⟩
+  · intro v hv
+    dsimp [kroneckerMidpoint]
+    rw [← Finset.mul_sum, hv, mul_zero]
+  · intro a hsum hne
+    dsimp [redundancyTension]
+    linarith [(cancellationTension_grad_inner_radial hk a hsum).1,
+      cancellationTension_grad_inner_radial_pos hk a hsum hne]
+
+/-- One-step scalar second-moment Rayleigh amplification along an incoming block mode of mean
+curvature `lam_w` and batch curvature variance `var_w`. -/
+abbrev ccFiberSecondMomentRayleigh {k : ℕ} (a : Fin k → ℝ) (η lam_w var_w : ℝ) : ℝ :=
+  (1 - η * redundancyTension a * lam_w) ^ 2 + η ^ 2 * (redundancyTension a) ^ 2 * var_w
+
+/-- **Theorem I.2(b)(iii) (CC-Fiber Second-Moment Rayleigh Instability)**:
+Exact identity for `ccFiberSecondMomentRayleigh a η lam_w var_w - 1` and strict instability (`> 1`)
+whenever `(2 * lam_w) / (η * (lam_w ^ 2 + var_w)) < redundancyTension a` (and in particular whenever
+`2 / (η * lam_w) < redundancyTension a`). -/
+theorem cc_fiber_second_moment_rayleigh_instability {k : ℕ} (a : Fin k → ℝ)
+    {η lam_w var_w : ℝ} (hη : 0 < η) (hlam : 0 < lam_w) (hvar : 0 ≤ var_w) :
+    ((1 - η * redundancyTension a * lam_w) ^ 2 +
+        η ^ 2 * (redundancyTension a) ^ 2 * var_w - 1 =
+      η * redundancyTension a *
+        (η * redundancyTension a * (lam_w ^ 2 + var_w) - 2 * lam_w)) ∧
+    ((2 * lam_w) / (η * (lam_w ^ 2 + var_w)) < redundancyTension a →
+      1 < (1 - η * redundancyTension a * lam_w) ^ 2 +
+        η ^ 2 * (redundancyTension a) ^ 2 * var_w) ∧
+    (2 / (η * lam_w) < redundancyTension a →
+      1 < (1 - η * redundancyTension a * lam_w) ^ 2 +
+        η ^ 2 * (redundancyTension a) ^ 2 * var_w) := by
+  have hid :
+      (1 - η * redundancyTension a * lam_w) ^ 2 +
+          η ^ 2 * (redundancyTension a) ^ 2 * var_w - 1 =
+        η * redundancyTension a *
+          (η * redundancyTension a * (lam_w ^ 2 + var_w) - 2 * lam_w) := by
+    ring
+  have hden_pos : 0 < η * (lam_w ^ 2 + var_w) :=
+    mul_pos hη (add_pos_of_pos_of_nonneg (sq_pos_of_pos hlam) hvar)
+  have hinst : (2 * lam_w) / (η * (lam_w ^ 2 + var_w)) < redundancyTension a →
+      1 < (1 - η * redundancyTension a * lam_w) ^ 2 +
+        η ^ 2 * (redundancyTension a) ^ 2 * var_w := by
+    intro hcrit
+    have hτ_pos : 0 < redundancyTension a := (div_pos (by linarith) hden_pos).trans hcrit
+    have hnum : 2 * lam_w < redundancyTension a * (η * (lam_w ^ 2 + var_w)) :=
+      (div_lt_iff₀ hden_pos).mp hcrit
+    have hfac_pos : 0 < η * redundancyTension a *
+        (η * redundancyTension a * (lam_w ^ 2 + var_w) - 2 * lam_w) :=
+      mul_pos (mul_pos hη hτ_pos) (by linarith)
+    linarith [hid, hfac_pos]
+  refine ⟨hid, hinst, ?_⟩
+  intro hcrit2
+  have hle : (2 * lam_w) / (η * (lam_w ^ 2 + var_w)) ≤ 2 / (η * lam_w) := by
+    rw [div_le_div_iff₀ hden_pos (mul_pos hη hlam)]
+    nlinarith [mul_nonneg hη.le hvar]
+  exact hinst (hle.trans_lt hcrit2)
 
 end
 end

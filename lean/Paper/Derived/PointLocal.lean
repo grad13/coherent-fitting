@@ -50,29 +50,6 @@ lemma A1_D_max_nn
     0 ≤ A1.D_max :=
   mul_nonneg A1.hη_pos.le arch.derivedStepGradCap_nn
 
-lemma A1_hhol_dom_block
-    {setting : VanillaSetting} {K : ℕ}
-    {arch : VanillaStageArchitecture setting K}
-    {A2 : StandingAssumption2_DistinctMiniBatch setting arch}
-    (A1 : StandingAssumption1_StepSize setting arch A2)
-    (s : Fin K) (r : Fin arch.p_blk) :
-    (2 * (arch.k_copy : ℝ) * A1.R_taylor s / Real.sqrt (A2.E₀ s r)) ^ 2 <
-      1 - 1 / (arch.k_copy : ℝ) := by
-  have hE_min_pos : 0 < A2.E_min s := A2_E_min_pos A2 s
-  have hE_le : A2.E_min s ≤ A2.E₀ s r := A2_E_min_le A2 s r
-  have hsqrt_pos : 0 < Real.sqrt (A2.E_min s) := Real.sqrt_pos.mpr hE_min_pos
-  have hsqrt_le : Real.sqrt (A2.E_min s) ≤ Real.sqrt (A2.E₀ s r) := Real.sqrt_le_sqrt hE_le
-  have hnum_nn : 0 ≤ 2 * (arch.k_copy : ℝ) * A1.R_taylor s := by
-    have := A1.hR_taylor_nn s
-    positivity
-  have hdiv_le :
-      2 * (arch.k_copy : ℝ) * A1.R_taylor s / Real.sqrt (A2.E₀ s r) ≤
-        2 * (arch.k_copy : ℝ) * A1.R_taylor s / Real.sqrt (A2.E_min s) :=
-    div_le_div_of_nonneg_left hnum_nn hsqrt_pos hsqrt_le
-  have hdiv_nn : 0 ≤ 2 * (arch.k_copy : ℝ) * A1.R_taylor s / Real.sqrt (A2.E₀ s r) :=
-    div_nonneg hnum_nn (Real.sqrt_nonneg _)
-  exact (pow_le_pow_left₀ hdiv_nn hdiv_le 2).trans_lt (A1.hhol_dom s)
-
 lemma A4_G_stage_pos
     {setting : VanillaSetting} {K : ℕ}
     {arch : VanillaStageArchitecture setting K}
@@ -133,8 +110,8 @@ lemma VanillaStageArchitecture.derived_subspace_tube_pinch_of_R_taylor
     A1.hη_pos (A2.hE₀_pos s r) (A1.hR_taylor_nn s) hC_nn u_hol hu_hol
     (arch.comm_perp_of s θ B₁ B₂ r) hcomm_ub htaylor
 
-/-- Non-circular Sub-EoS tension compression on `InParamBall` using `A1.D_max`, `A1.R_taylor`,
-and `A1.hhol_dom` via `derived_noncircular_subEoS_compression`. -/
+/-- Non-circular Sub-EoS tension compression on `InParamBall` using `A1.D_max` and `A1.R_taylor`
+via `derived_noncircular_subEoS_compression`. -/
 lemma VanillaStageArchitecture.derived_noncircular_subEoS_of_R_taylor
     {setting : VanillaSetting} {K : ℕ}
     (arch : VanillaStageArchitecture setting K)
@@ -179,7 +156,9 @@ lemma VanillaStageArchitecture.derived_noncircular_subEoS_of_R_taylor
     Paper.Ch1.cancellationTension (arch.a_of s θ r) - 1 / (arch.k_copy : ℝ) ≤
       max ((2 * (arch.k_copy : ℝ) * A1.R_taylor s / Real.sqrt (A2.E₀ s r)) ^ 2)
         (16 * (arch.k_copy : ℝ) ^ 2 * L_seg ^ 2 * A1.D_max ^ 2 / (setting.opt.η ^ 2 * A2.E₀ s r)) ∧
-    (16 * (arch.k_copy : ℝ) ^ 2 * L_seg ^ 2 * A1.D_max ^ 2 <
+    ((2 * (arch.k_copy : ℝ) * A1.R_taylor s / Real.sqrt (A2.E₀ s r)) ^ 2 <
+        1 - 1 / (arch.k_copy : ℝ) →
+      16 * (arch.k_copy : ℝ) ^ 2 * L_seg ^ 2 * A1.D_max ^ 2 <
         (1 - 1 / (arch.k_copy : ℝ)) * (setting.opt.η ^ 2 * A2.E₀ s r) →
       1 / (arch.k_copy : ℝ) ≤ Paper.Ch1.cancellationTension (arch.a_of s θ r) ∧
         Paper.Ch1.cancellationTension (arch.a_of s θ r) < 1) := by
@@ -206,8 +185,7 @@ lemma VanillaStageArchitecture.derived_noncircular_subEoS_of_R_taylor
     (vanillaParamsToEuclid θ) u_hol (arch.comm_perp_of s θ B₁ B₂ r)
     A1.hη_pos hL_seg (A1_D_max_nn A1) (A2.hE₀_pos s r) (A1.hR_taylor_nn s)
     hdisp₁ hdisp₂ hlip₁ hlip₂ hu_hol hblock_proj htaylor
-  exact ⟨hcomp.1, hcomp.2.1, hcomp.2.2.1, hcomp.2.2.2.1,
-    fun hseg_lt => hcomp.2.2.2.2 (A1_hhol_dom_block A1 s r) hseg_lt⟩
+  exact ⟨hcomp.1, hcomp.2.1, hcomp.2.2.1, hcomp.2.2.2.1, hcomp.2.2.2.2⟩
 
 lemma VanillaStageArchitecture.hleak_trans_nn
     {setting : VanillaSetting} {K : ℕ}

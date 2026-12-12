@@ -117,7 +117,10 @@ theorem differentiableAt_vanillaActivations {cfg : VanillaModelConfig}
       (fun w : VanillaParamSpace cfg => vanillaPreactivations cfg (euclidToVanillaParams w) x i r) v := by
     have hW : ∀ c, DifferentiableAt ℝ (fun w : VanillaParamSpace cfg => (euclidToVanillaParams w i).W r c) v :=
       fun c => by convert (hasFDerivAt_coord ⟨i, Sum.inl (r, c)⟩ v).differentiableAt using 1; rfl
-    have hb : DifferentiableAt ℝ (fun w : VanillaParamSpace cfg => (euclidToVanillaParams w i).b r) v := by convert (hasFDerivAt_coord ⟨i, Sum.inr r⟩ v).differentiableAt using 1; rfl
+    have hb₀ : DifferentiableAt ℝ (fun w : VanillaParamSpace cfg => (euclidToVanillaParams w i).b r) v := by
+      convert (hasFDerivAt_coord ⟨i, Sum.inr r⟩ v).differentiableAt using 1; rfl
+    have hb : DifferentiableAt ℝ (fun w : VanillaParamSpace cfg => biasFactor cfg * (euclidToVanillaParams w i).b r) v :=
+      hb₀.const_mul (biasFactor cfg)
     exact (DifferentiableAt.fun_sum fun c _ => (hW c).mul (ih c)).add hb
   have hfun : (fun w : VanillaParamSpace cfg =>
       vanillaActivations cfg (euclidToVanillaParams w) x i.succ r) =
@@ -399,7 +402,8 @@ lemma vanillaPreactivations_diff_sq_sum_le {cfg : VanillaModelConfig}
   let h₁ := vanillaActivations cfg θ₁ x i.castSucc; let h₂ := vanillaActivations cfg θ₂ x i.castSucc
   let vA : EuclideanSpace ℝ (Fin (cfg.widths i.succ)) := WithLp.toLp 2 fun r => ∑ c, (θ₁ i).W r c * (h₁ c - h₂ c)
   let vW : EuclideanSpace ℝ (Fin (cfg.widths i.succ)) := WithLp.toLp 2 fun r => ∑ c, ((θ₁ i).W r c - (θ₂ i).W r c) * h₂ c
-  let vb : EuclideanSpace ℝ (Fin (cfg.widths i.succ)) := WithLp.toLp 2 fun r => (θ₁ i).b r - (θ₂ i).b r
+  let vb : EuclideanSpace ℝ (Fin (cfg.widths i.succ)) :=
+    WithLp.toLp 2 fun r => biasFactor cfg * ((θ₁ i).b r - (θ₂ i).b r)
   have hA : ‖vA‖ ≤ R_par * (vanillaActLipCoeff R_par R_x i.val * Δ) := by
     have := vanillaActLipCoeff_nonneg (R_x := R_x) hRp i.val
     exact euclid_norm_le_of_sq_sum vA (by positivity)
@@ -424,7 +428,11 @@ lemma vanillaPreactivations_diff_sq_sum_le {cfg : VanillaModelConfig}
           (le_of_eq (Real.sq_sqrt (by positivity)).symm)
           ((vanillaActivations_sq_sum_le θ₂ hθ₂ x hx i.castSucc).trans_eq
             (Real.sq_sqrt (vanillaFwdSqBound_nonneg _ _ _)).symm))
-    have hvb : ‖vb‖ = db := by rw [← Real.sqrt_sq (norm_nonneg _), euclidSpace_norm_sq_eq_sum]
+    have hvb : ‖vb‖ ≤ db := euclid_norm_le_of_sq_sum vb (Real.sqrt_nonneg _) (by
+      rw [Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)]
+      refine Finset.sum_le_sum fun r _ => ?_
+      change (biasFactor cfg * ((θ₁ i).b r - (θ₂ i).b r)) ^ 2 ≤ _
+      rw [mul_pow]; exact mul_le_of_le_one_left (sq_nonneg _) (biasFactor_sq_le_one cfg))
     have hcs : (dW * Real.sqrt (vanillaFwdSqBound R_par R_x i.val) + db) ^ 2 ≤
         (Δ * Real.sqrt (vanillaFwdSqBound R_par R_x i.val + 1)) ^ 2 := by
       rw [mul_pow, Real.sq_sqrt (add_nonneg (vanillaFwdSqBound_nonneg _ _ _) zero_le_one)]
@@ -433,7 +441,7 @@ lemma vanillaPreactivations_diff_sq_sum_le {cfg : VanillaModelConfig}
         vanillaFwdSqBound_nonneg R_par R_x i.val]
     have hsum_le := (Real.sqrt_le_sqrt hcs).trans_eq (Real.sqrt_sq (by positivity))
     rw [Real.sqrt_sq (by positivity)] at hsum_le
-    exact (norm_add_le vW vb).trans ((add_le_add hvW hvb.le).trans hsum_le)
+    exact (norm_add_le vW vb).trans ((add_le_add hvW hvb).trans hsum_le)
   have htot_le : ‖vA + (vW + vb)‖ ≤ vanillaActLipCoeff R_par R_x (i.val + 1) * Δ :=
     (norm_add_le vA (vW + vb)).trans ((add_le_add hA hWb).trans_eq (by dsimp [vanillaActLipCoeff]; ring))
   have hsq := pow_le_pow_left₀ (norm_nonneg _) htot_le 2

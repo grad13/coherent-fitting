@@ -4,7 +4,7 @@ setting_id: 05-exp142-fixed-laplacian-label-coarsening
 exp_id: exp142
 slug: fixed-laplacian-label-coarsening
 paper_id: 00-coherent
-paper_section: '2.3 Data: Weighted Laplacian and Multiscale Hierarchy'
+paper_section: '2.4 & 4.4: Weighted Laplacian and Multiscale Hierarchy'
 group: A_user_usable_core
 run_status: done
 audit_verdict: CLEAN

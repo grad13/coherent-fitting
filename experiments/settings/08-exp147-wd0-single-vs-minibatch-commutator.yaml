@@ -4,7 +4,7 @@ setting_id: '08-exp147-wd0-single-vs-minibatch-commutator'
 exp_id: exp147
 slug: wd0-single-vs-minibatch-commutator
 paper_id: 00-coherent
-paper_section: '2.2 Bridge: Discrete Holonomy (|B|=1 vs |B|=64 zero-WD 5-seed commutator)'
+paper_section: '2.3 & 4.5: Mini-Batch Cancellation (|B|=1 vs |B|=64 Zero-WD 5-Seed Commutator)'
 group: B_added_pure_zero_confound
 run_status: completed
 audit_verdict: CLEAN

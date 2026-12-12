@@ -104,7 +104,9 @@ theorem ch3_subspace_tube_holonomy_and_subEoS_compression
         Paper.Ch1.cancellationTension (arch.a_of s θ r) - 1 / (arch.k_copy : ℝ) ≤
           max ((2 * (arch.k_copy : ℝ) * A1.R_taylor s / Real.sqrt (A2.E₀ s r)) ^ 2)
             (16 * (arch.k_copy : ℝ) ^ 2 * L_seg ^ 2 * A1.D_max ^ 2 / (η ^ 2 * A2.E₀ s r)) ∧
-        (16 * (arch.k_copy : ℝ) ^ 2 * L_seg ^ 2 * A1.D_max ^ 2 <
+        ((2 * (arch.k_copy : ℝ) * A1.R_taylor s / Real.sqrt (A2.E₀ s r)) ^ 2 <
+            1 - 1 / (arch.k_copy : ℝ) →
+          16 * (arch.k_copy : ℝ) ^ 2 * L_seg ^ 2 * A1.D_max ^ 2 <
             (1 - 1 / (arch.k_copy : ℝ)) * (η ^ 2 * A2.E₀ s r) →
           1 / (arch.k_copy : ℝ) ≤ Paper.Ch1.cancellationTension (arch.a_of s θ r) ∧
           Paper.Ch1.cancellationTension (arch.a_of s θ r) < 1) ∧
@@ -127,6 +129,8 @@ theorem ch3_subspace_tube_holonomy_and_subEoS_compression
               (η ^ 2 * Paper.Ch1.cancellationTension (arch.a_of s θ₀ r) *
                 (arch.a_of s θ₀ r j - 1 / (arch.k_copy : ℝ))) • u_hol‖ ^ 2) ≤
           η ^ 2 * A1.R_taylor s →
+        (2 * (arch.k_copy : ℝ) * A1.R_taylor s / Real.sqrt (A2.E₀ s r)) ^ 2 <
+          1 - 1 / (arch.k_copy : ℝ) →
         16 * (arch.k_copy : ℝ) ^ 2 * L_seg ^ 2 * A1.D_max ^ 2 <
           (1 - 1 / (arch.k_copy : ℝ)) * (η ^ 2 * A2.E₀ s r) →
         1 / (arch.k_copy : ℝ) ≤ Paper.Ch1.cancellationTension (arch.a_of s θ₀ r) ∧
@@ -269,7 +273,9 @@ theorem ch3_subspace_tube_holonomy_and_subEoS_compression
           Paper.Ch1.cancellationTension (arch.a_of s θ r) - 1 / (arch.k_copy : ℝ) ≤
             max ((2 * (arch.k_copy : ℝ) * A1.R_taylor s / Real.sqrt (A2.E₀ s r)) ^ 2)
               (16 * (arch.k_copy : ℝ) ^ 2 * L_seg ^ 2 * A1.D_max ^ 2 / (η ^ 2 * A2.E₀ s r)) ∧
-          (16 * (arch.k_copy : ℝ) ^ 2 * L_seg ^ 2 * A1.D_max ^ 2 <
+          ((2 * (arch.k_copy : ℝ) * A1.R_taylor s / Real.sqrt (A2.E₀ s r)) ^ 2 <
+              1 - 1 / (arch.k_copy : ℝ) →
+            16 * (arch.k_copy : ℝ) ^ 2 * L_seg ^ 2 * A1.D_max ^ 2 <
               (1 - 1 / (arch.k_copy : ℝ)) * (η ^ 2 * A2.E₀ s r) →
             1 / (arch.k_copy : ℝ) ≤ Paper.Ch1.cancellationTension (arch.a_of s θ r) ∧
             Paper.Ch1.cancellationTension (arch.a_of s θ r) < 1) ∧
@@ -278,10 +284,10 @@ theorem ch3_subspace_tube_holonomy_and_subEoS_compression
     have hcomp := arch.derived_noncircular_subEoS_of_R_taylor A2 A1 s θ B₁ B₂ r
       hball hsub hL_seg hlip₁ hlip₂ u_hol hu_hol htaylor
     exact ⟨hcomp.2.1, hcomp.2.2.2.1, hcomp.2.2.2.2, h1_lt_eos s⟩
-  refine ⟨htube_pinch, hnoncirc_all, fun s r L_seg hL_seg hlip₁ hlip₂ u_hol hu_hol htaylor hlt => ?_⟩
+  refine ⟨htube_pinch, hnoncirc_all, fun s r L_seg hL_seg hlip₁ hlip₂ u_hol hu_hol htaylor htay_lt hlt => ?_⟩
   have h0 := hnoncirc_all s θ₀ (A2.b₁ s) (A2.b₂ s) (A3.hθ0_corridor s).1 (A3.hθ0_subEoS s)
     (A2.hb_active s) hL_seg hlip₁ hlip₂ r u_hol hu_hol htaylor
-  exact ⟨(h0.2.2.1 hlt).1, (h0.2.2.1 hlt).2, h0.2.2.2⟩
+  exact ⟨(h0.2.2.1 htay_lt hlt).1, (h0.2.2.1 htay_lt hlt).2, h0.2.2.2⟩
 
 /-- **Derived `VanillaPairSmooth` Specialization of Non-Circular Sub-EoS Compression
 (`ch3_noncircular_subEoS_of_pairSmooth`)**:
@@ -329,7 +335,9 @@ theorem ch3_noncircular_subEoS_of_pairSmooth
     Paper.Ch1.cancellationTension (arch.a_of s θ r) - 1 / (arch.k_copy : ℝ) ≤
       max ((2 * (arch.k_copy : ℝ) * A1.R_taylor s / Real.sqrt (A2.E₀ s r)) ^ 2)
         (16 * (arch.k_copy : ℝ) ^ 2 * L_seg ^ 2 * A1.D_max ^ 2 / (η ^ 2 * A2.E₀ s r)) ∧
-    (16 * (arch.k_copy : ℝ) ^ 2 * L_seg ^ 2 * A1.D_max ^ 2 <
+    ((2 * (arch.k_copy : ℝ) * A1.R_taylor s / Real.sqrt (A2.E₀ s r)) ^ 2 <
+        1 - 1 / (arch.k_copy : ℝ) →
+      16 * (arch.k_copy : ℝ) ^ 2 * L_seg ^ 2 * A1.D_max ^ 2 <
         (1 - 1 / (arch.k_copy : ℝ)) * (η ^ 2 * A2.E₀ s r) →
       1 / (arch.k_copy : ℝ) ≤ Paper.Ch1.cancellationTension (arch.a_of s θ r) ∧
       Paper.Ch1.cancellationTension (arch.a_of s θ r) < 1) ∧

@@ -1,7 +1,8 @@
 module
 
 public import Paper.Derived.TwoStageClusterSpec
-public import Paper.Witnesses.Common.Algebra.ClusterPoolSums
+public import Paper.Witnesses.FlagshipTwoStageReLU.Setting.PrototypeGeometry
+public import Paper.Witnesses.FlagshipTwoStageReLU.Validate.ValleyDirichletSeparation
 public import Paper.Witnesses.Common.NonDegenerateWitnessGateV2
 public import Paper.Chapters.Ch5_CoherentFittingV2
 public import Paper.Derived.ConservationBreaking
@@ -13,7 +14,9 @@ import Mathlib.Tactic
 Layer-4 formalization of **Corollary II.2** (`flagship_relu_balanced_nonvacuous_witness`):
 `d = 4, C = 3, n = 256, m_b = 32` (`84 : 84 : 84 + 4`), full-rank `flagshipW0` (`span = ⊤` in `ℝ⁴`),
 `TwoStageClusterValleySpec`, `NonDegenerateWitnessGate_v2`, `B₁ ≠ B₂` with distinct CE gradients,
-complete-graph Poincaré spectral gap `lam_in = 256²`, high-probability single-trajectory condensation, and strict readout-heavy imbalance recovery.
+label-free valley-graph Poincaré spectral gap `lam_in = (1 / 64) * 256²`, normalized Dirichlet
+energy separation `E_hat(Y_nat) < E_hat(Y_shuf)`, high-probability single-trajectory condensation,
+and strict readout-heavy imbalance recovery.
 -/
 
 namespace Paper.Witnesses.FlagshipTwoStageReLU
@@ -26,16 +29,6 @@ noncomputable section
 set_option autoImplicit false
 
 /-! ## Section 1: Concrete 4D Dataset (`n = 256`, `m_b = 32`) & Full-Rank Initialization -/
-
-def flagshipPart (i : Fin 256) : Fin 4 :=
-  if i.val < 84 then 0 else if i.val < 168 then 1 else if i.val < 252 then 2 else 3
-
-def flagshipBasis (k : Fin 4) : EuclideanSpace ℝ (Fin 4) := EuclideanSpace.single k (1 : ℝ)
-
-def flagshipX (i : Fin 256) : EuclideanSpace ℝ (Fin 4) :=
-  hierarchyPrototype flagshipBasis (1 / 8 : ℝ) (1 / 128 : ℝ) (flagshipPart i)
-
-def flagshipY (i : Fin 256) : Fin 3 := hierarchyLabel (flagshipPart i)
 
 def flagshipA0 (_c : Fin 3) (j : Fin 2) : ℝ := if j = 0 then (7 / 32 : ℝ) else -(3 / 16 : ℝ)
 
@@ -427,16 +420,6 @@ theorem flagship_distinct_minibatches_and_gradients :
     rw [h] at hB1_neg; linarith
   exact ⟨hB_ne, hg00_ne, fun h => hg00_ne (congrFun (congrFun h 0) 0)⟩
 
-/-- **Positive Data-Graph Poincaré Spectral Gap (`lam_in = 256² > 0`)**:
-Instantiates `MeanZeroSpectralGap` on the 256-sample pool via `complete_graph_spectral_gap`. -/
-theorem flagship_completeGraph_poincare_spectral_gap :
-    (0 : ℝ) < (256 : ℝ) ^ 2 ∧
-    Paper.Ch4.MeanZeroSpectralGap
-      (uniformPoolProb 256)
-      (Paper.Ch4.reversibleLaplacianLin (uniformPoolProb 256) (completeGraphMatrix 256))
-      ((256 : ℝ) ^ 2) :=
-  ⟨by norm_num, complete_graph_spectral_gap (by decide : 0 < 256)⟩
-
 /-- Every unit `(c, j)` at full-rank `θ₀` is strictly readout-heavy with `Δ_{c,j}(0) ≤ -3 / 128 < 0`. -/
 theorem flagship_init_readout_heavy (c : Fin 3) (j : Fin 2) :
     ‖flagshipW0 c j‖ ^ 2 < (flagshipA0 c j) ^ 2 ∧
@@ -476,7 +459,8 @@ theorem flagship_corollary_tail_budget {δ_S0 δ_ret δ_cap δ_S1 δ_noise : ℝ
 Simultaneously establishes on the full-rank `d = 4, C = 3, n = 256, m_b = 32` (`84 : 84 : 84 + 4`)
 bias-free ReLU witness: `TwoStageClusterValleySpec`, `NonDegenerateWitnessGate_v2`, full rank
 (`LinearIndependent` & `span = ⊤`), distinct mini-batches `B₁ ≠ B₂` with distinct batch gradients,
-positive data-graph Poincaré spectral gap `lam_in = 256²`, single-trajectory condensation (`P(G) ≥ 1 / 2`), and
+label-free valley-graph Poincaré spectral gap `lam_in = (1 / 64) * 256²` and normalized Dirichlet
+energy separation `E_hat(Y_nat) < E_hat(Y_shuf)`, single-trajectory condensation (`P(G) ≥ 1 / 2`), and
 strict 1-step readout-heavy imbalance recovery. -/
 theorem flagship_relu_balanced_nonvacuous_witness
     {Θ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -516,10 +500,12 @@ theorem flagship_relu_balanced_nonvacuous_witness
     (flagshipBatch1 ≠ flagshipBatch2 ∧
       flagshipMiniBatchGradW flagshipBatch1 flagshipW0 flagshipA0 0 0 ≠
         flagshipMiniBatchGradW flagshipBatch2 flagshipW0 flagshipA0 0 0) ∧
-    Paper.Ch4.MeanZeroSpectralGap
-      (uniformPoolProb 256)
-      (Paper.Ch4.reversibleLaplacianLin (uniformPoolProb 256) (completeGraphMatrix 256))
-      ((256 : ℝ) ^ 2) ∧
+    (Paper.Ch4.MeanZeroSpectralGap
+        (uniformPoolProb 256)
+        (Paper.Ch4.reversibleLaplacianLin (uniformPoolProb 256) flagshipValleyMatrix)
+        ((1 / 64 : ℝ) * (256 : ℝ) ^ 2) ∧
+      Paper.Ch4.normalizedDirichletEnergy flagshipValleyMatrix flagshipNaturalOneHotY <
+        Paper.Ch4.normalizedDirichletEnergy flagshipValleyMatrix flagshipShuffledOneHotY) ∧
     (1 - (δ_S0 + δ_ret + δ_cap + δ_S1 + δ_noise) ≤ ∑ ω ∈ G, P_tot ω ∧
       (1 / 2 : ℝ) ≤ ∑ ω ∈ G, P_tot ω) ∧
     (∀ (c : Fin 3) (j : Fin 2) (q : EuclideanSpace ℝ (Fin 4)), q ≠ 0 →
@@ -537,7 +523,8 @@ theorem flagship_relu_balanced_nonvacuous_witness
   exact ⟨flagshipClusterSpec, flagshipNonDegenerateGateV2,
     ⟨flagshipW0_four_linearIndependent, flagshipW0_span_eq_top⟩,
     ⟨flagship_distinct_minibatches_and_gradients.1, flagship_distinct_minibatches_and_gradients.2.1⟩,
-    flagship_completeGraph_poincare_spectral_gap.2,
+    ⟨flagship_valleyGraph_poincare_spectral_gap.2,
+      flagship_valleyGraph_dirichlet_energy_separation.2.2⟩,
     ⟨hthm.1, by linarith [hthm.1]⟩,
     fun c j q hq => (flagship_readoutHeavy_oneStep_strict_recovery c j q hq).2⟩
 

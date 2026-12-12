@@ -26,6 +26,16 @@ structure VanillaModelConfig where
   activation : VanillaActivation
   hd_in : 0 < widths 0
   hd_out : 0 < widths (Fin.last (depth + 1))
+  useBias : Bool := true
+
+/-- Multiplicative bias switch (`1` when `cfg.useBias = true`, `0` when `false`). -/
+def biasFactor (cfg : VanillaModelConfig) : ℝ := if cfg.useBias then 1 else 0
+
+lemma biasFactor_nonneg (cfg : VanillaModelConfig) : 0 ≤ biasFactor cfg := by
+  unfold biasFactor; split_ifs <;> norm_num
+
+lemma biasFactor_sq_le_one (cfg : VanillaModelConfig) : (biasFactor cfg) ^ 2 ≤ 1 := by
+  unfold biasFactor; split_ifs <;> norm_num
 
 /-- Full tuple of layer parameters for `cfg : VanillaModelConfig`. -/
 abbrev VanillaParams (cfg : VanillaModelConfig) : Type :=
@@ -60,13 +70,14 @@ layers `i < cfg.depth`, linear readout at the output layer). -/
 def vanillaActivations (cfg : VanillaModelConfig) (θ : VanillaParams cfg)
     (x : Fin (cfg.widths 0) → ℝ) : (t : Fin (cfg.depth + 2)) → Fin (cfg.widths t) → ℝ :=
   Fin.induction x fun i a =>
-    let aff : Fin (cfg.widths i.succ) → ℝ := fun r => ((θ i).W r ⬝ᵥ a) + (θ i).b r
+    let aff : Fin (cfg.widths i.succ) → ℝ :=
+      fun r => ((θ i).W r ⬝ᵥ a) + biasFactor cfg * (θ i).b r
     if i.val < cfg.depth then fun r => cfg.activation.eval (aff r) else aff
 
-/-- Layer-`i` affine pre-activation `W_i h_i(x) + b_i` for `VanillaParams cfg`. -/
+/-- Layer-`i` affine pre-activation `W_i h_i(x) + biasFactor cfg * b_i` for `VanillaParams cfg`. -/
 def vanillaPreactivations (cfg : VanillaModelConfig) (θ : VanillaParams cfg)
     (x : Fin (cfg.widths 0) → ℝ) (i : Fin (cfg.depth + 1)) : Fin (cfg.widths i.succ) → ℝ :=
-  fun r => ((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) + (θ i).b r
+  fun r => ((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) + biasFactor cfg * (θ i).b r
 
 /-- Output logits `vanillaLogits cfg θ x` at the final layer. -/
 def vanillaLogits (cfg : VanillaModelConfig) (θ : VanillaParams cfg)
@@ -90,7 +101,7 @@ def vanillaBackpropGrad (cfg : VanillaModelConfig) (θ : VanillaParams cfg)
   let h := vanillaActivations cfg θ x
   fun i =>
     { W := fun r col => δ i r * h i.castSucc col
-      b := fun r => δ i r }
+      b := fun r => biasFactor cfg * δ i r }
 
 /-- Class-separated bias-free 2-layer ReLU network logits (`C = 3`, `m_c = 2` units per class). -/
 def classSeparatedReLULogits {d : ℕ}

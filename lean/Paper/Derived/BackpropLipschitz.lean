@@ -280,7 +280,14 @@ theorem vanillaBackpropGrad_lip_on_ball {cfg : VanillaModelConfig}
     rw [euclidSpace_norm_sq_eq_sum, Fintype.sum_prod_type] at hsq
     refine (le_of_eq (Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun c _ => ?_)).trans hsq
     dsimp [vanillaBackpropGrad]; ring
-  convert add_le_add hW_le hδ_d using 1; · rfl
+  have hb_le : ∑ r, ((vanillaBackpropGrad cfg θ₁ x δ_out₁ i).b r -
+      (vanillaBackpropGrad cfg θ₂ x δ_out₂ i).b r) ^ 2 ≤ (B_i * Δ) ^ 2 := by
+    refine (Finset.sum_le_sum fun r _ => ?_).trans hδ_d
+    change (biasFactor cfg * vanillaBackpropSensitivities cfg θ₁ x δ_out₁ i r -
+      biasFactor cfg * vanillaBackpropSensitivities cfg θ₂ x δ_out₂ i r) ^ 2 ≤ _
+    rw [← mul_sub, mul_pow]
+    exact mul_le_of_le_one_left (sq_nonneg _) (biasFactor_sq_le_one cfg)
+  convert add_le_add hW_le hb_le using 1; · rfl
   · dsimp [B_i, D_i, Δ]; ring
 
 /-! ## Section 2: Closed-Form Regularity Constants, Corollaries & Continuity -/

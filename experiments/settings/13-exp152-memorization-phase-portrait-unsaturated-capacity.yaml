@@ -7,7 +7,7 @@ exp_id: exp152
 slug: memorization-phase-portrait-unsaturated-capacity
 scale: middle
 paper_id: 00-coherent
-paper_section: '2.5 & 3.5: Single-Architecture Dual-Regime Memorization Phase Portrait & Unsaturated Parameter-Jacobian Capacity'
+paper_section: '3 & 4.5: Single-Architecture Dual-Regime Memorization Phase Portrait & Unsaturated Parameter-Jacobian Capacity'
 run_status: completed (180/180 runs across 6 shards, 0/180 diverged, max S0 = 0.00e+00, 3/3 controls PASS)
 intent:
   positioning: >-

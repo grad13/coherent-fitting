@@ -4,7 +4,7 @@ setting_id: 04-exp136-cross-arch-data-opt-holonomy
 exp_id: exp136
 slug: cross-arch-data-opt-holonomy
 paper_id: 00-coherent
-paper_section: '2.2 Bridge: Discrete Holonomy of Finite-Step SGD'
+paper_section: '2.2-2.3 & 4.2-4.3: EoS Stratification & Discrete Holonomy Across Data Valleys'
 group: A_user_usable_core
 run_status: done
 audit_verdict: CLEAN_SLICE_APPLIED

@@ -6,6 +6,7 @@ public import Paper.Assumptions
 public import Paper.Derived.PointLocal
 public import Paper.Derived.PoolMeanExpectation
 public import Paper.Derived.CommutatorTaylor
+public import Paper.Derived.RelativeDepthOperator
 import Mathlib.Tactic
 
 /-!
@@ -96,9 +97,7 @@ theorem ch1_phase0_cone_alignment_and_pinch
         |VanillaActivation.tanh.deriv z - 1| ≤ z ^ 2) ∧
       (∀ {α : ℝ}, 0 ≤ α → ∀ z : ℝ,
         VanillaActivation.relu.eval (α * z) = α * VanillaActivation.relu.eval z)) ∧
-      (A3.M_unpinched <
-        Paper.Ch1.pinchRadius arch.k_copy η A3.lam_w0
-          (4 * (arch.δ_tube 0) ^ 2) A3.E0_init) ∧
+      (A3.M_unpinched + 1 / (arch.k_copy : ℝ) < 2 / (η * A3.lam_w0)) ∧
       (∀ t : ℕ, (t : ℝ) * (η * arch.G_env) ≤ A3.r_EoS - arch.r_loc θ₀ →
         (∀ τ < t, arch.InAllCorridors (vanillaCESGDTraj setting θ₀ τ) ∧
           arch.InParamBall (vanillaCESGDTraj setting θ₀ τ)) →
@@ -291,14 +290,37 @@ theorem ch1_phase0_cone_alignment_and_pinch
       have := div_pos (by norm_num : (0 : ℝ) < 2) hη
       have := A1.hC_ov_nn
       linarith
+    have hM_k_pos : 0 < A3.M_unpinched + 1 / (arch.k_copy : ℝ) := by
+      have := A3.hM_unpinched_nn; positivity
+    let E0_init_loc : ℝ :=
+      (2 * (arch.δ_tube 0) ^ 2) / (η ^ 4 * (A3.M_unpinched + 1 / (arch.k_copy : ℝ)) ^ 3)
+    have hE0_init_loc_pos : 0 < E0_init_loc := by
+      dsimp [E0_init_loc]; have := arch.hδ_tube0_pos; positivity
+    have hsmall_hol_loc :
+        η ^ 4 * (E0_init_loc * (arch.r_loc θ₀) ^ (6 * 0)) *
+            (A3.M_unpinched + 1 / (arch.k_copy : ℝ)) ^ 3 <
+          4 * (arch.δ_tube 0) ^ 2 := by
+      simp only [Nat.mul_zero, pow_zero, mul_one]
+      have hEq :
+          η ^ 4 * E0_init_loc * (A3.M_unpinched + 1 / (arch.k_copy : ℝ)) ^ 3 =
+            2 * (arch.δ_tube 0) ^ 2 := by
+        have hden : η ^ 4 * (A3.M_unpinched + 1 / (arch.k_copy : ℝ)) ^ 3 ≠ 0 := by positivity
+        dsimp [E0_init_loc]
+        calc η ^ 4 * (2 * arch.δ_tube 0 ^ 2 / (η ^ 4 * (A3.M_unpinched + 1 / (arch.k_copy : ℝ)) ^ 3)) *
+              (A3.M_unpinched + 1 / (arch.k_copy : ℝ)) ^ 3
+            = (2 * arch.δ_tube 0 ^ 2 / (η ^ 4 * (A3.M_unpinched + 1 / (arch.k_copy : ℝ)) ^ 3)) *
+                (η ^ 4 * (A3.M_unpinched + 1 / (arch.k_copy : ℝ)) ^ 3) := by ring
+          _ = 2 * arch.δ_tube 0 ^ 2 := div_mul_cancel₀ _ hden
+      rw [hEq]
+      linarith [hCmax0_pos]
     have hG1_phase0 :=
       Paper.Ch1.theorem_G1B_part3_two_phase_warmup_to_pinch
         (L := 0) hk_pos_nat
-        (C_lam := A3.lam_w0) (C_E := A3.E0_init)
+        (C_lam := A3.lam_w0) (C_E := E0_init_loc)
         hη hCmax0_pos A3.hlam0_pos (by simp : A3.lam_w0 ≤ A3.lam_w0 * (arch.r_loc θ₀) ^ (2 * 0))
-        A3.hE0_init_pos (by simp : A3.E0_init ≤ A3.E0_init * (arch.r_loc θ₀) ^ (6 * 0))
+        hE0_init_loc_pos (by simp : E0_init_loc ≤ E0_init_loc * (arch.r_loc θ₀) ^ (6 * 0))
         A3.hM_unpinched_nn
-        (by simpa using A3.hsmall_eos) (by simpa using A3.hsmall_hol)
+        (by simpa using A3.hsmall_eos) hsmall_hol_loc
         (fun _ => arch.r_loc θ₀) (fun _ => (0 : ℝ))
         (r_EoS := arch.r_loc θ₀ + 1) (G_env := 1) (C_S := 2 / η)
         (arch.hr_loc_nn θ₀) (lt_add_one _) zero_lt_one (div_pos two_pos hη)
@@ -368,7 +390,10 @@ theorem ch1_phase0_cone_alignment_and_pinch
         dsimp [poolXiLoc]
         abel
       rw [hdecomp, smul_neg, sub_eq_add_neg]
-    refine ⟨hact_laws, hG1_phase0.1, ?_, ?_, ?_⟩
+    have hunpinched_eos : A3.M_unpinched + 1 / (arch.k_copy : ℝ) < 2 / (η * A3.lam_w0) := by
+      rw [lt_div_iff₀ (mul_pos hη A3.hlam0_pos), mul_comm]
+      exact A3.hsmall_eos
+    refine ⟨hact_laws, hunpinched_eos, ?_, ?_, ?_⟩
     · intro t ht_eos hstay
       have hr_le : arch.r_loc (θ_traj t) ≤ A3.r_EoS :=
         (hr_lin_traj t (fun τ hτ => (hstay τ hτ).2)).trans (by linarith)
@@ -400,11 +425,11 @@ theorem ch1_phase0_cone_alignment_and_pinch
       have hG1_phase1 :=
         Paper.Ch1.theorem_G1B_part3_two_phase_warmup_to_pinch
           (L := 0) hk_pos_nat
-          (C_lam := A3.lam_w0) (C_E := A3.E0_init)
+          (C_lam := A3.lam_w0) (C_E := E0_init_loc)
           hη hCmax0_pos A3.hlam0_pos (by simp : A3.lam_w0 ≤ A3.lam_w0 * (arch.r_loc θ₀) ^ (2 * 0))
-          A3.hE0_init_pos (by simp : A3.E0_init ≤ A3.E0_init * (arch.r_loc θ₀) ^ (6 * 0))
+          hE0_init_loc_pos (by simp : E0_init_loc ≤ E0_init_loc * (arch.r_loc θ₀) ^ (6 * 0))
           A3.hM_unpinched_nn
-          (by simpa using A3.hsmall_eos) (by simpa using A3.hsmall_hol)
+          (by simpa using A3.hsmall_eos) hsmall_hol_loc
           (fun _ => arch.r_loc θ₀) (fun _ => (0 : ℝ))
           (r_EoS := arch.r_loc θ₀ + 1) (G_env := 1) (C_S := 2 / η)
           (arch.hr_loc_nn θ₀) (lt_add_one _) zero_lt_one (div_pos two_pos hη)

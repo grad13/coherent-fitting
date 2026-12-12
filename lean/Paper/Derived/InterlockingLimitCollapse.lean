@@ -172,6 +172,59 @@ theorem infinite_width_k_movement_holonomy_or_catapult_collapse
       linarith [mul_le_mul_of_nonneg_right hη_le (mul_nonneg (Nat.cast_nonneg T) hG.le)]
     rw [← mul_div_assoc]; exact (div_le_iff₀ (mul_pos hη_cat hG)).mpr hle
 
+/-- Symmetric Kronecker CC-fiber center `a^K = (1 / k, …, 1 / k) ∈ 𝒜_k`. -/
+def symCCAlloc (k : ℕ) : Fin k → ℝ :=
+  fun _ => 1 / (k : ℝ)
+
+/-- **Part (2b) (`a^K`-centered `k → ∞` dichotomy without sparse `e₀` evaluation)**:
+Directly on the symmetric trajectory center `a^K = (1/k, …, 1/k)` (`τ_k(a^K) = 1/k`):
+1. Discrete stage tension floor `1 / k` and consecutive stage gap `1 / k - 1 / (k + 1) = 1 / (k * (k + 1))`
+   both collapse to `0` as `k → ∞`;
+2. Under mean-field step rescaling `η` maintaining travel `Δ_min ≤ η * T * G_w / k` at finite `T > 0`
+   (even when `a^K` itself stays linearly stable `η * (1 / k) * lam_w ≤ 2`), **every** linearly stable
+   CC-fiber point `a ∈ 𝒜_k` (`η * (∑ a_j²) * lam_w ≤ 2`) is squeezed into the shrinking ball
+   `∑ (a_j - 1 / k)² ≤ (2 * T * G_w / (Δ_min * lam_w)) / k → 0`. -/
+theorem infinite_width_k_symmetric_freeze_or_meanfield_stage_dissolution
+    {k : ℕ} (hk : 2 ≤ k) :
+    let aK : Fin k → ℝ := symCCAlloc k
+    (IsCCAlloc aK ∧
+      (∑ j : Fin k, aK j ^ 2 = 1 / (k : ℝ)) ∧
+      (1 / (k : ℝ) - 1 / ((k + 1 : ℕ) : ℝ) = 1 / ((k : ℝ) * ((k + 1 : ℕ) : ℝ)))) ∧
+    (∀ {T : ℕ} {η G_w lam_w Δ_min : ℝ},
+      0 < η → 0 < G_w → 0 < lam_w → 0 < Δ_min → (0 : ℝ) < (T : ℝ) →
+      Δ_min ≤ η * (T : ℝ) * G_w / (k : ℝ) →
+      ∀ {a : Fin k → ℝ}, IsCCAlloc a → η * (∑ j : Fin k, a j ^ 2) * lam_w ≤ 2 →
+        ∑ j : Fin k, (a j - 1 / (k : ℝ)) ^ 2 ≤ (2 * (T : ℝ) * G_w / (Δ_min * lam_w)) / (k : ℝ)) := by
+  intro aK
+  have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hk1_pos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (by omega)
+  have haK_cc : IsCCAlloc aK := by
+    change ∑ _ : Fin k, (1 / (k : ℝ)) = 1
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    field_simp [hk_pos.ne']
+  have haK_sq : ∑ j : Fin k, aK j ^ 2 = 1 / (k : ℝ) := by
+    change ∑ _ : Fin k, (1 / (k : ℝ)) ^ 2 = 1 / (k : ℝ)
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    field_simp [hk_pos.ne']
+  have hgap : 1 / (k : ℝ) - 1 / ((k + 1 : ℕ) : ℝ) = 1 / ((k : ℝ) * ((k + 1 : ℕ) : ℝ)) := by
+    push_cast; field_simp [hk_pos.ne', hk1_pos.ne']; ring
+  refine ⟨⟨haK_cc, haK_sq, hgap⟩, ?_⟩
+  intro T η G_w lam_w Δ_min hη hG hlam hΔ _hT htravel a ha hstab
+  rw [ccAlloc_sum_dev_sq (by omega) ha]
+  have hkΔ : (k : ℝ) * Δ_min ≤ η * (T : ℝ) * G_w := by
+    linarith [(le_div_iff₀ hk_pos).mp htravel]
+  have hτ_le : ∑ j : Fin k, a j ^ 2 ≤ 2 / (η * lam_w) := by
+    rw [le_div_iff₀ (mul_pos hη hlam)]; linarith
+  have hinv_η : 1 / η ≤ (T : ℝ) * G_w / ((k : ℝ) * Δ_min) := by
+    rw [div_le_div_iff₀ hη (mul_pos hk_pos hΔ)]; linarith
+  have hbound : 2 / (η * lam_w) ≤ (2 * (T : ℝ) * G_w / (Δ_min * lam_w)) / (k : ℝ) := by
+    have hmul := mul_le_mul_of_nonneg_left hinv_η (div_nonneg (by norm_num : (0 : ℝ) ≤ 2) hlam.le)
+    calc 2 / (η * lam_w) = (2 / lam_w) * (1 / η) := by ring
+      _ ≤ (2 / lam_w) * ((T : ℝ) * G_w / ((k : ℝ) * Δ_min)) := hmul
+      _ = (2 * (T : ℝ) * G_w / (Δ_min * lam_w)) / (k : ℝ) := by
+          field_simp [hlam.ne', hk_pos.ne', hΔ.ne']
+  linarith [div_pos one_pos hk_pos]
+
 /-! ## Section 3: Part (3) — `T → ∞` Unmemorized Softmax Residual Floor & Finite-Step Cap -/
 
 private lemma sum_range_sub_eq (ζ : ℕ → ℝ) (N : ℕ) :

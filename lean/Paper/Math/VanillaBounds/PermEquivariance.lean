@@ -142,19 +142,16 @@ lemma vanillaActivations_perm_equivariant {cfg : VanillaModelConfig}
     have hsucc : ∀ (ϑ : VanillaParams cfg) (k : Fin (cfg.widths i.succ)),
         vanillaActivations cfg ϑ x i.succ k =
           if i.val < cfg.depth then
-            cfg.activation.eval (dotProduct ((ϑ i).W k) (vanillaActivations cfg ϑ x i.castSucc) + (ϑ i).b k)
+            cfg.activation.eval (dotProduct ((ϑ i).W k) (vanillaActivations cfg ϑ x i.castSucc) + biasFactor cfg * (ϑ i).b k)
           else
-            dotProduct ((ϑ i).W k) (vanillaActivations cfg ϑ x i.castSucc) + (ϑ i).b k := by
-      intro ϑ k
-      unfold vanillaActivations
-      rw [Fin.induction_succ]
-      split_ifs <;> rfl
+            dotProduct ((ϑ i).W k) (vanillaActivations cfg ϑ x i.castSucc) + biasFactor cfg * (ϑ i).b k := by
+      intro ϑ k; unfold vanillaActivations; rw [Fin.induction_succ]; split_ifs <;> rfl
     rw [hsucc θ' r, hsucc θ ((hiddenLayerPerm σ_perm i.succ).symm r)]
     have haff :
-        dotProduct ((θ' i).W r) (vanillaActivations cfg θ' x i.castSucc) + (θ' i).b r =
+        dotProduct ((θ' i).W r) (vanillaActivations cfg θ' x i.castSucc) + biasFactor cfg * (θ' i).b r =
           dotProduct ((θ i).W ((hiddenLayerPerm σ_perm i.succ).symm r))
               (vanillaActivations cfg θ x i.castSucc) +
-            (θ i).b ((hiddenLayerPerm σ_perm i.succ).symm r) := by
+            biasFactor cfg * (θ i).b ((hiddenLayerPerm σ_perm i.succ).symm r) := by
       have hdot :
           dotProduct ((θ' i).W r) (vanillaActivations cfg θ' x i.castSucc) =
             dotProduct ((θ i).W ((hiddenLayerPerm σ_perm i.succ).symm r))
@@ -184,10 +181,10 @@ lemma vanillaPreactivations_perm_equivariant {cfg : VanillaModelConfig}
         (euclidToVanillaParams (paramPermEquiv σ_perm (vanillaParamsToEuclid θ))) x i r =
       vanillaPreactivations cfg θ x i ((hiddenLayerPerm σ_perm i.succ).symm r) := by
   let θ' := euclidToVanillaParams (paramPermEquiv σ_perm (vanillaParamsToEuclid θ))
-  change ((θ' i).W r ⬝ᵥ vanillaActivations cfg θ' x i.castSucc) + (θ' i).b r =
+  change ((θ' i).W r ⬝ᵥ vanillaActivations cfg θ' x i.castSucc) + biasFactor cfg * (θ' i).b r =
     ((θ i).W ((hiddenLayerPerm σ_perm i.succ).symm r) ⬝ᵥ
         vanillaActivations cfg θ x i.castSucc) +
-      (θ i).b ((hiddenLayerPerm σ_perm i.succ).symm r)
+      biasFactor cfg * (θ i).b ((hiddenLayerPerm σ_perm i.succ).symm r)
   have hdot :
       ((θ' i).W r ⬝ᵥ vanillaActivations cfg θ' x i.castSucc) =
         ((θ i).W ((hiddenLayerPerm σ_perm i.succ).symm r) ⬝ᵥ
@@ -269,10 +266,10 @@ theorem vanillaBackpropGrad_perm_equivariant (cfg : VanillaModelConfig)
         vanillaActivations cfg θ x i.castSucc ((hiddenLayerPerm σ_perm i.castSucc).symm c)
     rw [vanillaBackpropSensitivities_perm_equivariant, vanillaActivations_perm_equivariant]
   | inr r =>
-    change vanillaBackpropSensitivities cfg
+    change biasFactor cfg * vanillaBackpropSensitivities cfg
         (euclidToVanillaParams (paramPermEquiv σ_perm (vanillaParamsToEuclid θ))) x δ_out i r =
-      vanillaBackpropSensitivities cfg θ x δ_out i ((hiddenLayerPerm σ_perm i.succ).symm r)
-    exact vanillaBackpropSensitivities_perm_equivariant σ_perm θ x δ_out i r
+      biasFactor cfg * vanillaBackpropSensitivities cfg θ x δ_out i ((hiddenLayerPerm σ_perm i.succ).symm r)
+    rw [vanillaBackpropSensitivities_perm_equivariant]
 
 /-- Arbitrary-depth permutation equivariance of `vanillaLogitJacobianCol` (implying
 `θ_E ∈ U m → vanillaLogitJacobianCol setting θ c ∈ U m` whenever `U m = Fix(Π_m)`). -/
@@ -291,23 +288,20 @@ theorem vanillaLogitJacobianCol_perm_equivariant (setting : VanillaSetting)
   exact vanillaBackpropGrad_perm_equivariant setting.model σ_perm θ (setting.data.X u) (Pi.single c 1)
 
 private theorem vanillaLogitJacobianCol_lipschitz_depth1_active_relu_aux
-    (widths : Fin 3 → ℕ) (hd_in : 0 < widths 0) (hd_out : 0 < widths (Fin.last 2))
-    (data : VanillaDataset (widths 0) (widths (Fin.last 2)))
-    (opt : VanillaOptimizerConfig data.n_samples)
-    {R_x : ℝ}
-    (hX : ∀ u : Fin data.n_samples,
-      ‖(WithLp.toLp 2 (data.X u) : EuclideanSpace ℝ (Fin (widths 0)))‖ ≤ R_x)
-    (θ₁ θ₂ : VanillaParams ⟨1, widths, .relu, hd_in, hd_out⟩)
+    (widths : Fin 3 → ℕ) (hd_in : 0 < widths 0) (hd_out : 0 < widths (Fin.last 2)) (useBias : Bool)
+    (data : VanillaDataset (widths 0) (widths (Fin.last 2))) (opt : VanillaOptimizerConfig data.n_samples)
+    {R_x : ℝ} (hX : ∀ u : Fin data.n_samples, ‖(WithLp.toLp 2 (data.X u) : EuclideanSpace ℝ (Fin (widths 0)))‖ ≤ R_x)
+    (θ₁ θ₂ : VanillaParams ⟨1, widths, .relu, hd_in, hd_out, useBias⟩)
     (hz1 : ∀ (u : Fin data.n_samples) (j : Fin (widths 1)),
-      0 < vanillaPreactivations ⟨1, widths, .relu, hd_in, hd_out⟩ θ₁ (data.X u) 0 j)
+      0 < vanillaPreactivations ⟨1, widths, .relu, hd_in, hd_out, useBias⟩ θ₁ (data.X u) 0 j)
     (hz2 : ∀ (u : Fin data.n_samples) (j : Fin (widths 1)),
-      0 < vanillaPreactivations ⟨1, widths, .relu, hd_in, hd_out⟩ θ₂ (data.X u) 0 j)
+      0 < vanillaPreactivations ⟨1, widths, .relu, hd_in, hd_out, useBias⟩ θ₂ (data.X u) 0 j)
     (c : Fin (widths (Fin.last 2))) :
-    let setting : VanillaSetting := ⟨⟨1, widths, .relu, hd_in, hd_out⟩, data, opt⟩
+    let setting : VanillaSetting := ⟨⟨1, widths, .relu, hd_in, hd_out, useBias⟩, data, opt⟩
     ‖vanillaLogitJacobianCol setting θ₁ c - vanillaLogitJacobianCol setting θ₂ c‖ ≤
       Real.sqrt (1 + R_x ^ 2) * ‖vanillaParamsToEuclid θ₁ - vanillaParamsToEuclid θ₂‖ := by
   intro setting
-  let cfg : VanillaModelConfig := ⟨1, widths, .relu, hd_in, hd_out⟩
+  let cfg : VanillaModelConfig := ⟨1, widths, .relu, hd_in, hd_out, useBias⟩
   have hn_pos : (0 : ℝ) < (data.n_samples : ℝ) :=
     Nat.cast_pos.mpr (lt_of_lt_of_le (by decide : 0 < 2) data.hn_samples)
   have hsample : ∀ u : Fin data.n_samples,
@@ -324,10 +318,10 @@ private theorem vanillaLogitJacobianCol_lipschitz_depth1_active_relu_aux
       simp [vanillaActivations]
     have hact1 : ∀ (ϑ : VanillaParams cfg) (hz : ∀ j, 0 < vanillaPreactivations cfg ϑ x 0 j)
         (j : Fin (widths 1)),
-        vanillaActivations cfg ϑ x 1 j = ((ϑ 0).W j ⬝ᵥ x) + (ϑ 0).b j := by
+        vanillaActivations cfg ϑ x 1 j = ((ϑ 0).W j ⬝ᵥ x) + biasFactor cfg * (ϑ 0).b j := by
       intro ϑ hz j
       have hsucc0 : vanillaActivations cfg ϑ x 1 j =
-          cfg.activation.eval (((ϑ 0).W j ⬝ᵥ vanillaActivations cfg ϑ x 0) + (ϑ 0).b j) := by
+          cfg.activation.eval (((ϑ 0).W j ⬝ᵥ vanillaActivations cfg ϑ x 0) + biasFactor cfg * (ϑ 0).b j) := by
         change vanillaActivations cfg ϑ x (0 : Fin 2).succ j = _
         unfold vanillaActivations
         rw [Fin.induction_succ]
@@ -392,24 +386,26 @@ private theorem vanillaLogitJacobianCol_lipschitz_depth1_active_relu_aux
         rfl
       have hb0 :
           (∑ j, ((vanillaBackpropGrad cfg θ₁ x δ_out 0).b j -
-              (vanillaBackpropGrad cfg θ₂ x δ_out 0).b j) ^ 2) =
+              (vanillaBackpropGrad cfg θ₂ x δ_out 0).b j) ^ 2) ≤
             ∑ j, ((θ₁ 1).W c j - (θ₂ 1).W c j) ^ 2 := by
-        refine Finset.sum_congr rfl fun j _ => ?_
-        change (vanillaBackpropSensitivities cfg θ₁ x δ_out 0 j -
-          vanillaBackpropSensitivities cfg θ₂ x δ_out 0 j) ^ 2 = _
-        rw [hsens0 θ₁ (hz1 u) j, hsens0 θ₂ (hz2 u) j]
+        refine Finset.sum_le_sum fun j _ => ?_
+        change (biasFactor cfg * vanillaBackpropSensitivities cfg θ₁ x δ_out 0 j -
+          biasFactor cfg * vanillaBackpropSensitivities cfg θ₂ x δ_out 0 j) ^ 2 ≤ _
+        rw [hsens0 θ₁ (hz1 u) j, hsens0 θ₂ (hz2 u) j, ← mul_sub, mul_pow]
+        exact mul_le_of_le_one_left (sq_nonneg _) (biasFactor_sq_le_one cfg)
       change (∑ j, ∑ col, ((vanillaBackpropGrad cfg θ₁ x δ_out 0).W j col -
               (vanillaBackpropGrad cfg θ₂ x δ_out 0).W j col) ^ 2) +
             (∑ j, ((vanillaBackpropGrad cfg θ₁ x δ_out 0).b j -
               (vanillaBackpropGrad cfg θ₂ x δ_out 0).b j) ^ 2) ≤ _
-      rw [hW0, hb0]
+      rw [hW0]
+      refine (add_le_add le_rfl hb0).trans ?_
       have hs_nn : 0 ≤ ∑ j : Fin (widths 1), ((θ₁ 1).W c j - (θ₂ 1).W c j) ^ 2 :=
         Finset.sum_nonneg fun _ _ => sq_nonneg _
       calc (∑ j : Fin (widths 1), ((θ₁ 1).W c j - (θ₂ 1).W c j) ^ 2) * (∑ col : Fin (widths 0), x col ^ 2) +
             ∑ j : Fin (widths 1), ((θ₁ 1).W c j - (θ₂ 1).W c j) ^ 2
           ≤ (∑ j : Fin (widths 1), ((θ₁ 1).W c j - (θ₂ 1).W c j) ^ 2) * R_x ^ 2 +
               ∑ j : Fin (widths 1), ((θ₁ 1).W c j - (θ₂ 1).W c j) ^ 2 :=
-            add_le_add_left (mul_le_mul_of_nonneg_left hx_sq hs_nn) _
+            add_le_add (mul_le_mul_of_nonneg_left hx_sq hs_nn) le_rfl
         _ = (1 + R_x ^ 2) * ∑ j : Fin (widths 1), ((θ₁ 1).W c j - (θ₂ 1).W c j) ^ 2 := by ring
     have hl1 :
         (∑ s : (Fin (widths 2) × Fin (widths 1)) ⊕ Fin (widths 2),
@@ -423,8 +419,8 @@ private theorem vanillaLogitJacobianCol_lipschitz_depth1_active_relu_aux
           (∑ r, ((vanillaBackpropGrad cfg θ₁ x δ_out 1).b r -
               (vanillaBackpropGrad cfg θ₂ x δ_out 1).b r) ^ 2) = 0 := by
         refine Finset.sum_eq_zero fun r _ => ?_
-        change (vanillaBackpropSensitivities cfg θ₁ x δ_out 1 r -
-          vanillaBackpropSensitivities cfg θ₂ x δ_out 1 r) ^ 2 = 0
+        change (biasFactor cfg * vanillaBackpropSensitivities cfg θ₁ x δ_out 1 r -
+          biasFactor cfg * vanillaBackpropSensitivities cfg θ₂ x δ_out 1 r) ^ 2 = 0
         rw [hsens1 θ₁ r, hsens1 θ₂ r, sub_self, zero_pow (by norm_num)]
       have hW1 :
           (∑ r, ∑ j, ((vanillaBackpropGrad cfg θ₁ x δ_out 1).W r j -
@@ -469,26 +465,26 @@ private theorem vanillaLogitJacobianCol_lipschitz_depth1_active_relu_aux
               ((∑ col, ((θ₁ 0).W j col - (θ₂ 0).W j col) ^ 2) + ((θ₁ 0).b j - (θ₂ 0).b j) ^ 2) := by
         intro j
         rw [hact1 θ₁ (hz1 u) j, hact1 θ₂ (hz2 u) j]
-        have hcs := Finset.sum_mul_sq_le_sq_mul_sq
-          (Finset.univ : Finset (Option (Fin (widths 0))))
-          (fun o => match o with | some col => (θ₁ 0).W j col - (θ₂ 0).W j col | none => (θ₁ 0).b j - (θ₂ 0).b j)
+        have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Option (Fin (widths 0))))
+          (fun o => match o with | some col => (θ₁ 0).W j col - (θ₂ 0).W j col | none => biasFactor cfg * ((θ₁ 0).b j - (θ₂ 0).b j))
           (fun o => match o with | some col => x col | none => 1)
         simp only [Fintype.sum_option, one_pow, mul_one] at hcs
-        have hdot_eq :
-            (((θ₁ 0).W j ⬝ᵥ x + (θ₁ 0).b j) - ((θ₂ 0).W j ⬝ᵥ x + (θ₂ 0).b j)) =
-              ((θ₁ 0).b j - (θ₂ 0).b j) + ∑ col, ((θ₁ 0).W j col - (θ₂ 0).W j col) * x col := by
+        have hdot_eq : (((θ₁ 0).W j ⬝ᵥ x + biasFactor cfg * (θ₁ 0).b j) -
+            ((θ₂ 0).W j ⬝ᵥ x + biasFactor cfg * (θ₂ 0).b j)) =
+            biasFactor cfg * ((θ₁ 0).b j - (θ₂ 0).b j) + ∑ col, ((θ₁ 0).W j col - (θ₂ 0).W j col) * x col := by
           simp only [dotProduct, Finset.sum_sub_distrib, sub_mul]; ring
         rw [hdot_eq]
         have hle1 : 1 + ∑ col, x col ^ 2 ≤ 1 + R_x ^ 2 := by linarith [hx_sq]
-        have hnn : 0 ≤ ((θ₁ 0).b j - (θ₂ 0).b j) ^ 2 + ∑ col, ((θ₁ 0).W j col - (θ₂ 0).W j col) ^ 2 := by
-          positivity
-        calc (((θ₁ 0).b j - (θ₂ 0).b j) + ∑ col, ((θ₁ 0).W j col - (θ₂ 0).W j col) * x col) ^ 2
-            ≤ (((θ₁ 0).b j - (θ₂ 0).b j) ^ 2 + ∑ col, ((θ₁ 0).W j col - (θ₂ 0).W j col) ^ 2) *
+        have hb_sq : (biasFactor cfg * ((θ₁ 0).b j - (θ₂ 0).b j)) ^ 2 ≤ ((θ₁ 0).b j - (θ₂ 0).b j) ^ 2 := by
+          rw [mul_pow]; exact mul_le_of_le_one_left (sq_nonneg _) (biasFactor_sq_le_one cfg)
+        calc (biasFactor cfg * ((θ₁ 0).b j - (θ₂ 0).b j) + ∑ col, ((θ₁ 0).W j col - (θ₂ 0).W j col) * x col) ^ 2
+            ≤ ((biasFactor cfg * ((θ₁ 0).b j - (θ₂ 0).b j)) ^ 2 + ∑ col, ((θ₁ 0).W j col - (θ₂ 0).W j col) ^ 2) *
                 (1 + ∑ col, x col ^ 2) := hcs
+          _ ≤ ((biasFactor cfg * ((θ₁ 0).b j - (θ₂ 0).b j)) ^ 2 + ∑ col, ((θ₁ 0).W j col - (θ₂ 0).W j col) ^ 2) *
+                (1 + R_x ^ 2) := mul_le_mul_of_nonneg_left hle1 (by positivity)
           _ ≤ (((θ₁ 0).b j - (θ₂ 0).b j) ^ 2 + ∑ col, ((θ₁ 0).W j col - (θ₂ 0).W j col) ^ 2) *
-                (1 + R_x ^ 2) := mul_le_mul_of_nonneg_left hle1 hnn
-          _ = (1 + R_x ^ 2) * ((∑ col, ((θ₁ 0).W j col - (θ₂ 0).W j col) ^ 2) +
-                ((θ₁ 0).b j - (θ₂ 0).b j) ^ 2) := by ring
+                (1 + R_x ^ 2) := mul_le_mul_of_nonneg_right (add_le_add hb_sq le_rfl) (by positivity)
+          _ = (1 + R_x ^ 2) * ((∑ col, ((θ₁ 0).W j col - (θ₂ 0).W j col) ^ 2) + ((θ₁ 0).b j - (θ₂ 0).b j) ^ 2) := by ring
       calc ∑ j, (vanillaActivations cfg θ₁ x 1 j - vanillaActivations cfg θ₂ x 1 j) ^ 2
           ≤ ∑ j, (1 + R_x ^ 2) *
               ((∑ col, ((θ₁ 0).W j col - (θ₂ 0).W j col) ^ 2) + ((θ₁ 0).b j - (θ₂ 0).b j) ^ 2) :=
@@ -582,11 +578,11 @@ theorem vanillaLogitJacobianCol_lipschitz_depth1_active_relu
     (c : Fin (setting.model.widths (Fin.last (setting.model.depth + 1)))) :
     ‖vanillaLogitJacobianCol setting θ₁ c - vanillaLogitJacobianCol setting θ₂ c‖ ≤
       Real.sqrt (1 + R_x ^ 2) * ‖vanillaParamsToEuclid θ₁ - vanillaParamsToEuclid θ₂‖ := by
-  rcases setting with ⟨⟨d, widths, act, hd_in, hd_out⟩, data, opt⟩
+  rcases setting with ⟨⟨d, widths, act, hd_in, hd_out, useBias⟩, data, opt⟩
   dsimp only at hdepth hact
   subst hdepth hact
-  exact vanillaLogitJacobianCol_lipschitz_depth1_active_relu_aux widths hd_in hd_out data opt hX
-    θ₁ θ₂ hz1 hz2 c
+  exact vanillaLogitJacobianCol_lipschitz_depth1_active_relu_aux widths hd_in hd_out useBias
+    data opt hX θ₁ θ₂ hz1 hz2 c
 end
 end
 end Paper.Vanilla

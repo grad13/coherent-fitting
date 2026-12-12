@@ -10,9 +10,9 @@
   "github_repo": "grad13/coherent-fitting",
   "arxiv_id": "2612.13660",
   "lean_verification": {
-    "modules": 147,
-    "total_declarations": 2039,
-    "axiom_gate_declarations": 2039,
+    "modules": 172,
+    "total_declarations": 2719,
+    "axiom_gate_declarations": 2719,
     "sorry_count": 0,
     "standard_axioms": [
       "propext",
@@ -22,7 +22,6 @@
   },
   "requirements": {
     "1_latex_paper": "paper/main.pdf",
-    "2_companion_site": "docs/index.html",
     "3_lean_entrypoint": "lean/Paper.lean",
     "3b_lean_vanilla_setting": "lean/Paper/Vanilla/Optimizer.lean",
     "4_experiments_root": "experiments"
@@ -30,9 +29,8 @@
   "chapters": [
     {
       "id": "ch1",
-      "title": "Section 2.1. Architecture: Kronecker Structure and Cancellation Tension",
+      "title": "Section 2.1. Architecture: Kronecker Structure and Redundancy Tension",
       "latex": "paper/main.pdf",
-      "site_html": "ch1-multistage.html",
       "lean_module": "lean/Paper/Chapters/Ch1_KroneckerAndAlignment.lean",
       "statements": [
         {
@@ -47,8 +45,9 @@
         },
         {
           "id": "Theorem 2.2",
-          "title": "K-Stage Parseval Conservation, Unbalanced Exit Obstruction, and Permutation Equivariance",
+          "title": "Off-Stratum Parseval Output Truncation",
           "lean_theorems": [
+            "Paper.Ch1.theorem_1_3_spectral_truncation_and_converse",
             "Paper.Ch1.theorem_1_2_parseval_and_unbalanced_exit"
           ],
           "experiments": [
@@ -57,7 +56,7 @@
         },
         {
           "id": "Proposition 2.3",
-          "title": "Arbitrary-Depth Spectral Truncation and Function-Space Converse",
+          "title": "Stage Separation: Monotone 1-Unit Non-Realizability and Quantitative Tail Lower Bound",
           "lean_theorems": [
             "Paper.Ch1.theorem_1_3_spectral_truncation_and_converse"
           ],
@@ -80,11 +79,12 @@
         },
         {
           "id": "Lemma 2.5, Thm. 2.6 & Prop. 2.8",
-          "title": "EoS Compactification of Dinh et al. (2017), Universal Generic Lower Bounds & Two-Phase Warm-Up",
+          "title": "Tension Scaling, EoS Compactification of CC Fibers, and Alignment-Free Tubular Tension Bound",
           "lean_theorems": [
             "Paper.Ch1.theorem_1_5_eos_compactification_and_generic_bounds",
             "Paper.Ch1.theorem_G1A_multistep_sgd_cone_alignment",
-            "Paper.Ch1.theorem_G1B_part3_two_phase_warmup_to_pinch"
+            "Paper.Ch1.theorem_G1B_part3_two_phase_warmup_to_pinch",
+            "Paper.CoherentFitting.ch1_phase0_cone_alignment_and_pinch"
           ],
           "experiments": [
             "exp139",
@@ -94,8 +94,9 @@
         },
         {
           "id": "Theorem 2.9 & Prop. 2.10",
-          "title": "Variational and Dynamical Derivation of K-Expansion from CC + Cancellation Tension",
+          "title": "Variational and Dynamical Derivation of K-Expansion from CC + Redundancy Tension and Multistage K-FAC Invariance",
           "lean_theorems": [
+            "Paper.Ch1.theorem_1_6_deriving_k_full_equivalence",
             "Paper.Ch1.theorem_1_6_deriving_k_from_cancellation_tension",
             "Paper.Ch1.proposition_1_10_multistage_kfac_invariance"
           ],
@@ -103,6 +104,18 @@
             "exp139",
             "exp140"
           ]
+        },
+        {
+          "id": "Proposition 2.11",
+          "title": "Relative (L - 1) -> L Width-Depth Bifibration: Sylvester Tangent, Dirichlet IGR Duality, XOR Escape, and Per-Neuron Conservation Breaking",
+          "lean_theorems": [
+            "Paper.CoherentFitting.joint_width_depth_master_linear_step",
+            "Paper.CoherentFitting.joint_sylvester_igr_dirichlet_duality",
+            "Paper.CoherentFitting.sylvester_rank1_or_relay_and_barrier",
+            "Paper.CoherentFitting.coherent_pseudo_minimum_one_step_xor_escape",
+            "Paper.CoherentFitting.relu_per_neuron_oneStep_conservation_breaking"
+          ],
+          "experiments": []
         }
       ],
       "experiments": [
@@ -115,11 +128,10 @@
       "id": "ch2",
       "title": "Section 2.2. Bridge I: Cross-Hessian Coupling",
       "latex": "paper/main.pdf",
-      "site_html": "ch2-cross-hessian-eos.html",
       "lean_module": "lean/Paper/Chapters/Ch2_SingularValley.lean",
       "statements": [
         {
-          "id": "Theorem 2.11",
+          "id": "Proposition 2.12",
           "title": "Generalized Schur Complement on Singular Valleys",
           "lean_theorems": [
             "Paper.Ch2.theorem_2_1_generalized_schur_complement_singular_valley"
@@ -132,8 +144,8 @@
           ]
         },
         {
-          "id": "Proposition 2.13",
-          "title": "Gauss-Newton Upper Bound and Implied J_x Growth",
+          "id": "Proposition 2.14",
+          "title": "Gauss-Newton Cross-Hessian Hinge Bound",
           "lean_theorems": [
             "Paper.Ch2.proposition_2_3_gauss_newton_upper_bound_and_Jx_growth"
           ],
@@ -145,8 +157,8 @@
           ]
         },
         {
-          "id": "Theorem 2.14",
-          "title": "Jacobian-Frame Sensitivity Blow-Up vs. CC-Fiber Quotient Stability",
+          "id": "Theorem 2.16",
+          "title": "Jacobian-Frame Sensitivity Bridge and Continuous Frame Compression",
           "lean_theorems": [
             "Paper.Derived.FrameSensitivityBridge.cc_fiber_frob_norm_sq",
             "Paper.Derived.FrameSensitivityBridge.frame4_sensitivity_exceeds_any_kappa",
@@ -170,12 +182,11 @@
       "id": "ch3",
       "title": "Section 2.3. Bridge II: Discrete Holonomy",
       "latex": "paper/main.pdf",
-      "site_html": "ch3-discrete-holonomy.html",
       "lean_module": "lean/Paper/Chapters/Ch3_HolonomyCommutator.lean",
       "statements": [
         {
-          "id": "Theorem 2.16",
-          "title": "Exact Finite-Step SGD Commutator Identity and Multistage Projection Hierarchy",
+          "id": "Proposition 2.18",
+          "title": "Exact Finite-Step SGD Commutator",
           "lean_theorems": [
             "Paper.Ch3.theorem_3_1_exact_sgd_commutator_and_projection_hierarchy"
           ],
@@ -187,8 +198,8 @@
           ]
         },
         {
-          "id": "Theorem 2.17",
-          "title": "Finite-Step SGD Helmholtz-Hodge Decomposition and Epoch Magnus Drift",
+          "id": "Proposition 2.19",
+          "title": "Finite-Step Helmholtz-Hodge Curl Decomposition",
           "lean_theorems": [
             "Paper.Ch3.theorem_3_2_helmholtz_hodge_and_magnus_drift",
             "Paper.Ch3.sgdTwoStep_quadratic_bea_exact",
@@ -204,8 +215,23 @@
           ]
         },
         {
-          "id": "Theorem 2.19",
-          "title": "Three-Way SGD Commutativity Dichotomy and Two-Stage Commutator Staircase",
+          "id": "Theorem 2.20",
+          "title": "Gradient-Flow Invariance Freezing vs. Finite-Step Tension Cancellation",
+          "lean_theorems": [
+            "Paper.Derived.ConservationBreaking.relu_oneStep_conservation_breaking",
+            "Paper.Derived.ConservationBreaking.relu_readout_heavy_uniform_recovery",
+            "Paper.Derived.ConservationBreaking.hessian_grad_curl_uniform_expectation_eq_zero",
+            "Paper.Derived.ConservationBreaking.igr_drift_inner_radial_neg"
+          ],
+          "experiments": [
+            "exp139",
+            "exp140",
+            "exp144"
+          ]
+        },
+        {
+          "id": "Theorem 2.22",
+          "title": "Finite-Step Commutativity Trichotomy",
           "lean_theorems": [
             "Paper.Ch3.theorem_3_3_commutativity_dichotomy_and_staircase"
           ],
@@ -217,28 +243,13 @@
           ]
         },
         {
-          "id": "Theorem 2.20",
-          "title": "Weight-Decayed Commutator Identity and Grokking Separation",
+          "id": "Theorem 2.23",
+          "title": "Weight-Decayed Two-Step Commutator and Phase Separation",
           "lean_theorems": [
             "Paper.Ch3.theorem_3_4_weight_decay_commutator_and_grokking_separation"
           ],
           "experiments": [
             "exp136"
-          ]
-        },
-        {
-          "id": "Theorem 2.18",
-          "title": "Finite-Step Tension Relaxation, Zero-Mean Curl, and CC-Fiber IGR Descent",
-          "lean_theorems": [
-            "Paper.Derived.ConservationBreaking.relu_oneStep_conservation_breaking",
-            "Paper.Derived.ConservationBreaking.relu_readout_heavy_uniform_recovery",
-            "Paper.Derived.ConservationBreaking.hessian_grad_curl_uniform_expectation_eq_zero",
-            "Paper.Derived.ConservationBreaking.igr_drift_inner_radial_neg"
-          ],
-          "experiments": [
-            "exp139",
-            "exp140",
-            "exp144"
           ]
         }
       ],
@@ -254,11 +265,10 @@
       "id": "ch4",
       "title": "Section 2.4. Data: Weighted Laplacian and Multiscale Hierarchy",
       "latex": "paper/main.pdf",
-      "site_html": "ch4-data-geometry.html",
       "lean_module": "lean/Paper/Chapters/Ch4_DataPoincare.lean",
       "statements": [
         {
-          "id": "Theorem 2.21",
+          "id": "Proposition 2.24",
           "title": "Poincare-Cross-Hessian Inequality (Discrete Graph, Smooth Continuum Box & ReLU Kink Boundary)",
           "lean_theorems": [
             "Paper.Ch4.theorem_4_1_poincare_cross_hessian",
@@ -273,8 +283,8 @@
           ]
         },
         {
-          "id": "Theorem 2.23",
-          "title": "Harmonic-Lift Pythagorean Split and Multiscale Gradient Suppression",
+          "id": "Proposition 2.26",
+          "title": "Harmonic-Extension Dirichlet Energy Split",
           "lean_theorems": [
             "Paper.Ch4.theorem_4_2_kron_pythagorean_and_double_suppression"
           ],
@@ -283,8 +293,8 @@
           ]
         },
         {
-          "id": "Theorem 2.24",
-          "title": "Translation-Shared CNN vs. Unshared MLP Quotient-Valley Dichotomy",
+          "id": "Theorem 2.28",
+          "title": "Quotient-Space Symmetry and Class-Valley Holonomy Dichotomy",
           "lean_theorems": [
             "Paper.Derived.QuotientValleyDichotomy.cnn_orbit_commutator_eq_zero",
             "Paper.Derived.QuotientValleyDichotomy.cnn_d4_relu_strict_separation",
@@ -303,28 +313,23 @@
     },
     {
       "id": "ch5",
-      "title": "Section 2.5. Coherent Fitting Process (The Cancellation-Tension Ratchet)",
+      "title": "Section 3.1-3.3 & 3.7. Part II: Coherent Fitting (Law I: Capacity Gating, Memorization Barriers & Rank Blowup)",
       "latex": "paper/main.pdf",
-      "site_html": "ch5-coherent-fitting.html",
       "lean_module": "lean/Paper/Chapters/Ch5_CoherentFitting.lean",
       "statements": [
         {
-          "id": "Theorem 2.28(1) & (3)",
-          "title": "Kron Harmonic Lifting, Double Suppression, and CE Margin-Notch Wavefront",
+          "id": "Theorem 3.1 & Props. 3.3-3.4",
+          "title": "Law I: Capacity Gating by Redundancy Tension, Stage-Tube Memorization Barrier, and Architectural Trichotomy",
           "lean_theorems": [
-            "Paper.Ch5.theorem_5_1_kron_double_suppression_and_ce_margin_notch"
-          ],
-          "experiments": [
-            "exp143",
-            "exp144"
-          ]
-        },
-        {
-          "id": "Theorem 2.25 & Prop. 2.26",
-          "title": "Law I: Capacity Gating — Two-Timescale Separation, Cross-Hessian Rank Blowup, and Tubular Closure",
-          "lean_theorems": [
-            "Paper.Ch5.theorem_5_2_two_timescale_separation_and_rank_blowup",
-            "Paper.Ch5.theorem_5_5_tubular_e2e_coherent_fitting"
+            "Paper.Ch5.bridge5_lemma3_perturbed_stable_rank_cap",
+            "Paper.Ch5.theorem_5_5_tubular_e2e_coherent_fitting",
+            "Paper.Derived.FrameSensitivityBridge.orthogonal_decomp_stableRank_le",
+            "Paper.CoherentFitting.softmax_ce_harmonic_loewner_floor",
+            "Paper.CoherentFitting.stageTube_crossing_curvature_ge",
+            "Paper.CoherentFitting.memorization_frobenius_delay_lower_bound",
+            "Paper.CoherentFitting.convex_hull_dinh_invariant_curvature_lower_bound",
+            "Paper.CoherentFitting.deep_relu_tent_counterexample",
+            "Paper.CoherentFitting.tanh_boxcar_counterexample"
           ],
           "experiments": [
             "exp137",
@@ -335,9 +340,12 @@
           ]
         },
         {
-          "id": "Theorem 2.28 & Prop. 2.31",
-          "title": "The Formal Coherent Fitting Theorem (Sufficiency, Large-Step Reinforcement, and Five Sharp Converses)",
+          "id": "Theorem 3.6 & Prop. 3.7",
+          "title": "Law II: Sub-EoS Tension Compression, Data-Laplacian SNR Drift, Kron Double Suppression, and CE Margin-Notch Unlock vs. MSE Lock",
           "lean_theorems": [
+            "Paper.CoherentFitting.ch5_general_four_assumptions_stage_relaxation_and_snr",
+            "Paper.Ch5.theorem_5_1_kron_double_suppression_and_ce_margin_notch",
+            "Paper.CoherentFitting.ce_saturation_unlocks_tension_gated_split_vs_mse_lock",
             "Paper.Ch5.theorem_5_3_formal_coherent_fitting_main_theorem",
             "Paper.Ch5.theorem_5_4_large_step_holonomy_reinforcement",
             "Paper.Ch5.non_catapult_holonomy_eos_window"
@@ -351,6 +359,22 @@
             "exp149",
             "exp150",
             "exp151"
+          ]
+        },
+        {
+          "id": "Props. 3.18-3.19",
+          "title": "Stacked Memorization Rank Blowup and Structural Boundary Conditions",
+          "lean_theorems": [
+            "Paper.Ch5.theorem_5_2_two_timescale_separation_and_rank_blowup",
+            "Paper.Math.Splitting.Multistage.squared_loss_splitting_converse",
+            "Paper.Ch1.theorem_1_1_multistage_async_transport"
+          ],
+          "experiments": [
+            "exp143",
+            "exp144",
+            "exp151",
+            "exp152",
+            "exp153"
           ]
         }
       ],
@@ -370,13 +394,12 @@
     },
     {
       "id": "ch5a",
-      "title": "Section 2.5 (Bridge 5A). Finite-Pool Variance Compression & Multilayer Bootstrap",
+      "title": "Section 3.4 (Bridge 5A). Finite-Pool Variance Compression & Multilayer Bootstrap",
       "latex": "paper/main.pdf",
-      "site_html": "ch5-coherent-fitting.html",
       "lean_module": "lean/Paper/Chapters/Ch5_CoherentFitting.lean",
       "statements": [
         {
-          "id": "Theorem 2.28 (Part 1 / Bridge 5A)",
+          "id": "Theorem 3.6 (Part 1 / Bridge 5A)",
           "title": "Finite-Pool i.i.d. 1/m_s Variance Compression and Non-Circular Multilayer Bootstrap",
           "lean_theorems": [
             "Paper.Math.Bootstrap.theorem_5_2_part1_expected_transverse_leakage_bound",
@@ -396,13 +419,12 @@
     },
     {
       "id": "ch5b",
-      "title": "Section 2.5 (Bridge 5B). Non-Catapult EoS vs. Centered Subspace-Tube Holonomy",
+      "title": "Section 3.4 (Bridge 5B). Non-Catapult EoS vs. Centered Subspace-Tube Holonomy",
       "latex": "paper/main.pdf",
-      "site_html": "ch5-coherent-fitting.html",
       "lean_module": "lean/Paper/Chapters/Ch5_CoherentFitting.lean",
       "statements": [
         {
-          "id": "Theorem 2.28 (Part 2 / Bridge 5B)",
+          "id": "Theorem 3.6 (Part 2 / Bridge 5B)",
           "title": "Non-Catapult Step-Size Window (0 < eta < eta_cat) and Centered orthComplProj Dynamic EoS + Holonomy",
           "lean_theorems": [
             "Paper.Math.DynamicEoS.dynamic_eos_vs_bounded_displacement_regime_dichotomy",
@@ -426,13 +448,12 @@
     },
     {
       "id": "ch5c",
-      "title": "Section 2.5 (Bridge 5C). Dynamic Stage Splitting, Multiclass Softmax Attenuation & Cross-Stage Interference",
+      "title": "Section 3.4-3.5 (Bridge 5C). Dynamic Stage Splitting, Multiclass Softmax Attenuation & Cross-Stage Interference",
       "latex": "paper/main.pdf",
-      "site_html": "ch5-coherent-fitting.html",
       "lean_module": "lean/Paper/Chapters/Ch5_CoherentFitting.lean",
       "statements": [
         {
-          "id": "Theorem 2.28(3), Cor. 2.29 & Prop. 2.31 (Bridge 5C)",
+          "id": "Theorem 3.6(3), Prop. 3.7, Lems. 3.11-3.14 & Prop. 3.19 (Bridge 5C)",
           "title": "CE Fisher Exponential Release, Multiclass Coarse Softmax Attenuation, ReLU/tanh Interference & Converses",
           "lean_theorems": [
             "Paper.Math.Splitting.Multistage.ce_fisher_weight_le_four_exp_neg_mul_at_zero",
@@ -462,14 +483,13 @@
     },
     {
       "id": "ch5d",
-      "title": "Section 2.5 (Bridge 5D). 4-Assumption Master Ratchet on VanillaSetting",
+      "title": "Section 3.4-3.7 (Bridge 5D). 4-Assumption Master Ratchet on VanillaSetting",
       "latex": "paper/main.pdf",
-      "site_html": "ch5-coherent-fitting.html",
       "lean_module": "lean/Paper.lean",
       "statements": [
         {
-          "id": "Assumption 2.27, Theorems 2.28–2.33, Corollaries 2.34–2.35 & Theorem 2.37",
-          "title": "Four-Assumption Stage Relaxation, Single-Trajectory Multistage CE Condensation, Full-Rank Balanced Witnesses, and Interlocking Three-Limit Collapse Trilemma",
+          "id": "Assumption 3.5, Props. 3.8-3.10, Lems. 3.11-3.14, Thm. 3.15, Cors. 3.16-3.17, Thm. 3.20 & Prop. 3.21",
+          "title": "Four-Assumption Stage Relaxation, Universal ReLU/tanh Scale Invariance, Multilayer (L >= 3) Stage Sharpening & Trunk Relay, Stage-Tube Memorization Barrier & Trichotomy, Single-Trajectory Condensation, Shared-Layer & Flagship Witnesses, Interlocking Three-Limit Collapse Trilemma, and Single-Trajectory Anisotropic Valley-to-Test Margin Transfer",
           "lean_theorems": [
             "Paper.CoherentFitting.VanillaStageArchitecture",
             "Paper.CoherentFitting.StandingAssumption1_StepSize",
@@ -478,18 +498,58 @@
             "Paper.CoherentFitting.StandingAssumption4_DataLaplacian",
             "Paper.Chapters.Ch5_CoherentFitting.ch5_general_four_assumptions_stage_relaxation_and_snr",
             "Paper.Chapters.Ch5_CoherentFittingV2.unified_single_trajectory_multistage_ce_condensation",
+            "Paper.Derived.InterlockingLimitCollapse.infinite_width_k_symmetric_freeze_or_meanfield_stage_dissolution",
+            "Paper.Chapters.Ch5_CoherentFitting.ce_saturation_unlocks_tension_gated_split_vs_mse_lock",
+            "Paper.Derived.OriginSoftmaxExpansion.origin_softmax_expansion",
+            "Paper.Derived.StageDriftDerivation.ce_coarse_saturation_tail_superclass",
             "Paper.Derived.StageDriftDerivation.stage_am_gm_barrier_retention",
+            "Paper.Derived.NoisyDilution.noisy_exp_dilution_of_nonresonance",
             "Paper.Derived.TubeGeneralization.tube_effective_dim_population_margin_generalization",
             "Paper.Derived.InterlockingLimitCollapse.interlocking_three_limit_collapse_and_passive_tube_trilemma",
             "Paper.Witnesses.FlagshipTwoStageReLU.flagship_relu_balanced_nonvacuous_witness",
             "Paper.Witnesses.FlagshipTwoStageReLU.flagshipW0_span_eq_top",
             "Paper.Witnesses.FlagshipTwoStageReLU.flagship_distinct_minibatches_and_gradients",
-            "Paper.Witnesses.FlagshipTwoStageReLU.flagship_completeGraph_poincare_spectral_gap",
+            "Paper.Witnesses.FlagshipTwoStageReLU.flagship_valleyGraph_poincare_spectral_gap",
+            "Paper.Witnesses.FlagshipTwoStageReLU.flagship_valleyGraph_dirichlet_energy_separation",
             "Paper.Witnesses.TanhInterpolationFiber.fiber_tangent_dissipation",
             "Paper.CoherentFitting.pythagorean_stage_handoff_strict_contraction",
             "Paper.CoherentFitting.first_exit_local_tube_bootstrap",
             "Paper.CoherentFitting.stochastic_snr_implies_stage_margin_growth",
-            "Paper.CoherentFitting.theorem_5D_four_premise_pythagorean_ratchet"
+            "Paper.CoherentFitting.theorem_5D_four_premise_pythagorean_ratchet",
+            "Paper.CoherentFitting.stageTube_crossing_curvature_ge",
+            "Paper.CoherentFitting.relu_two_point_directional_dinh_product_ge",
+            "Paper.CoherentFitting.memorization_frobenius_delay_lower_bound",
+            "Paper.CoherentFitting.convex_hull_dinh_invariant_curvature_lower_bound",
+            "Paper.CoherentFitting.skewed_covariance_four_unit_relu_counterexample",
+            "Paper.CoherentFitting.deep_relu_tent_counterexample",
+            "Paper.CoherentFitting.tanh_boxcar_counterexample",
+            "Paper.CoherentFitting.convex_hull_tanh_crossing_omega_r4",
+            "Paper.CoherentFitting.dinhRescale_vanillaCESGDTraj_conj",
+            "Paper.CoherentFitting.relu_one_step_dipole_gate_extinction",
+            "Paper.CoherentFitting.super_eos_finite_step_expulsion",
+            "Paper.CoherentFitting.shared_stage0PermFixed_step_invariant",
+            "Paper.CoherentFitting.sharedInitParams_fullRankFirstLayer",
+            "Paper.CoherentFitting.witnessA_prob_ge_89_div_100",
+            "Paper.CoherentFitting.witnessB_dinh_conjugacy",
+            "Paper.CoherentFitting.oddSignGauge_vanillaLogits_and_traj_equivariant",
+            "Paper.CoherentFitting.dinhScaleParams_tanh_layerwise_conj",
+            "Paper.CoherentFitting.dinhTanh_2L_uniform_envelope_and_gronwall",
+            "Paper.CoherentFitting.tanh_input_heavy_saturation_converse",
+            "Paper.CoherentFitting.tanh_noBias_antipodal_margin_nonpos",
+            "Paper.CoherentFitting.tanhBiasShifted_centered_xor_curvature",
+            "Paper.CoherentFitting.tanh_affine_quartet_small_c_collapse",
+            "Paper.CoherentFitting.discrete_stage_sharpening_Lge3_two_phase",
+            "Paper.CoherentFitting.multilayer_shared_trunk_relay_window",
+            "Paper.CoherentFitting.unbalanced_collapse_Leff2",
+            "Paper.CoherentFitting.relu_noBias_oneStep_interlayer_conservation_breaking",
+            "Paper.CoherentFitting.vanillaLogits_lipschitz_product_and_amgm_floor",
+            "Paper.CoherentFitting.tanh_triangular_cascade_growth",
+            "Paper.CoherentFitting.stage0_gram_nuisance_suppression",
+            "Paper.CoherentFitting.anisotropic_twoLayer_valley_test_margin_transfer",
+            "Paper.CoherentFitting.arbitraryDepth_anisotropic_firstLayer_test_transfer",
+            "Paper.CoherentFitting.memorization_spike_fails_unseen_test_transfer",
+            "Paper.CoherentFitting.variance_minibatch_two_sided_tail_le",
+            "Paper.CoherentFitting.pair_softmax_self_damping_le"
           ],
           "experiments": [
             "exp143",
@@ -514,7 +574,6 @@
       "id": "vanilla",
       "title": "Canonical VanillaSetting (ReLU/tanh Finite-Depth MLP, Softmax CE & Plain Finite-Step SGD)",
       "latex": "paper/main.pdf",
-      "site_html": "lean.html",
       "lean_module": "lean/Paper/Math/Core/Base.lean",
       "statements": [
         {
@@ -537,16 +596,16 @@
   ],
   "experiments": {
     "exp139": {
-      "title": "Same-Function CC-Fiber Cancellation Tension tau_2(a) Scaling & EoS Contraction",
-      "paper_section": "Section 2.1",
+      "title": "Same-Function CC-Fiber Redundancy Tension tau_2(a) Scaling & EoS Contraction",
+      "paper_section": "Sections 2.1 & 4.1",
       "setting_yaml": "experiments/settings/01-exp139-cc-fiber-tau-eos.yaml",
       "script": "experiments/scripts/exp139_cancellation_tension_eos_phase_transition.py",
       "colab_notebook": "experiments/colab/exp139_colab.ipynb",
       "result_json": "experiments/results/exp139/result.json"
     },
     "exp140": {
-      "title": "Emergent Cancellation Tension Pinching from Standard Gaussian Initialization",
-      "paper_section": "Sections 2.1 & 2.5",
+      "title": "Emergent Redundancy Tension Pinching from Standard Gaussian Initialization",
+      "paper_section": "Sections 2.1, 3 & 4.1",
       "setting_yaml": "experiments/settings/02-exp140-emergent-tau-natural-sgd.yaml",
       "script": "experiments/scripts/exp140_emergent_cancellation_tension_natural_sgd.py",
       "colab_notebook": "experiments/colab/exp140_colab.ipynb",
@@ -554,7 +613,7 @@
     },
     "exp137": {
       "title": "Zero-WD Parameter-Hessian H_theta vs. Cross-Hessian M Principal-Subspace Lock-On",
-      "paper_section": "Sections 2.2 & 2.5",
+      "paper_section": "Sections 2.2, 3 & 4.2",
       "setting_yaml": "experiments/settings/03-exp137-hessian-cross-hessian-lockon.yaml",
       "script": "experiments/scripts/run_exp137.py",
       "colab_notebook": "experiments/colab/exp137_colab.ipynb",
@@ -562,7 +621,7 @@
     },
     "exp136": {
       "title": "Zero-WD Non-ResNet Joint (H_theta, M) EoS Horizontal Glide & 5-Rung Holonomy",
-      "paper_section": "Sections 2.2-2.3 & 2.5",
+      "paper_section": "Sections 2.2-2.3 & 4.2-4.3",
       "setting_yaml": "experiments/settings/04-exp136-cross-arch-data-opt-holonomy.yaml",
       "script": "experiments/scripts/run_exp136.py",
       "colab_notebook": "experiments/colab/exp136_colab.ipynb",
@@ -570,7 +629,7 @@
     },
     "exp142": {
       "title": "Fixed-Laplacian L_U Multiscale Dirichlet Energy & Label Coarsening",
-      "paper_section": "Section 2.4",
+      "paper_section": "Sections 2.4 & 4.4",
       "setting_yaml": "experiments/settings/05-exp142-fixed-laplacian-label-coarsening.yaml",
       "script": "experiments/scripts/exp142_ux_laplacian_hierarchy_label_coarsening.py",
       "colab_notebook": "experiments/colab/exp142_colab.ipynb",
@@ -578,7 +637,7 @@
     },
     "exp143": {
       "title": "5-Seed Capacity x N_train x Noise Two-Timescale Coherent Window",
-      "paper_section": "Section 2.5",
+      "paper_section": "Sections 3 & 4.4",
       "setting_yaml": "experiments/settings/06-exp143-clean-capacity-coherent-to-memorisation.yaml",
       "script": "experiments/scripts/exp143_clean_capacity_coherent_to_memorisation_5seed.py",
       "colab_notebook": "experiments/colab/exp143_colab.ipynb",
@@ -586,7 +645,7 @@
     },
     "exp144": {
       "title": "5-Seed 3-Level CIFAR-100 Wavefront + Squared-Loss & Step-Size Converses",
-      "paper_section": "Section 2.5",
+      "paper_section": "Sections 3 & 4.4",
       "setting_yaml": "experiments/settings/07-exp144-two-law-tau-holonomy-e2e.yaml",
       "script": "experiments/scripts/exp144_two_law_tau_holonomy_e2e.py",
       "colab_notebook": "experiments/colab/exp144_colab.ipynb",
@@ -594,7 +653,7 @@
     },
     "exp147": {
       "title": "5-Seed Zero-WD Single-Example (|B|=1) vs. Mini-Batch (|B|=64) Commutator Law",
-      "paper_section": "Section 2.3",
+      "paper_section": "Sections 2.3 & 4.5",
       "setting_yaml": "experiments/settings/08-exp147-wd0-single-vs-minibatch-commutator.yaml",
       "script": "experiments/scripts/exp147_wd0_pure_cnn_fnn_single_vs_minibatch_commutator.py",
       "colab_notebook": "experiments/colab/exp147_colab.ipynb",
@@ -602,7 +661,7 @@
     },
     "exp148": {
       "title": "5-Seed ReLU & tanh Sample-Size Overfit Trend (N={500..4000}) & M_stable_rank Crossover",
-      "paper_section": "Section 2.5",
+      "paper_section": "Sections 3 & 4.5",
       "setting_yaml": "experiments/settings/09-exp148-sample-size-overfit-trend-5seed.yaml",
       "script": "experiments/scripts/exp148_sample_size_overfit_trend_5seed.py",
       "colab_notebook": "experiments/colab/exp148_colab.ipynb",
@@ -610,7 +669,7 @@
     },
     "exp151": {
       "title": "5-Seed Unbiased Hutchinson Cross-Hessian Stable-Rank, Power-Iterated w_1(M) & Fixed-Quantile tau_2 Bridge",
-      "paper_section": "Sections 2.1-2.5",
+      "paper_section": "Sections 2.1-2.4, 3 & 4.5",
       "setting_yaml": "experiments/settings/10-exp151-unbiased-hutchinson-stablerank-and-power-w1-bridge.yaml",
       "script": "experiments/scripts/exp151_unbiased_hutchinson_stablerank_and_power_w1_bridge.py",
       "colab_notebook": "experiments/colab/exp151_colab.ipynb",
@@ -618,7 +677,7 @@
     },
     "exp149": {
       "title": "5-Seed Full-Dataset Large-Model Bridge Suite: Cross-Hessian Lock-On, EoS Glide & 5-Rung Holonomy (ReLU & tanh)",
-      "paper_section": "Sections 2.2-2.3 & 2.5",
+      "paper_section": "Sections 2.2-2.3, 3 & 4.6",
       "setting_yaml": "experiments/settings/11-exp149-5seed-fulldata-large-bridge-eos-holonomy.yaml",
       "script": "experiments/scripts/exp149_5seed_fulldata_large_bridge_eos_holonomy.py",
       "colab_notebook": "experiments/colab/exp149_colab.ipynb",
@@ -626,7 +685,7 @@
     },
     "exp150": {
       "title": "5-Seed Full-Dataset Sub-EoS PlainCNN6_relu Companion Bridge Suite (lr=0.01, wd=0, mom=0)",
-      "paper_section": "Sections 2.2-2.3 & 2.5",
+      "paper_section": "Sections 2.2-2.3, 3 & 4.6",
       "setting_yaml": "experiments/settings/12-exp150-5seed-fulldata-plaincnn6-relu-subeos-bridge.yaml",
       "script": "experiments/scripts/exp150_5seed_fulldata_plaincnn6_relu_subeos_bridge.py",
       "colab_notebook": "experiments/colab/exp150_colab.ipynb",
@@ -634,7 +693,7 @@
     },
     "exp152": {
       "title": "Single-Architecture Dual-Regime Memorization Phase Portrait & Unsaturated Parameter-Jacobian Capacity",
-      "paper_section": "Sections 2.5 & 3.5",
+      "paper_section": "Sections 3 & 4.5",
       "setting_yaml": "experiments/settings/13-exp152-memorization-phase-portrait-unsaturated-capacity.yaml",
       "script": "experiments/scripts/exp152_memorization_phase_portrait_unsaturated_capacity.py",
       "colab_notebook": "experiments/colab/exp152_colab.ipynb",
@@ -642,7 +701,7 @@
     },
     "exp153": {
       "title": "Genuine Sub-EoS Valley Holonomy, Exact 50:50 Balanced 3-Tier CIFAR-100 Hierarchy & Multi-LR CE vs. MSE Sweep",
-      "paper_section": "Sections 2.3-2.5 & 3.4",
+      "paper_section": "Sections 2.3-2.4, 3 & 4.4",
       "setting_yaml": "experiments/settings/14-exp153-genuine-subeos-valley-holonomy-balanced-hierarchy.yaml",
       "script": "experiments/scripts/exp153_genuine_subeos_valley_holonomy_balanced_hierarchy.py",
       "colab_notebook": "experiments/colab/exp153_colab.ipynb",

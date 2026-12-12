@@ -4,7 +4,7 @@ setting_id: 01-exp139-cc-fiber-tau-eos
 exp_id: exp139
 slug: cc-fiber-tau-eos
 paper_id: 00-coherent
-paper_section: '2.1 Architecture: Kronecker Structure and Cancellation Tension'
+paper_section: '2.1 & 4.1: Architecture (Kronecker Structure and Redundancy Tension) & Redundancy-Fiber Scaling'
 group: A_user_usable_core
 run_status: done
 audit_verdict: CLEAN

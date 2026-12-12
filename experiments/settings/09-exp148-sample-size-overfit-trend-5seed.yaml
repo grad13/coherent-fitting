@@ -4,8 +4,7 @@ setting_id: '09-exp148-sample-size-overfit-trend-5seed'
 exp_id: exp148
 slug: sample-size-overfit-trend-5seed
 paper_id: 00-coherent
-paper_section: 2.4 Coherent Fitting Process (Sample-Size Sweep N_train={500,1000,2000,4000}
-  & Phase-Plane Overfit Trend, 5-Seed ReLU & tanh)
+paper_section: '3 & 4.5: Sample-Size Sweep N_train={500,1000,2000,4000} & Width-Invariance Trend (5-Seed ReLU & tanh)'
 group: D_extra_thorough_scaleup
 run_status: completed (600 runs across 3 shards, 0 diverged)
 audit_verdict: CLEAN_DESIGN

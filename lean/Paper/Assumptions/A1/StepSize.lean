@@ -5,8 +5,8 @@ public import Paper.Assumptions.A1.LocalSmoothness
 /-!
 # Paper.Assumptions.A1.StepSize — Standing Assumption (A1)
 
-Non-catapult step size (`0 < η < η_cat`, `η_cat * lam_w ≤ 2`, additive Taylor dominance
-`hhol_dom`) extending `Paper.Assumptions.A1.LocalSmoothness` (7 + 5 = 12 fields total).
+Non-catapult step size (`0 < η < η_cat`, `η_cat * lam_w ≤ 2`) extending
+`Paper.Assumptions.A1.LocalSmoothness` (7 + 4 = 11 fields total).
 `D_max` is derived as a pure `def` (`setting.opt.η * arch.derivedStepGradCap`).
 Depends only on Layer 0 + `A2`. Contains **zero** proofs.
 -/
@@ -20,8 +20,7 @@ noncomputable section
 set_option autoImplicit false
 
 /-- **Standing Assumption (A1): Non-Catapult Step Size (`0 < η < η_cat`) & Sub-EoS Regularity**:
-Extends `LocalSmoothness` (7 fields) with 5 step-size and additive Taylor dominance fields
-(12 fields total). -/
+Extends `LocalSmoothness` (7 fields) with 4 step-size fields (11 fields total). -/
 structure StandingAssumption1_StepSize
     (setting : VanillaSetting) {K : ℕ}
     (arch : VanillaStageArchitecture setting K)
@@ -31,9 +30,6 @@ structure StandingAssumption1_StepSize
   hη_pos : 0 < setting.opt.η
   hη_lt_cat : setting.opt.η < η_cat
   hcat_subEoS : ∀ s : Fin K, η_cat * lam_w s ≤ 2
-  hhol_dom : ∀ s : Fin K,
-    (2 * (arch.k_copy : ℝ) * R_taylor s / Real.sqrt (A2.E_min s)) ^ 2 <
-      1 - 1 / (arch.k_copy : ℝ)
 
 /-- Derived 1-step Euclidean displacement ceiling `D_max = η * arch.derivedStepGradCap` on
 `InParamBall` (pure `def`). -/

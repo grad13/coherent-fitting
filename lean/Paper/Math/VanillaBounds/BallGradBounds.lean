@@ -115,19 +115,23 @@ lemma vanillaActivations_sq_sum_le {cfg : VanillaModelConfig}
     have hb_le := (vanillaParamsToEuclid_layer_sq_le θ hθ i).2
     have hact_le : ∀ r : Fin (cfg.widths i.succ),
         (vanillaActivations cfg θ x i.succ r) ^ 2 ≤
-          (((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) + (θ i).b r) ^ 2 := by
+          (((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) +
+            biasFactor cfg * (θ i).b r) ^ 2 := by
       intro r
       unfold vanillaActivations
       rw [Fin.induction_succ]
       split_ifs
       · have h1 := vanillaActivation_abs_eval_le cfg.activation
-          (((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) + (θ i).b r)
-        calc (cfg.activation.eval (((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) + (θ i).b r)) ^ 2
-            = |cfg.activation.eval (((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) + (θ i).b r)| ^ 2 :=
+          (((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) + biasFactor cfg * (θ i).b r)
+        calc (cfg.activation.eval
+              (((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) + biasFactor cfg * (θ i).b r)) ^ 2
+            = |cfg.activation.eval
+                (((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) + biasFactor cfg * (θ i).b r)| ^ 2 :=
               (sq_abs _).symm
-          _ ≤ |((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) + (θ i).b r| ^ 2 :=
+          _ ≤ |((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) + biasFactor cfg * (θ i).b r| ^ 2 :=
               pow_le_pow_left₀ (abs_nonneg _) h1 2
-          _ = (((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) + (θ i).b r) ^ 2 := sq_abs _
+          _ = (((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) + biasFactor cfg * (θ i).b r) ^ 2 :=
+              sq_abs _
       · exact le_rfl
     have hdot_le : ∀ r : Fin (cfg.widths i.succ),
         ((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) ^ 2 ≤
@@ -151,12 +155,14 @@ lemma vanillaActivations_sq_sum_le {cfg : VanillaModelConfig}
             2 * (θ i).b r ^ 2 := by
       intro r
       have h2sq :
-          (((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) + (θ i).b r) ^ 2 ≤
+          (((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) + biasFactor cfg * (θ i).b r) ^ 2 ≤
             2 * ((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) ^ 2 +
-              2 * (θ i).b r ^ 2 := by
+              2 * (biasFactor cfg * (θ i).b r) ^ 2 := by
         nlinarith [sq_nonneg
-          (((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) - (θ i).b r)]
-      exact (hact_le r).trans (h2sq.trans (by linarith [hdot_le r]))
+          (((θ i).W r ⬝ᵥ vanillaActivations cfg θ x i.castSucc) - biasFactor cfg * (θ i).b r)]
+      have hb_sq : (biasFactor cfg * (θ i).b r) ^ 2 ≤ (θ i).b r ^ 2 := by
+        rw [mul_pow]; exact mul_le_of_le_one_left (sq_nonneg _) (biasFactor_sq_le_one cfg)
+      exact (hact_le r).trans (h2sq.trans (by linarith [hdot_le r, hb_sq]))
     calc ∑ r : Fin (cfg.widths i.succ), (vanillaActivations cfg θ x i.succ r) ^ 2
         ≤ ∑ r : Fin (cfg.widths i.succ),
             (2 * (∑ c : Fin (cfg.widths i.castSucc), (θ i).W r c ^ 2) *
@@ -294,12 +300,12 @@ theorem vanillaEuclidMiniBatchCEGrad_norm_le_on_ball
       rw [euclidSpace_norm_sq_eq_sum, Fintype.sum_sigma]
       refine Finset.sum_le_sum fun i _ => ?_
       rw [Fintype.sum_sum_type, Fintype.sum_prod_type]
-      have hlayer_eq :
+      have hlayer_le :
           (∑ r : Fin (setting.model.widths i.succ),
               ∑ c : Fin (setting.model.widths i.castSucc),
                 ((vanillaSampleCEGrad setting idx θ i).W r c) ^ 2) +
             ∑ r : Fin (setting.model.widths i.succ),
-              ((vanillaSampleCEGrad setting idx θ i).b r) ^ 2 =
+              ((vanillaSampleCEGrad setting idx θ i).b r) ^ 2 ≤
           (∑ r : Fin (setting.model.widths i.succ),
               (vanillaBackpropSensitivities setting.model θ x δ_out i r) ^ 2) *
             ((∑ c : Fin (setting.model.widths i.castSucc),
@@ -324,19 +330,38 @@ theorem vanillaEuclidMiniBatchCEGrad_norm_le_on_ball
               vanillaActivations setting.model θ x i.castSucc c) ^ 2 = _
             ring
           simp_rw [hpt, ← Finset.sum_mul]
-        have hb_eq :
+        have hb_le :
             ∑ r : Fin (setting.model.widths i.succ),
-              ((vanillaSampleCEGrad setting idx θ i).b r) ^ 2 =
+              ((vanillaSampleCEGrad setting idx θ i).b r) ^ 2 ≤
             ∑ r : Fin (setting.model.widths i.succ),
-              (vanillaBackpropSensitivities setting.model θ x δ_out i r) ^ 2 := rfl
-        rw [hW_eq, hb_eq]
-        ring
+              (vanillaBackpropSensitivities setting.model θ x δ_out i r) ^ 2 := by
+          refine Finset.sum_le_sum fun r _ => ?_
+          change (biasFactor setting.model *
+              vanillaBackpropSensitivities setting.model θ x δ_out i r) ^ 2 ≤ _
+          rw [mul_pow]
+          exact mul_le_of_le_one_left (sq_nonneg _) (biasFactor_sq_le_one setting.model)
+        calc (∑ r : Fin (setting.model.widths i.succ),
+                ∑ c : Fin (setting.model.widths i.castSucc),
+                  ((vanillaSampleCEGrad setting idx θ i).W r c) ^ 2) +
+              ∑ r : Fin (setting.model.widths i.succ),
+                ((vanillaSampleCEGrad setting idx θ i).b r) ^ 2
+            ≤ (∑ r : Fin (setting.model.widths i.succ),
+                  (vanillaBackpropSensitivities setting.model θ x δ_out i r) ^ 2) *
+                (∑ c : Fin (setting.model.widths i.castSucc),
+                  (vanillaActivations setting.model θ x i.castSucc c) ^ 2) +
+              ∑ r : Fin (setting.model.widths i.succ),
+                (vanillaBackpropSensitivities setting.model θ x δ_out i r) ^ 2 :=
+              add_le_add (le_of_eq hW_eq) hb_le
+          _ = (∑ r : Fin (setting.model.widths i.succ),
+                  (vanillaBackpropSensitivities setting.model θ x δ_out i r) ^ 2) *
+                ((∑ c : Fin (setting.model.widths i.castSucc),
+                  (vanillaActivations setting.model θ x i.castSucc c) ^ 2) + 1) := by ring
       change (∑ r : Fin (setting.model.widths i.succ),
           ∑ c : Fin (setting.model.widths i.castSucc),
             ((vanillaSampleCEGrad setting idx θ i).W r c) ^ 2) +
         ∑ r : Fin (setting.model.widths i.succ),
           ((vanillaSampleCEGrad setting idx θ i).b r) ^ 2 ≤ _
-      rw [hlayer_eq]
+      refine hlayer_le.trans ?_
       have hact := vanillaActivations_sq_sum_le θ hθ_par x hx_sq i.castSucc
       have hsens := vanillaBackpropSensitivities_sq_sum_le θ hθ_par x δ_out hδ_out_sq i
       have hact1 :

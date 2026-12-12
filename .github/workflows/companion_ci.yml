@@ -1,4 +1,4 @@
-name: Companion Site & Colab Suite Verified
+name: Experiment & Colab Suite Verified
 
 on:
   push:
@@ -8,53 +8,11 @@ on:
 
 jobs:
   verify-companion:
-    name: Audit Companion HTML Links, Manifest-Driven 3-Part Experiments, and Colab Notebooks
+    name: Audit Manifest-Driven 3-Part Experiments, Colab Notebooks, and Zero-Leak Bundle
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Verify companion site links & anchors (docs/)
-        run: |
-          python3 - <<'PY'
-          import json
-          import re
-          from pathlib import Path
-
-          manifest = json.loads(Path("manifest.json").read_text(encoding="utf-8"))
-          docs = Path("docs")
-          html_files = sorted(docs.glob("*.html"))
-          assert len(html_files) >= 1, f"Expected >= 1 HTML page in docs/, found {len(html_files)}"
-
-          expected_pages = {"index.html", "lean.html", "experiments.html", "related.html", "faq.html"}
-          for ch in manifest.get("chapters", []):
-              if ch.get("site_html"):
-                  expected_pages.add(Path(ch["site_html"]).name)
-          present_names = {p.name for p in html_files}
-          missing_pages = sorted(expected_pages - present_names)
-          assert not missing_pages, f"Missing expected companion HTML pages in docs/: {missing_pages}"
-
-          broken = []
-          checked = 0
-          for html_file in html_files:
-              txt = html_file.read_text(encoding="utf-8")
-              for m in re.finditer(r'(?:href|src)="([^"#?]*)(?:#([^"]*))?"', txt):
-                  target, anchor = m.group(1), m.group(2)
-                  if not target and not anchor:
-                      continue
-                  if target.startswith(("http://", "https://", "mailto:", "data:", "javascript:")):
-                      continue
-                  checked += 1
-                  tp = (docs / target).resolve() if target else html_file.resolve()
-                  if not tp.exists():
-                      broken.append((html_file.name, target))
-                  elif anchor and tp.suffix == ".html":
-                      ttxt = tp.read_text(encoding="utf-8")
-                      if f'id="{anchor}"' not in ttxt and f"id='{anchor}'" not in ttxt:
-                          broken.append((html_file.name, f"{target}#{anchor}"))
-          assert not broken, f"Broken links/anchors in docs/: {broken[:10]}"
-          print(f"Companion site link audit PASS: {checked} links/anchors across {len(html_files)} pages, 0 broken.")
-          PY
 
       - name: Audit 3-Part Experiment Standard (manifest.json + YAML + Colab Notebook + Scripts)
         run: |
@@ -160,3 +118,94 @@ jobs:
               f"{len(nbs)} Colab notebooks ({code_cells} code cells), and {len(scripts)} scripts verified."
           )
           PY
+
+  deploy-pdf-pages:
+    name: Publish Direct PDF & X Preview Card to GitHub Pages
+    needs: verify-companion
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: "pages"
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Stage direct PDF and X summary_large_image card
+        run: |
+          python3 - <<'PY'
+          import html
+          import json
+          import os
+          import shutil
+          from pathlib import Path
+
+          manifest = json.loads(Path("manifest.json").read_text(encoding="utf-8"))
+          repo = os.environ.get("GITHUB_REPOSITORY", manifest.get("github_repo", "grad13/coherent-fitting"))
+          owner, name = (repo.split("/", 1) if "/" in repo else ("grad13", "coherent-fitting"))
+          base_url = f"https://{owner}.github.io/{name}"
+          title = html.escape(manifest["title"])
+          author = html.escape(manifest.get("author", "Takuo Hamaguchi"))
+          desc = html.escape(
+              f"{manifest['title']} — {manifest.get('author', 'Takuo Hamaguchi')} ({manifest.get('year', 2026)}). "
+              "Manuscript PDF, standalone Lean 4 formalization (0 sorry), and empirical reproduction suite."
+          )
+
+          out = Path("/tmp/gh-pages-pdf")
+          out.mkdir(parents=True, exist_ok=True)
+          shutil.copy2("paper/main.pdf", out / "paper.pdf")
+          card_img = Path("paper/preview/x-card.png")
+          if not card_img.is_file():
+              card_img = Path("paper/preview/page-01.png")
+          img_meta = ""
+          if card_img.is_file():
+              shutil.copy2(card_img, out / card_img.name)
+              img_url = f"{base_url}/{card_img.name}"
+              img_meta = (
+                  f'  <meta property="og:image" content="{img_url}">\n'
+                  f'  <meta name="twitter:image" content="{img_url}">\n'
+              )
+
+          index_html = f"""<!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <title>{title}</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta property="og:type" content="article">
+            <meta property="og:title" content="{title}">
+            <meta property="og:description" content="{desc}">
+            <meta property="og:url" content="{base_url}/">
+            <meta name="twitter:card" content="summary_large_image">
+            <meta name="twitter:title" content="{title}">
+            <meta name="twitter:description" content="{desc}">
+          {img_meta}  <meta http-equiv="refresh" content="0; url=paper.pdf">
+            <script>window.location.replace("paper.pdf");</script>
+          </head>
+          <body style="font-family:system-ui,-apple-system,sans-serif;padding:2rem;text-align:center;">
+            <p>Opening <a href="paper.pdf"><strong>{title}</strong> (PDF)</a> by {author}&hellip;</p>
+          </body>
+          </html>
+          """
+          (out / "index.html").write_text(index_html.strip() + "\n", encoding="utf-8")
+          (out / ".nojekyll").write_text("", encoding="utf-8")
+          PY
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/gh-pages-pdf
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

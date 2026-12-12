@@ -4,8 +4,7 @@ setting_id: 06-exp143-clean-capacity-coherent-to-memorisation
 exp_id: exp143
 slug: clean-capacity-coherent-to-memorisation
 paper_id: 00-coherent
-paper_section: 2.4 Coherent Fitting Process (Capacity & dataset-size coherent -> memorization
-  sweep)
+paper_section: '3 & 4.4: Coherent Fitting Process (Two-Timescale Coherent -> Memorization Window)'
 group: B_added_pure_zero_confound
 run_status: done (135/135 runs completed; 8235 metric & curve rows; 0 diverged; S0
   = 0.0 PASS)

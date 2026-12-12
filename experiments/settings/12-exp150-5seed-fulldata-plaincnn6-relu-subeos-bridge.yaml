@@ -4,7 +4,7 @@ setting_id: '12-exp150-5seed-fulldata-plaincnn6-relu-subeos-bridge'
 exp_id: exp150
 slug: 5seed-fulldata-plaincnn6-relu-subeos-bridge
 paper_id: 00-coherent
-paper_section: '2.2 & 2.4: Zero-WD Large-Model Sub-EoS PlainCNN6_relu Companion Bridge (5-Seed Full-Dataset lr=0.01)'
+paper_section: '2.2-2.3, 3, & 4.6: Zero-WD Large-Model Sub-EoS PlainCNN6_relu Companion Bridge (5-Seed Full-Dataset lr=0.01)'
 group: D_extra_thorough_scaleup
 run_status: completed (20/20 runs, 0/20 diverged, max S0 = 0.00e+00, 4/4 controls PASS, H0_rejected)
 audit_verdict: H0_rejected

@@ -7,7 +7,7 @@ exp_id: exp153
 slug: genuine-subeos-valley-holonomy-balanced-hierarchy
 scale: middle
 paper_id: 00-coherent
-paper_section: '2.3-2.5 & 3.4: Genuine Sub-EoS Valley Holonomy, Exact 50:50 Balanced 3-Tier CIFAR-100 Hierarchy & Multi-LR CE vs. MSE Sweep'
+paper_section: '2.3-2.4, 3, & 4.4: Genuine Sub-EoS Valley Holonomy, Exact 50:50 Balanced 3-Tier CIFAR-100 Hierarchy & Multi-LR CE vs. MSE Sweep'
 run_status: completed (120/120 runs across 6 shards, 0/100 non-high-MSE diverged, max S0 = 0.00e+00, 3/3 controls PASS)
 intent:
   positioning: >-

@@ -4,7 +4,7 @@ setting_id: 03-exp137-hessian-cross-hessian-lockon
 exp_id: exp137
 slug: hessian-cross-hessian-lockon
 paper_id: 00-coherent
-paper_section: '2.2 Bridge: Cross-Hessian Coupling'
+paper_section: '2.2, 3, & 4.2: Cross-Hessian Coupling & Subspace Alignment'
 group: A_user_usable_core
 run_status: done
 audit_verdict: CLEAN_SLICE_APPLIED

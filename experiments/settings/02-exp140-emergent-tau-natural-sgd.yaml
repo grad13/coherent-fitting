@@ -4,7 +4,7 @@ setting_id: 02-exp140-emergent-tau-natural-sgd
 exp_id: exp140
 slug: emergent-tau-natural-sgd
 paper_id: 00-coherent
-paper_section: 2.1 Architecture / 2.4 Coherent Fitting (Natural-init emergent tau_2)
+paper_section: '2.1, 3, & 4.1: Natural-Init Emergent tau_2'
 group: B_added_pure_zero_confound
 run_status: done
 audit_verdict: CLEAN

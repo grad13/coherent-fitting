@@ -4,7 +4,7 @@ setting_id: '11-exp149-5seed-fulldata-large-bridge-eos-holonomy'
 exp_id: exp149
 slug: 5seed-fulldata-large-bridge-eos-holonomy
 paper_id: 00-coherent
-paper_section: '2.2 & 2.4: Zero-WD Large-Model Bridge — Cross-Hessian Lock-On, EoS Glide & 5-Rung Holonomy (5-Seed Full-Dataset ReLU & tanh)'
+paper_section: '2.2-2.3, 3, & 4.6: Zero-WD Large-Model Bridge — Cross-Hessian Lock-On, EoS Glide & 5-Rung Holonomy (5-Seed Full-Dataset ReLU & tanh)'
 group: D_extra_thorough_scaleup
 run_status: 'completed (125/125 active runs across 4 shards; 15 non-CIFAR10 PlainCNN6_relu lr=0.03 runs superseded by companion exp150; 0/100 non-ReLU-CNN diverged, max S0 = 0.00e+00)'
 audit_verdict: H0_rejected

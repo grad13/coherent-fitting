@@ -125,9 +125,10 @@ lemma vanillaActivations_diff_sq_sum_le {cfg : VanillaModelConfig}
       ∑ c : Fin (cfg.widths i.castSucc), (θ₁ i).W r c * (h₁ c - h₂ c)
     let B : Fin (cfg.widths i.succ) → ℝ := fun r =>
       (∑ c : Fin (cfg.widths i.castSucc), ((θ₁ i).W r c - (θ₂ i).W r c) * h₂ c) +
-        ((θ₁ i).b r - (θ₂ i).b r)
+        biasFactor cfg * ((θ₁ i).b r - (θ₂ i).b r)
     have haff_eq : ∀ r : Fin (cfg.widths i.succ),
-        ((θ₁ i).W r ⬝ᵥ h₁ + (θ₁ i).b r) - ((θ₂ i).W r ⬝ᵥ h₂ + (θ₂ i).b r) =
+        ((θ₁ i).W r ⬝ᵥ h₁ + biasFactor cfg * (θ₁ i).b r) -
+          ((θ₂ i).W r ⬝ᵥ h₂ + biasFactor cfg * (θ₂ i).b r) =
           A r + B r := by
       intro r
       dsimp [A, B, dotProduct]
@@ -209,6 +210,7 @@ lemma vanillaActivations_diff_sq_sum_le {cfg : VanillaModelConfig}
         intro r
         set S_W : ℝ := ∑ c : Fin (cfg.widths i.castSucc), ((θ₁ i).W r c - (θ₂ i).W r c) * h₂ c
         set Δb : ℝ := (θ₁ i).b r - (θ₂ i).b r
+        set Δb' : ℝ := biasFactor cfg * Δb
         set X : ℝ := ∑ c : Fin (cfg.widths i.castSucc), ((θ₁ i).W r c - (θ₂ i).W r c) ^ 2
         set Z : ℝ := ∑ c : Fin (cfg.widths i.castSucc), h₂ c ^ 2
         have hcs : S_W ^ 2 ≤ X * Z :=
@@ -216,22 +218,23 @@ lemma vanillaActivations_diff_sq_sum_le {cfg : VanillaModelConfig}
             (fun c => (θ₁ i).W r c - (θ₂ i).W r c) (fun c => h₂ c)
         have hX_nn : 0 ≤ X := Finset.sum_nonneg fun _ _ => sq_nonneg _
         have hZ_nn : 0 ≤ Z := Finset.sum_nonneg fun _ _ => sq_nonneg _
-        change (S_W + Δb) ^ 2 ≤ (X + Δb ^ 2) * (Z + 1)
-        rcases eq_or_lt_of_le hZ_nn with hZ0 | hZ_pos
-        · rw [← hZ0, mul_zero] at hcs
-          have hS0 : S_W = 0 := sq_eq_zero_iff.mp (le_antisymm hcs (sq_nonneg _))
-          rw [hS0, ← hZ0, zero_add, zero_add, mul_one]
-          linarith
-        · have hpoly : 0 ≤ (Z + 1) * (X * Z - S_W ^ 2) + (S_W - Z * Δb) ^ 2 :=
-            add_nonneg (mul_nonneg (by linarith) (sub_nonneg.mpr hcs)) (sq_nonneg _)
-          have hid : Z * ((X + Δb ^ 2) * (Z + 1) - (S_W + Δb) ^ 2) =
-              (Z + 1) * (X * Z - S_W ^ 2) + (S_W - Z * Δb) ^ 2 := by ring
-          rw [← hid] at hpoly
-          by_contra hlt
-          push Not at hlt
-          have hneg : Z * ((X + Δb ^ 2) * (Z + 1) - (S_W + Δb) ^ 2) < 0 :=
-            mul_neg_of_pos_of_neg hZ_pos (sub_neg.mpr hlt)
-          linarith
+        have h1 : (S_W + Δb') ^ 2 ≤ (X + Δb' ^ 2) * (Z + 1) := by
+          rcases eq_or_lt_of_le hZ_nn with hZ0 | hZ_pos
+          · rw [← hZ0, mul_zero] at hcs
+            have hS0 : S_W = 0 := sq_eq_zero_iff.mp (le_antisymm hcs (sq_nonneg _))
+            rw [hS0, ← hZ0, zero_add, zero_add, mul_one]; linarith
+          · have hpoly : 0 ≤ (Z + 1) * (X * Z - S_W ^ 2) + (S_W - Z * Δb') ^ 2 :=
+              add_nonneg (mul_nonneg (by linarith) (sub_nonneg.mpr hcs)) (sq_nonneg _)
+            have hid : Z * ((X + Δb' ^ 2) * (Z + 1) - (S_W + Δb') ^ 2) =
+                (Z + 1) * (X * Z - S_W ^ 2) + (S_W - Z * Δb') ^ 2 := by ring
+            rw [← hid] at hpoly
+            by_contra hlt; push Not at hlt
+            have hneg : Z * ((X + Δb' ^ 2) * (Z + 1) - (S_W + Δb') ^ 2) < 0 :=
+              mul_neg_of_pos_of_neg hZ_pos (sub_neg.mpr hlt)
+            linarith
+        have hΔb_sq : Δb' ^ 2 ≤ Δb ^ 2 := by
+          dsimp [Δb']; rw [mul_pow]; exact mul_le_of_le_one_left (sq_nonneg _) (biasFactor_sq_le_one cfg)
+        exact h1.trans (mul_le_mul_of_nonneg_right (add_le_add le_rfl hΔb_sq) (by linarith))
       have hlayer_diff :
           (∑ r : Fin (cfg.widths i.succ),
               ((∑ c : Fin (cfg.widths i.castSucc), ((θ₁ i).W r c - (θ₂ i).W r c) ^ 2) +
@@ -297,19 +300,12 @@ lemma vanillaActivations_diff_sq_sum_le {cfg : VanillaModelConfig}
       rfl
     have hnorm_sum_le :
         ‖v_A + v_B‖ ≤ vanillaActLipCoeff R_par R_x i.succ.val *
-          ‖vanillaParamsToEuclid θ₁ - vanillaParamsToEuclid θ₂‖ := by
-      calc ‖v_A + v_B‖
-          ≤ ‖v_A‖ + ‖v_B‖ := norm_add_le v_A v_B
-        _ ≤ R_par * (vanillaActLipCoeff R_par R_x i.val *
-              ‖vanillaParamsToEuclid θ₁ - vanillaParamsToEuclid θ₂‖) +
-            ‖vanillaParamsToEuclid θ₁ - vanillaParamsToEuclid θ₂‖ *
-              Real.sqrt (vanillaFwdSqBound R_par R_x i.val + 1) :=
-            add_le_add hvA_le hvB_le
-        _ = (R_par * vanillaActLipCoeff R_par R_x i.val +
-              Real.sqrt (vanillaFwdSqBound R_par R_x i.val + 1)) *
-            ‖vanillaParamsToEuclid θ₁ - vanillaParamsToEuclid θ₂‖ := by ring
-        _ = vanillaActLipCoeff R_par R_x i.succ.val *
-            ‖vanillaParamsToEuclid θ₁ - vanillaParamsToEuclid θ₂‖ := rfl
+          ‖vanillaParamsToEuclid θ₁ - vanillaParamsToEuclid θ₂‖ :=
+      (norm_add_le v_A v_B).trans ((add_le_add hvA_le hvB_le).trans_eq (by
+        change _ = (R_par * vanillaActLipCoeff R_par R_x i.val +
+          Real.sqrt (vanillaFwdSqBound R_par R_x i.val + 1)) *
+          ‖vanillaParamsToEuclid θ₁ - vanillaParamsToEuclid θ₂‖
+        ring))
     exact hsum_act_le.trans
       (hsum_AB_sq ▸ pow_le_pow_left₀ (norm_nonneg _) hnorm_sum_le 2)
 

@@ -104,7 +104,7 @@ def vanillaForwardActDeriv (cfg : VanillaModelConfig) (θ : VanillaParams cfg)
         ((θ i).W r c * dh_prev c +
           (if coord = ⟨i, Sum.inl (r, c)⟩ then (1 : ℝ) else 0) *
             vanillaActivations cfg θ x i.castSucc c)) +
-      (if coord = ⟨i, Sum.inr r⟩ then (1 : ℝ) else 0)
+      biasFactor cfg * (if coord = ⟨i, Sum.inr r⟩ then (1 : ℝ) else 0)
     if i.val < cfg.depth then
       fun r => cfg.activation.deriv (vanillaPreactivations cfg θ x i r) * daff r
     else daff
@@ -117,7 +117,7 @@ def vanillaForwardPreDeriv (cfg : VanillaModelConfig) (θ : VanillaParams cfg)
     ((θ i).W r c * vanillaForwardActDeriv cfg θ x coord i.castSucc c +
       (if coord = ⟨i, Sum.inl (r, c)⟩ then (1 : ℝ) else 0) *
         vanillaActivations cfg θ x i.castSucc c)) +
-  (if coord = ⟨i, Sum.inr r⟩ then (1 : ℝ) else 0)
+  biasFactor cfg * (if coord = ⟨i, Sum.inr r⟩ then (1 : ℝ) else 0)
 
 lemma vanillaActivations_succ_eq (cfg : VanillaModelConfig) (θ : VanillaParams cfg)
     (x : Fin (cfg.widths 0) → ℝ) (i : Fin (cfg.depth + 1)) (r : Fin (cfg.widths i.succ)) :
@@ -177,13 +177,13 @@ theorem hasDerivAt_vanillaActivations_perturb (cfg : VanillaModelConfig)
         simp only [vanillaPerturbParam_zero] at hmul
         exact hmul.congr_deriv (by ring)
       have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun c _ => hterm c
-      have htot := hsum.add (hasDerivAt_vanillaPerturbParam_b θ coord i r)
+      have htot := hsum.add ((hasDerivAt_vanillaPerturbParam_b θ coord i r).const_mul (biasFactor cfg))
       have hfun : (fun t : ℝ => vanillaPreactivations cfg (vanillaPerturbParam θ coord t) x i r) =
           fun t =>
             (∑ c : Fin (cfg.widths i.castSucc),
               (vanillaPerturbParam θ coord t i).W r c *
                 vanillaActivations cfg (vanillaPerturbParam θ coord t) x i.castSucc c) +
-            (vanillaPerturbParam θ coord t i).b r := by
+            biasFactor cfg * (vanillaPerturbParam θ coord t i).b r := by
         funext t; rfl
       rw [hfun]
       exact htot
@@ -222,7 +222,7 @@ private def layerCoordContrib (cfg : VanillaModelConfig) (θ : VanillaParams cfg
     δ i r * ∑ c : Fin (cfg.widths i.castSucc),
       (if coord = ⟨i, Sum.inl (r, c)⟩ then (1 : ℝ) else 0) * h i.castSucc c) +
   (∑ r : Fin (cfg.widths i.succ),
-    δ i r * (if coord = ⟨i, Sum.inr r⟩ then (1 : ℝ) else 0))
+    δ i r * (biasFactor cfg * if coord = ⟨i, Sum.inr r⟩ then (1 : ℝ) else 0))
 
 /-- Reverse-mode adjoint identity: the linear functional `∑_c δ_out c * ∂(logits c)/∂θ_{coord}`
 equals the `coord` entry of `vanillaBackpropGrad cfg θ x δ_out`. -/
@@ -289,12 +289,12 @@ theorem vanillaBackpropGrad_adjoint_eq (cfg : VanillaModelConfig)
         δ 0 r * ((∑ c : Fin (cfg.widths (0 : Fin (cfg.depth + 1)).castSucc),
           ((θ 0).W r c * dh (0 : Fin (cfg.depth + 1)).castSucc c +
             (if coord = ⟨0, Sum.inl (r, c)⟩ then (1 : ℝ) else 0) * h (0 : Fin (cfg.depth + 1)).castSucc c)) +
-          (if coord = ⟨0, Sum.inr r⟩ then (1 : ℝ) else 0)) =
+          biasFactor cfg * (if coord = ⟨0, Sum.inr r⟩ then (1 : ℝ) else 0)) =
       (∑ r : Fin (cfg.widths (0 : Fin (cfg.depth + 1)).succ),
         δ 0 r * ∑ c : Fin (cfg.widths (0 : Fin (cfg.depth + 1)).castSucc),
           (if coord = ⟨0, Sum.inl (r, c)⟩ then (1 : ℝ) else 0) * h (0 : Fin (cfg.depth + 1)).castSucc c) +
       (∑ r : Fin (cfg.widths (0 : Fin (cfg.depth + 1)).succ),
-        δ 0 r * (if coord = ⟨0, Sum.inr r⟩ then (1 : ℝ) else 0))
+        δ 0 r * (biasFactor cfg * (if coord = ⟨0, Sum.inr r⟩ then (1 : ℝ) else 0)))
     simp_rw [hdh0, mul_zero, zero_add, mul_add, Finset.sum_add_distrib]
   have htelescope : ∀ k : Fin (cfg.depth + 1),
       ∑ r : Fin (cfg.widths k.succ), δ k r * dz k r =
@@ -378,7 +378,7 @@ theorem vanillaBackpropGrad_adjoint_eq (cfg : VanillaModelConfig)
       dsimp [layerCoordContrib, vanillaParamsToEuclid, vanillaBackpropGrad, δ, h]
       have hb0 : ∑ r : Fin (cfg.widths i₀.succ),
           vanillaBackpropSensitivities cfg θ x δ_out i₀ r *
-            (if (⟨i₀, Sum.inl (r₀, c₀)⟩ : VanillaParamIdx cfg) = ⟨i₀, Sum.inr r⟩ then (1 : ℝ) else 0) = 0 := by
+            (biasFactor cfg * (if (⟨i₀, Sum.inl (r₀, c₀)⟩ : VanillaParamIdx cfg) = ⟨i₀, Sum.inr r⟩ then (1 : ℝ) else 0)) = 0 := by
         refine Finset.sum_eq_zero fun r _ => ?_; simp
       rw [hb0, add_zero]
       rw [Finset.sum_eq_single r₀]
@@ -403,7 +403,7 @@ theorem vanillaBackpropGrad_adjoint_eq (cfg : VanillaModelConfig)
         refine Finset.sum_eq_zero fun r _ => ?_; simp
       rw [hW0, zero_add]
       rw [Finset.sum_eq_single r₀]
-      · simp
+      · simp; ring
       · intro r _ hr; simp [hr.symm]
       · intro hr0; exact absurd (Finset.mem_univ r₀) hr0
   · intro j _ hj

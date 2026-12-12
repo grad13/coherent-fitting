@@ -9,6 +9,14 @@ public import Paper.Math.Splitting.KronDoubleSuppression
 public import Paper.Derived.StageDriftDerivation
 public import Paper.Derived.InterlockingLimitCollapse
 public import Paper.Derived.TubeGeneralization
+public import Paper.Derived.DinhLayerwiseConjugacy
+public import Paper.Derived.TanhDinhConjugacy
+public import Paper.Derived.TanhNonlinearityWindow
+public import Paper.Derived.MultilayerTrunkRelay
+public import Paper.Derived.MultilayerStageSharpening
+public import Paper.Derived.StageTubeMemorizationBarrier
+public import Paper.Derived.MemorizationTrichotomy
+public import Paper.Derived.AnisotropicTestTransfer
 import Mathlib.Tactic
 
 /-!
@@ -71,9 +79,7 @@ theorem ch5_general_four_assumptions_stage_relaxation_and_snr
     -- (1) Chapter 1: Phase-0 cone alignment & τ_k pinch (key trajectory & alignment laws)
     (0 < Paper.Ch1.warmupHorizon (arch.r_loc θ₀) A3.r_act η
         A4.a_min ‖arch.b_coh‖ A4.ξ_bar A3.γ_target ∧
-      A3.M_unpinched <
-        Paper.Ch1.pinchRadius arch.k_copy η A3.lam_w0
-          (4 * (arch.δ_tube 0) ^ 2) A3.E0_init ∧
+      A3.M_unpinched + 1 / (arch.k_copy : ℝ) < 2 / (η * A3.lam_w0) ∧
       (∀ (θ : VanillaParams setting.model) (j : Fin arch.k_copy),
         arch.InAllCorridors θ →
         (∀ s : Fin K, arch.stageMarginObs s θ < arch.γ₀) →
@@ -214,6 +220,91 @@ abbrev unified_single_trajectory_multistage_condensation :=
 (`interlocking_three_limit_collapse_and_passive_tube_trilemma`). -/
 abbrev ch5_interlocking_three_limit_collapse_and_passive_tube_trilemma :=
   @interlocking_three_limit_collapse_and_passive_tube_trilemma
+
+/-- Direct Chapter-5 re-export of the `a^K`-centered `k → ∞` stage-dissolution theorem
+(`infinite_width_k_symmetric_freeze_or_meanfield_stage_dissolution`). -/
+abbrev ch5_infinite_width_k_symmetric_freeze_or_meanfield_stage_dissolution :=
+  @infinite_width_k_symmetric_freeze_or_meanfield_stage_dissolution
+
+/-- **Tension-Ceiling Lock & Cross-Entropy Unlock Theorem (`ce_saturation_unlocks_tension_gated_split_vs_mse_lock`)**:
+Direct causal bridge between the `2 / (η * lam_w)` Cancellation-Tension ceiling and stage unlocking
+on the 2-copy CC fiber `𝒜_2 = {a : Fin 2 → ℝ | a 0 + a 1 = 1}`:
+1. **Exact 2-copy tension identity**: For every `a ∈ 𝒜_2`,
+   `a 0 ^ 2 + a 1 ^ 2 = 1 / 2 + (a 0 - a 1) ^ 2 / 2`.
+2. **Pre-saturation lock**: For step size `η` in the gating window
+   `2 / (lam_pre * (1 / 2 + δ_split ^ 2 / 2)) < η ≤ 4 / lam_pre`, symmetric sharing
+   `a^K = (1/2, 1/2)` is linearly stable (`η * τ_2(a^K) * lam_pre ≤ 2`), whereas **every**
+   split allocation with `δ_split ≤ |a 0 - a 1|` is locked above the stability ceiling
+   (`2 < η * τ_2(a) * lam_pre`).
+3. **Cross-entropy `e^{-γ₀}` unlock**: Once coarse margin `γ₀ > 0` attenuates coarse curvature to
+   `lam_post ≤ lam_pre * ceFisherWeight γ₀` (or `lam_post ≤ lam_pre * exp (-γ₀)`) satisfying
+   `η * (1 / 2 + δ_split ^ 2 / 2) * lam_pre * exp (-γ₀) ≤ 2`, the split allocation
+   `a_split = ((1 + δ_split)/2, (1 - δ_split)/2) ∈ 𝒜_2` achieves `|a_split 0 - a_split 1| = δ_split`
+   **and becomes linearly stable** (`η * τ_2(a_split) * lam_post ≤ 2`).
+4. **Squared-loss permanent lock**: Under constant squared-loss Hessian weight
+   `deriv (deriv (sqLoss y_sq)) f_sq = 1` (`lam_mse = lam_pre * 1`), every split allocation with
+   `δ_split ≤ |a 0 - a 1|` remains strictly locked (`2 < η * τ_2(a) * lam_mse`) at every margin `γ₀`. -/
+theorem ce_saturation_unlocks_tension_gated_split_vs_mse_lock
+    {η lam_pre δ_split : ℝ}
+    (hη : 0 < η) (hlam : 0 < lam_pre) (hδ : 0 < δ_split)
+    (hη_lo : 2 / (lam_pre * (1 / 2 + δ_split ^ 2 / 2)) < η)
+    (hη_hi : η ≤ 4 / lam_pre) :
+    let aK : Fin 2 → ℝ := fun _ => 1 / 2
+    let aSplit : Fin 2 → ℝ := fun j => if j = 0 then (1 + δ_split) / 2 else (1 - δ_split) / 2
+    -- (1) Exact 2-copy CC-fiber tension identity
+    (∀ a : Fin 2 → ℝ, a 0 + a 1 = 1 →
+      ∑ j : Fin 2, a j ^ 2 = 1 / 2 + (a 0 - a 1) ^ 2 / 2) ∧
+    -- (2) Pre-saturation: symmetric sharing is stable while every `≥ δ_split` split is locked
+    ((aK 0 + aK 1 = 1 ∧ η * (∑ j : Fin 2, aK j ^ 2) * lam_pre ≤ 2) ∧
+      (∀ a : Fin 2 → ℝ, a 0 + a 1 = 1 → δ_split ≤ |a 0 - a 1| →
+        2 < η * (∑ j : Fin 2, a j ^ 2) * lam_pre)) ∧
+    -- (3) Post-saturation CE `e^{-γ₀}` attenuation unlocks `aSplit`
+    (aSplit 0 + aSplit 1 = 1 ∧ |aSplit 0 - aSplit 1| = δ_split ∧
+      ∀ {γ₀ lam_post : ℝ}, lam_post ≤ lam_pre * Real.exp (-γ₀) →
+        η * (1 / 2 + δ_split ^ 2 / 2) * lam_pre * Real.exp (-γ₀) ≤ 2 →
+        η * (∑ j : Fin 2, aSplit j ^ 2) * lam_post ≤ 2) ∧
+    -- (4) Squared loss keeps constant unit Hessian weight and never unlocks
+    (∀ (y_sq f_sq _γ₀ : ℝ) (a : Fin 2 → ℝ), a 0 + a 1 = 1 → δ_split ≤ |a 0 - a 1| →
+      deriv (deriv (Paper.Ch5.sqLoss y_sq)) f_sq = 1 ∧
+      2 < η * (∑ j : Fin 2, a j ^ 2) * (lam_pre * deriv (deriv (Paper.Ch5.sqLoss y_sq)) f_sq)) := by
+  intro aK aSplit
+  have hτ_id : ∀ a : Fin 2 → ℝ, a 0 + a 1 = 1 →
+      ∑ j : Fin 2, a j ^ 2 = 1 / 2 + (a 0 - a 1) ^ 2 / 2 := fun a ha => by
+    rw [Fin.sum_univ_two]
+    have ha1 : a 1 = 1 - a 0 := by linarith
+    rw [ha1]; ring
+  have hdenom_pos : 0 < lam_pre * (1 / 2 + δ_split ^ 2 / 2) := by positivity
+  have hlock_core : 2 < η * (1 / 2 + δ_split ^ 2 / 2) * lam_pre := by
+    have h1 := (div_lt_iff₀ hdenom_pos).mp hη_lo
+    linarith
+  have hlock_any : ∀ a : Fin 2 → ℝ, a 0 + a 1 = 1 → δ_split ≤ |a 0 - a 1| →
+      2 < η * (∑ j : Fin 2, a j ^ 2) * lam_pre := fun a ha hsplit => by
+    rw [hτ_id a ha]
+    have hsq : δ_split ^ 2 ≤ (a 0 - a 1) ^ 2 := by
+      have h2 : δ_split ^ 2 ≤ |a 0 - a 1| ^ 2 := sq_le_sq' (by linarith [abs_nonneg (a 0 - a 1)]) hsplit
+      simpa [sq_abs] using h2
+    have hτ_ge : 1 / 2 + δ_split ^ 2 / 2 ≤ 1 / 2 + (a 0 - a 1) ^ 2 / 2 := by linarith
+    have hmul := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hτ_ge hη.le) hlam.le
+    linarith
+  refine ⟨hτ_id, ⟨⟨by dsimp [aK]; norm_num, ?_⟩, hlock_any⟩, ⟨?_, ?_, ?_⟩, ?_⟩
+  · rw [Fin.sum_univ_two]; dsimp [aK]
+    have h1 : η * lam_pre ≤ 4 := (le_div_iff₀ hlam).mp hη_hi
+    linarith
+  · dsimp [aSplit]; ring
+  · have hdiff : aSplit 0 - aSplit 1 = δ_split := by dsimp [aSplit]; ring
+    rw [hdiff, abs_of_pos hδ]
+  · intro γ₀ lam_post hpost hbudget
+    have hsum_sp : aSplit 0 + aSplit 1 = 1 := by dsimp [aSplit]; ring
+    have hdiff_sp : aSplit 0 - aSplit 1 = δ_split := by dsimp [aSplit]; ring
+    rw [hτ_id aSplit hsum_sp, hdiff_sp]
+    have hτ_pos : 0 < 1 / 2 + δ_split ^ 2 / 2 := by positivity
+    have hmul := mul_le_mul_of_nonneg_left hpost (mul_pos hη hτ_pos).le
+    linarith
+  · intro y_sq f_sq _γ₀ a ha hsplit
+    have hsq := Paper.Ch5.deriv_deriv_sqLoss y_sq f_sq
+    refine ⟨hsq, ?_⟩
+    rw [hsq, mul_one]
+    exact hlock_any a ha hsplit
 
 end
 end

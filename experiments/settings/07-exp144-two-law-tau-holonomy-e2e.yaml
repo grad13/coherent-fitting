@@ -4,8 +4,7 @@ setting_id: 07-exp144-two-law-tau-holonomy-e2e
 exp_id: exp144
 slug: two-law-tau-holonomy-e2e
 paper_id: 00-coherent
-paper_section: 2.4 Coherent Fitting Process (End-to-end Two-Law tau_k ratchet + CE
-  vs MSE + eta sweep)
+paper_section: '3 & 4.4: Three-Tier Hierarchy, Two-Law Stage Ratchet & Finite-Step Converses'
 group: B_added_pure_zero_confound
 run_status: done (145/145 runs completed; 2360 metric & 12145 curve rows; 0 diverged;
   S0 = 0.0 PASS)

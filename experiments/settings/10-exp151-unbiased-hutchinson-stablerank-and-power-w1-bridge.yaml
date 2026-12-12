@@ -4,7 +4,7 @@ setting_id: '10-exp151-unbiased-hutchinson-stablerank-and-power-w1-bridge'
 exp_id: exp151
 slug: unbiased-hutchinson-stablerank-and-power-w1-bridge
 paper_id: 00-coherent
-paper_section: '2.1-2.4 & 3.5: Unbiased Hutchinson Cross-Hessian Stable-Rank, Power-Iterated w_1(M) & Fixed-Quantile tau_2 (5-Seed ReLU & tanh)'
+paper_section: '2.1-2.4, 3, & 4.5: Unbiased Hutchinson Cross-Hessian Stable-Rank, Power-Iterated w_1(M) & Fixed-Quantile tau_2 (5-Seed ReLU & tanh)'
 group: D_extra_thorough_scaleup
 run_status: completed (300 runs across 4 shards, 0 diverged, H1_SUPPORTED_BOTH_RELU_AND_TANH)
 audit_verdict: H0_rejected

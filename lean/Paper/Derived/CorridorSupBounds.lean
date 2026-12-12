@@ -117,11 +117,15 @@ private lemma corridorSubsetMarginGrad_norm_le (setting : VanillaSetting)
         change (vanillaBackpropSensitivities setting.model θ (setting.data.X u) (Pi.single c 1) i r *
           vanillaActivations setting.model θ (setting.data.X u) i.castSucc col) ^ 2 = _; ring
       simp_rw [hpt, ← Finset.sum_mul]
-    rw [hW, show (∑ r, (vanillaParamsToEuclid (vanillaBackpropGrad setting.model θ (setting.data.X u) (Pi.single c 1)) ⟨i, Sum.inr r⟩) ^ 2) =
-        ∑ r, (vanillaBackpropSensitivities setting.model θ (setting.data.X u) (Pi.single c 1) i r) ^ 2 from rfl,
-      show ∀ a b : ℝ, a * b + a = a * (b + 1) from fun _ _ => by ring]
-    exact mul_le_mul (by simpa [mul_one] using hsens) (by simpa using add_le_add_right hact 1)
-      (add_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) zero_le_one) (sq_nonneg _)
+    have hb : (∑ r, (vanillaParamsToEuclid (vanillaBackpropGrad setting.model θ (setting.data.X u) (Pi.single c 1)) ⟨i, Sum.inr r⟩) ^ 2) ≤
+        ∑ r, (vanillaBackpropSensitivities setting.model θ (setting.data.X u) (Pi.single c 1) i r) ^ 2 :=
+      Finset.sum_le_sum fun r _ => by
+        change (biasFactor setting.model * vanillaBackpropSensitivities setting.model θ (setting.data.X u) (Pi.single c 1) i r) ^ 2 ≤ _
+        rw [mul_pow]; exact mul_le_of_le_one_left (sq_nonneg _) (biasFactor_sq_le_one setting.model)
+    have hsum_le := add_le_add (le_of_eq hW) hb
+    rw [show ∀ a b : ℝ, a * b + a = a * (b + 1) from fun _ _ => by ring] at hsum_le
+    exact hsum_le.trans (mul_le_mul (by simpa [mul_one] using hsens) (by simpa using add_le_add_right hact 1)
+      (add_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) zero_le_one) (sq_nonneg _))
   unfold corridorSubsetMarginGrad; by_cases hp : pool = ∅
   · subst hp; simp only [Finset.sum_empty, smul_zero, norm_zero]; dsimp [B_bd]; positivity
   · have hc : (0 : ℝ) < (pool.card : ℝ) := Nat.cast_pos.mpr (Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hp))

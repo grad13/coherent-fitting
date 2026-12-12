@@ -2,7 +2,7 @@ Dual License: MIT (Code & Lean 4 Formalization) and CC-BY-4.0 (Manuscript & Docu
 ==========================================================================================
 
 1. Code, Lean 4 Formalization, Scripts, and Notebooks — MIT License
-   Applies to: lean/, experiments/, and code/scripts within docs/.
+   Applies to: lean/, experiments/, and scripts.
 
 MIT License
 
@@ -28,8 +28,8 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------------------
 
-2. Paper Manuscript, Figures, and Companion Exposition — CC-BY-4.0
-   Applies to: paper/main.pdf and narrative/expository text and figures in docs/.
+2. Paper Manuscript, Figures, and Documentation — CC-BY-4.0
+   Applies to: paper/main.pdf, figures, and documentation.
 
 Copyright (c) 2026 Takuo Hamaguchi.
 Licensed under the Creative Commons Attribution 4.0 International License (CC-BY-4.0).
