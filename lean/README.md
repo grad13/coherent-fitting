@@ -16,10 +16,9 @@ Machine-checked Lean 4 formalization for:
 
 ## Quick Build Instructions
 
-In the private development workspace, `lakefile.toml` points `packagesDir` to a local Mathlib cache. For standalone public builds (and the `grad13/coherent-fitting` release), use `lakefile.public.toml` (which fetches standard `mathlib` `v4.35.0` from `leanprover-community`):
+From this `lean/` directory, fetch the precompiled `Mathlib` `v4.35.0` cache and build `Paper`:
 
 ```bash
-cp lakefile.public.toml lakefile.toml   # required when cloning the private workspace
 lake exe cache get
 LEAN_NUM_THREADS=1 lake --fail-fast build Paper
 ```
